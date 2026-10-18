@@ -1,0 +1,3 @@
+node_modules/
+# Raw source downloads (fetched by `npm run build-data`)
+data-src/

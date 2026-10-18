@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Better Words</title>
+  <link rel="stylesheet" href="popup.css">
+  <script src="../ui/results.js"></script>
+  <script type="module" src="popup.js"></script>
+</head>
+<body class="bw-root">
+  <form id="search" role="search">
+    <label for="word" class="bw-sr">Word to look up</label>
+    <input id="word" type="search" placeholder="Type a word…" autocomplete="off" spellcheck="false" autofocus>
+  </form>
+  <div id="results"></div>
+  <p class="about">Works offline. Select a word on any page and right-click → <strong>Find better words</strong>, or press <kbd id="shortcut">Alt+Shift+W</kbd>.</p>
+</body>
+</html>

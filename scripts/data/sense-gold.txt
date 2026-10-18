@@ -1,0 +1,200 @@
+# Meaning-only test sentences for scripts/evaluate-context.mjs (alongside
+# context-gold.txt). Each line: word pos | sentence with the [word] | words
+# that fit this meaning. The meaning is picked right if it's one of the
+# meanings those words belong to. Cheaper than judging every suggestion,
+# so this set can be large.
+
+know v | I [know] the answer, I just can't remember it right now. | realize
+know v | She has [known] hard times, but she never gave up. | experience
+know v | He [knows] three languages and the basics of a fourth. | master
+like v | I would [like] a cup of tea, please. | wish, care, desire
+like v | We really [like] hiking in the mountains on weekends. | enjoy, love
+want v | I [want] a new bicycle for my birthday. | desire, wish
+want v | These plants [want] water every day in summer. | need, require
+think v | I [think] the meeting starts at ten. | believe, consider
+think v | I [think] it will rain later, so take an umbrella. | guess, suppose, expect, imagine
+think v | I can't [think] where I left my keys. | remember
+say v | The witness [said] he saw nothing that night. | allege, maintain, assert
+say v | How do you [say] this word in French? | pronounce
+come v | Winter is [coming] and the days are getting shorter. | approach, near
+come v | The guests will [come] at seven for dinner. | arrive, get, reach
+come v | Whatever [comes], we will face it together. | happen
+see v | I [saw] a deer at the edge of the forest. | glimpse, behold
+see v | I [see] why you are upset now. | appreciate
+see v | She has [seen] a lot of war in her life. | experience
+take v | The guide will [take] us to the old castle. | lead, conduct, direct
+take v | I'll [take] the job they offered me. | accept
+take v | Please [take] your umbrella when you go out. | bring, get
+look v | She [looked] out of the window at the rain. | regard, glance, gaze, watch, eye
+look v | You [look] tired today, did you sleep well? | seem, appear
+look v | The hotel rooms [look] out over the sea. | face
+new a | They moved into a [new] apartment last month. | recent, brand-new, modern, unused
+new a | The idea was completely [new] and nobody had tried it before. | original
+give v | The mayor will [give] the prize to the winner. | award, deliver
+give v | Everyone [gave] ten dollars toward the gift. | contribute, kick in
+tell v | Can you [tell] me the way to the station? | explain, state, answer, mention
+tell v | Grandpa loves to [tell] stories about the war. | recount, narrate, recite
+tell v | The officer [told] them to stop the car. | order
+tell v | I can't [tell] the twins apart. | recognize
+win v | Our team [won] the championship last year. | triumph, prevail, sweep
+win v | She [won] a scholarship to study abroad. | acquire, earn
+find v | I [found] an old coin while digging in the garden. | encounter, chance, happen
+find v | I finally [found] my lost keys under the sofa. | retrieve, regain, get
+work n | I have too much [work] to finish before Friday. | task, project, activity
+work n | She found [work] at a bank after college. | employment, occupation, business
+call v | They [called] the baby Emma. | name, nickname, term
+call v | She [called] for help when she saw the fire. | cry, yell, shout, call out, scream
+call v | My aunt will [call] on us next week. | visit
+little a | The [little] dog barked at the mailman. | tiny, diminutive, petite
+little a | There was only a [little] difference between the two plans. | slight
+people n | The [people] of this country voted for change. | nation, public, population, community
+people n | I'm visiting my [people] for the holidays. | family
+state n | Texas is the second largest [state] in the country. | province
+state n | The [state] should provide free education for everyone. | government
+day n | The [day] of the wedding was finally here. | date
+day n | Animals hunt during the [day] and sleep at night. | daylight, daytime
+too r | The soup is [too] hot to eat. | overly, excessively
+too r | I like coffee and I like tea [too]. | also, as well, besides, likewise
+love n | Their [love] lasted through fifty years of marriage. | adoration, devotion, caring
+love n | Good night, my [love]. | dear, beloved, honey, dearest
+name n | Please write your [name] at the top of the page. | nickname, title, designation, surname
+name n | The restaurant has a good [name] in this city. | reputation
+need n | There is a growing [need] for nurses in rural areas. | demand, lack
+need n | Food and water are basic [needs]. | essential, requirement
+try v | I will [try] to finish the report by Monday. | attempt, seek, strive
+try v | Would you like to [try] the soup? | taste
+part v | The crowd [parted] to let the ambulance through. | spread out
+part v | After ten years together, they decided to [part]. | split up, break
+family n | She lives with her [family] in a small house. | household, home
+family n | The Medici [family] ruled Florence for centuries. | clan, tribe
+show v | The museum will [show] the paintings next month. | exhibit, present
+show v | The study [shows] that exercise improves sleep. | establish, indicate, evidence
+show v | He didn't [show] up for the meeting. | show up
+long a | It was a [long] meeting that lasted all afternoon. | lengthy, protracted, endless
+long a | The giraffe has a very [long] neck. | elongated
+mean a | The [mean] temperature in July is twenty-five degrees. | average, normal
+mean a | Don't be so [mean] to your little brother. | hateful, nasty, awful
+season n | Football [season] starts in September. | preseason
+season n | Autumn is my favorite [season] of the year. | summer, spring, winter, fall, autumn
+season v | [Season] the soup with salt and pepper. | flavor, salt
+house n | They bought a small [house] near the beach. | residence, cottage, building
+house n | The publishing [house] released three new novels. | firm, business, corporation, concern
+sorry a | I'm [sorry] I forgot your birthday. | regretful
+sorry a | The garden was in a [sorry] state after the storm. | pitiful, sad, deplorable
+home n | The museum is [home] to many famous paintings. | place
+home n | They built a new [home] on the hill. | dwelling, homestead, lodging
+kill v | The hunters [killed] the wolf. | destroy, shoot, murder
+kill v | The committee [killed] the proposal before the vote. | defeat
+used a | She bought a [used] car with low mileage. | secondhand
+used a | The [used] materials were listed in the report. | employed, utilized
+still a | The lake was perfectly [still] in the early morning. | smooth, tranquil, calm
+still a | The children sat [still] while the photo was taken. | static, motionless, inactive
+still n | The magazine printed a [still] from the new film. | photo, photograph
+old a | My [old] grandfather lives with us now. | aged, elderly, senior
+old a | They found an [old] map in the attic, yellow with age. | antique, ancient, archaic
+old a | I met my [old] boss at the supermarket. | former, previous
+film n | We watched a [film] about penguins last night. | movie, picture, documentary
+film n | She studied [film] at university and became a director. | cinema
+second n | Wait a [second], I'll be right there. | bit, mo, flash
+second n | The race was won by a tenth of a [second]. | sec
+start v | Let's [start] the meeting with introductions. | launch, set about, get
+start v | The train will [start] from platform two. | depart
+start v | She [started] when the door suddenly slammed. | jump
+great a | Einstein was a [great] scientist. | outstanding, important
+great a | We had a [great] time at the party. | good
+help n | Thanks for your [help] with the move. | support, hand, relief
+help n | The [help] cleans the house twice a week. | assistant, helper
+hear v | I [heard] a strange noise in the attic. | perceive, take in, overhear
+hear v | I [heard] that you got a new job, congratulations! | learn, find out, discover
+last a | I missed the [last] train home. | terminal, concluding, closing
+last a | [Last] week we went to the coast. | past
+last n | That was the [last] we saw of him. | finish, ending, close
+show n | We went to see a [show] on Broadway. | presentation, showing, exhibit
+area n | We live in a quiet [area] of the city. | neighborhood, section
+area n | Her [area] of research is marine biology. | field
+meet v | We should [meet] for coffee next week. | get together, visit
+meet v | The new bridge [meets] all safety standards. | fulfill, satisfy
+write v | She [writes] poems in her free time. | pen, author, verse
+write v | Please [write] the check to the city council. | make out
+father n | Her [father] taught her to ride a bike. | dad, daddy, papa
+father n | [Father] Murphy leads the Sunday service. | priest
+father n | George Washington is called the [father] of his country. | founder
+left a | Turn to the [left] side of the ship. | port
+left a | There is no cake [left] after the party. | remaining, left over
+left a | She has always voted for the [left] parties. | liberal, socialist
+release v | The band will [release] a new album in May. | issue, publish
+release v | The police [released] the suspect after questioning. | let out
+sure a | I'm [sure] I locked the door. | convinced, confident, positive
+group n | A [group] of tourists gathered at the gate. | mass, association, community
+group v | [Group] the cards by color. | sort, class, batch, bracket
+friend n | She went to the movies with a [friend]. | companion, buddy, mate, comrade
+friend n | France was a [friend] to the colonies during the war. | ally
+number n | A large [number] of people attended. | figure, amount, majority
+wait v | Please [wait] here until the doctor calls you. | stick around, stand by
+wait v | We [waited] for news all night. | await, expect
+place v | [Place] the vase on the table. | position, stand
+place v | She [placed] third in the race. | rank
+keep v | You should [keep] the receipt in case you return it. | conserve, sustain
+keep v | Please [keep] quiet during the film. | go on
+keep v | A fence [keeps] the dog from running away. | prevent, stop
+leave v | We [left] the party before midnight. | quit, part, escape
+leave v | The rules [leave] room for interpretation. | allow
+make v | The noise [made] me nervous. | render, let
+make v | They want to [make] a new bridge across the river. | build, construct, establish
+make v | She [made] a lot of money in real estate. | gain
+end v | The war [ended] in 1945. | cease
+help v | Can you [help] me lift this box? | assist, support
+help v | This medicine will [help] your cough. | ease
+build v | They are [building] a new school in town. | erect, raise, put up
+build v | She [built] a successful career in law. | develop, establish
+follow v | Effects [follow] causes. | result
+follow v | The detective [followed] the suspect through the city. | shadow
+follow v | The puppy [followed] behind its mother. | lag
+feel v | I [feel] sorry for the people who lost their homes. | pity, experience
+feel v | We [feel] that the plan is too risky. | conclude, find
+hold v | Please [hold] my coat while I tie my shoes. | keep, carry
+happen v | Accidents [happen] when people are tired. | result, arise, fall
+lead v | She will [lead] the visitors to the garden. | take
+lead v | He was chosen to [lead] the new department. | head up
+unite v | The two countries [united] against the threat. | band together, league, get together
+unite v | The company [united] its three branches into one office. | consolidate, integrate, combine
+ask v | She [asked] for a glass of water. | request, ask for
+ask v | The job [asks] a lot of patience. | need
+use v | You can [use] my phone to call home. | exercise, put
+use v | The new engine [uses] less fuel. | eat, run through, eat up
+include v | The price [includes] breakfast and dinner. | contain, incorporate, involve, cover
+include v | Please [include] your phone number in the email. | add
+talk v | They [talked] for hours about their childhood. | gossip, go on, continue
+talk v | The professor [talked] about ancient Rome. | lecture
+world n | Scientists study the origin of the [world]. | universe, cosmos, creation
+world n | She has traveled all around the [world]. | globe
+world n | The whole [world] was watching the final. | public, populace
+school n | Her son goes to a private [school]. | academy
+school n | [School] is compulsory until age sixteen. | schooling
+really r | I [really] enjoyed the concert. | very
+really r | Did she [really] say that? | actually, genuinely
+way n | I like the [way] she smiles. | manner, style, fashion
+way n | Which [way] is the station from here? | direction
+move v | We plan to [move] to a bigger city next year. | move out, settle, step
+part n | This is the best [part] of the movie. | portion, section, piece, point
+part n | She played the [part] of the queen. | character
+part n | Everyone must do their [part]. | share
+last v | The meeting [lasted] three hours. | drag on, run for
+last v | The old car [lasted] another ten years. | survive, live on, hold up
+found v | They [founded] the company in 1998. | set up, launch, institute
+early a | We had an [early] dinner before the show. | previous, premature, first
+much r | Thank you very [much] for the gift. | a lot, lots
+being n | The dragon is a mythical [being]. | organism, person, individual
+being n | The organization came into [being] after the war. | existence
+around r | It costs [around] fifty dollars. | approximately, just about
+away r | She ran [away] from the angry dog. | out
+just r | I [just] want to sleep. | only, merely, but
+just r | That's [just] what I needed. | exactly, precisely
+just r | She has [just] left the office. | just now
+now r | [Now] people shop online more than in stores. | nowadays, today
+now r | Leave the building [now]! | right away, immediately, at once
+only a | She is the [only] person who knows the code. | sole, single, lone
+first a | Her [first] novel was a bestseller. | initial, original, maiden, inaugural
+thing n | That's a strange [thing] to say. | matter, affair
+become v | She [became] a doctor at thirty. | get
+become v | The caterpillar will [become] a butterfly. | transform

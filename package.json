@@ -1,0 +1,22 @@
+{
+  "name": "better-words",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A fast, local-first thesaurus for Chrome: highlight a word, right-click, Find better words.",
+  "type": "module",
+  "scripts": {
+    "build-data": "node scripts/build-data.mjs",
+    "build-tagger": "node scripts/build-tagger.mjs",
+    "evaluate": "node scripts/evaluate.mjs",
+    "evaluate-pos": "node scripts/evaluate-pos.mjs",
+    "evaluate-context": "node scripts/evaluate-context.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "demo": "node scripts/demo-server.mjs",
+    "test": "node --test \"tests/*.test.mjs\""
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "linkedom": "0.18.13",
+    "wordnet-db": "3.1.14"
+  }
+}

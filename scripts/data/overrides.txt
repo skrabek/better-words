@@ -1,0 +1,181 @@
+# Hand fixes for common words, applied when the index is built
+# (scripts/lib/overrides.mjs). Words judged "bad" in gold.txt are removed
+# too, so they don't need repeating here.
+#
+#   word pos: none         drop this reading; it only ever shows junk
+#   word pos: -a, -b       never suggest these words for it
+#
+# Reviewed: the ~300 most common readings not in gold.txt.
+
+# Function words and numbers: readings nobody means
+i n: none
+i a: none
+in n: none
+in a: none
+as r: none
+by r: none
+not r: none
+but r: none
+all a: none
+no a: none
+no r: none
+no n: none
+much a: none
+or n: none
+do n: none
+don n: none
+can v: none
+will v: none
+one n: none
+one a: none
+two a: none
+three a: none
+four a: none
+why n: none
+yes n: none
+yeah r: none
+then a: none
+said a: none
+made a: none
+come n: none
+over n: none
+out v: none
+years n: none
+s n: none
+saw n: none
+men n: none
+john n: none
+very a: none
+way r: none
+must a: none
+up v: none
+both a: none
+such a: none
+under a: none
+be v: none
+
+# Common words
+can n: -john, -toilet, -bathroom, -throne, -bottom, -seat, -pot, -tail
+have v: -carry, -bear, -sustain, -maintain, -say, -make, -understand, -accept, -cause, -take in, -assume
+do v: -come, -make out, -fare, -get along, -appear, -carry, -cut, -pretend, -play, -answer, -realize
+all r: -right
+come v: -fall, -descend, -win, -rise, -survive, -address, -achieve, -accomplish
+many a: -wealthy, -rich, -liberal, -million, -prevalent
+out a: -exterior
+right n: -floor, -grant
+now r: -tonight
+first a: -initiative, -basic
+also r: -more, -again, -then, -yet, -over
+work v: -job, -wait, -busy, -exercise, -process, -solve, -turn, -form, -bring, -play, -make
+just a: -meet, -pure, -clean, -good
+man n: -boy, -officer, -boyfriend
+some a: -both, -whatever
+then r: -and so, -similarly
+let v: -lease, -rent, -grant, -pass, -understand, -believe, -suppose, -imagine, -accept, -consider
+up a: -leading, -improving, -upstairs
+late a: -blocked, -dated, -sometime
+go n: -tour, -offer, -spell, -die, -shift, -pass
+mean v: -drive, -represent
+play v: -represent, -meet, -take on, -encounter, -start, -complete, -catch, -cricket, -golf, -field, -think about, -manage, -run
+include v: -close in, -wall in, -box in, -put together, -hold
+going n: -sleep, -walking, -traveling, -flying, -dying, -sailing, -release, -expiration
+call v: -raise, -post, -style
+little a: -mean, -miserable, -low
+life n: -ghetto, -animation
+people n: -blood, -dead, -living, -estate
+other a: -strange, -unusual
+state n: -office, -order, -power, -agency
+only r: -entirely
+day n: -sunshine, -sunlight, -dawn, -session
+become v: -reduce, -break, -run, -come down, -add up, -settle, -get over, -come on, -get on, -win, -come along
+too r: -yet, -more, -again, -then, -similarly, -beyond
+before r: -yesterday
+live v: -go, -room, -move, -sleep in, -run on
+school n: -tech
+name n: -figure, -somebody, -celebrity
+game n: -plot, -bowling
+being n: -possibility, -customer, -guy, -body
+team n: -five, -eleven, -nine, -eight, -varsity, -defense, -offense
+family n: -house, -class, -category, -couple, -marriage, -match
+most r: -about
+guy n: -cat, -bozo, -being
+long a: -far, -aware, -tall
+follow v: -fall out, -travel along, -carry, -fall back
+home n: -plate
+look n: -light, -smell, -phase, -looking
+kill v: -vote down, -vote out, -shoot down, -cross out, -call off
+found v: -plant, -base, -fix, -set in, -seat
+back n: -quarter
+later r: -probably
+good n: -commodity
+second n: -s, -year, -month, -day, -week, -session
+hear v: -see, -try, -trip up, -wise up
+lead v: -hand, -extend, -top, -leave, -line, -go, -extend to, -contribute, -run along, -reach
+same a: -very, -said, -one, -like
+happen v: -anticipate, -repeat, -come down
+area n: -country, -center
+meet v: -fit, -play, -fill, -cross
+father n: -smith, -engineer, -pop, -mother
+university n: -normal
+left a: -near, -odd
+begin v: -fall, -get, -get down, -enter, -send off, -turn to
+release v: -turn, -pop, -bail, -resign
+sure a: -careful
+united a: -one, -tied
+early a: -other, -aboriginal, -late, -then, -sometime
+number n: -turn, -act, -bit, -routine, -exodus, -score, -difference, -record
+wait v: -look
+girl n: -miss, -fille, -doll, -bird, -skirt, -maid, -donna
+end n: -last, -terminal, -death, -destruction, -point, -period
+member n: -pledge, -greek
+open v: -prize, -spread
+die v: -fall, -flee, -disappear, -go out, -go away, -pass out, -break down, -fail, -give out
+woman n: -prostitute, -nurse, -donna, -miss, -girl
+right r: -decent, -flop
+name v: -make
+put v: -pose, -cast, -frame, -throw, -stand, -step, -sign, -raise, -pass, -drop, -table, -apply, -post, -rest
+god n: -zombie
+high a: -nasal, -broad, -low, -wide
+down a: -set, -thrown, -behind
+first n: -offset, -former
+place v: -pose, -range, -grade, -rate, -site, -table, -point, -land, -piece, -rest
+set v: -date, -space, -introduce, -pass, -raise, -rig, -step, -stand, -rest
+north n: -south, -east, -west, -southeast
+song n: -lay, -lied, -vocal
+ever r: -rapidly, -daily
+stay v: -prolong, -delay, -sustain
+best a: -first, -champion
+death n: -release, -last
+serve v: -sleep with, -dish, -sit, -staff
+service n: -serve, -overhaul, -avail
+south n: -north, -east, -west, -northeast, -northern
+turn v: -cut, -corner, -address, -break, -fall
+career n: -walk
+club n: -nine, -order, -hunt
+better a: -major, -above
+system n: -exhaust, -organism
+district n: -march
+series n: -rash
+large a: -generous, -heavy
+company n: -caller, -service, -regiment, -battalion
+return v: -render, -rise, -cut back, -bounce, -flash back
+head n: -heading, -point, -question
+boy n: -puppy, -colt, -pup, -cub
+believe v: -buy, -let
+international a: -outside, -catholic, -total, -planetary
+brother n: -son, -daughter, -uncle, -nephew
+month n: -moon, -session, -second
+water n: -urine
+plan v: -be after, -blueprint, -hope
+last v: -go
+someone n: -longer, -sort, -suspect, -victim, -player, -stranger, -customer
+hand n: -groom, -jack
+close v: -draw, -fold, -roll up
+college n: -body
+young a: -little, -new, -green
+continue v: -bear on, -preserve, -uphold, -ride
+course n: -shop, -current
+minute n: -day, -week, -month, -year, -decade, -millennium, -hour
+train v: -check, -take, -trail
+general a: -pandemic, -unclear
+shoot v: -tear, -flight, -snap, -cut back, -flash

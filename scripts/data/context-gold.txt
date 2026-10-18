@@ -1,0 +1,538 @@
+# Words in context, for scripts/evaluate-context.mjs: does the popover keep
+# suggestions that fit the meaning in the sentence and drop the ones that
+# don't? Each headword ("word pos") has sentences with the word in
+# [brackets]; under each sentence, judge the suggestions:
+#   right: fits here      wrong: doesn't fit this meaning
+# `node scripts/evaluate-context.mjs --pool` lists unjudged suggestions.
+
+nice a
+  The weather was really [nice] for our picnic.
+    right: good, pleasant, lovely, delightful, wonderful, marvelous, fine, fair
+    wrong: decent, precise, skillful, kind, elegant, healthy, gracious
+  There is a [nice] distinction between the two legal terms.
+    right: precise, fine, subtle
+    wrong: decent, good, pleasant, lovely, delightful, wonderful, marvelous, skillful, kind, elegant, healthy, gracious, fair
+
+bright a
+  She is a [bright] student who learns everything quickly.
+    right: smart, clever, brilliant, gifted
+    wrong: shiny, shining, radiant, dazzling, blinding, vivid, luminous, ardent, sunny, colorful, glowing, gorgeous, happy, fresh
+  The kitchen was [bright] with morning sunlight.
+    right: shiny, shining, radiant, brilliant, dazzling, blinding, luminous, sunny, glowing
+    wrong: smart, clever, vivid, ardent, colorful, gorgeous, happy, fresh
+  He wore a [bright] red jacket to the party.
+    right: vivid, colorful, brilliant, glowing
+    wrong: shiny, shining, radiant, dazzling, blinding, smart, clever, luminous, ardent, sunny, gorgeous, happy, fresh
+
+cold a
+  The water in the lake was too [cold] for swimming.
+    right: frozen, frigid, icy, chilly, cool, arctic, glacial, frosty, freezing
+    wrong: bleak, raw, crisp, cutting, dead, dusty, distant, unconscious
+  She gave me a [cold] stare and walked away.
+    right: distant, frosty, icy, chilly, frigid, cool, unfriendly
+    wrong: frozen, arctic, glacial, bleak, raw, crisp, cutting, dead, dusty, unconscious
+
+hard a
+  The exam questions were really [hard] this year.
+    right: tough, difficult, arduous, tricky, challenging, demanding, trying, troublesome, serious
+    wrong: grueling, punishing, severe, rough, rugged, hardened, rocky, strong, heavy, solid, painful, stubborn
+  The ground was frozen and [hard] as stone.
+    right: solid, rigid, firm, stony, hardened, rocky
+    wrong: tough, trying, serious, arduous, grueling, punishing, difficult, severe, troublesome, tricky, rough, rugged, challenging, strong, heavy, painful, demanding, stubborn
+
+light a
+  The suitcase was [light] enough to carry with one hand.
+    right: airy
+    wrong: pale, pastel, weak, soft, clear, white, thin, easy
+  She painted the bedroom a [light] blue color.
+    right: pale, pastel, soft
+    wrong: airy, weak, clear, white, thin, easy
+
+fair a
+  The judge made a [fair] decision based on the evidence.
+    right: reasonable, honest, equitable, just, decent, ethical, honorable, impartial
+    wrong: clean, worthy, beautiful, respectable
+  The child had [fair] hair and blue eyes.
+    right: blond, light, pale
+    wrong: reasonable, clean, honest, equitable, just, decent, ethical, honorable, worthy, beautiful, respectable
+
+sharp a
+  Be careful, that kitchen knife is very [sharp].
+    right: acute, pointed, keen, piercing, razor-sharp
+    wrong: crisp, abrupt, penetrating, shrewd, tart, cutting, severe, bitter, biting, sudden, smart
+  She is a [sharp] negotiator who never misses a detail.
+    right: shrewd, keen, smart, acute, astute, penetrating
+    wrong: crisp, pointed, piercing, abrupt, tart, cutting, severe, bitter, biting, sudden
+  The lemonade had a [sharp] sour taste.
+    right: tart, bitter, acid, sour, biting, acute
+    wrong: crisp, pointed, keen, piercing, abrupt, penetrating, shrewd, cutting, severe, sudden, smart
+
+clear a
+  The instructions were [clear] and easy to follow.
+    right: distinct, unmistakable, clear-cut, lucid, crystal clear, obvious, definite, evident, straightforward
+    wrong: open, broad, free, clean
+  The road was [clear] of snow by morning.
+    right: open, free, clean, unobstructed
+    wrong: distinct, unmistakable, clear-cut, broad, lucid, crystal clear, obvious, definite, evident, straightforward
+
+fine a
+  Don't worry, everything is [fine] now.
+    right: ok, okay, good, great, good enough, cool
+    wrong: elegant, excellent, outstanding, superb, exceptional, precise, small, smooth, thin, close
+  The scale can measure very [fine] differences in weight.
+    right: precise, small, close, subtle
+    wrong: ok, cool, okay, elegant, good, great, excellent, outstanding, superb, exceptional, good enough, smooth, thin
+  The beach was covered in [fine] white sand.
+    right: thin, small, smooth, powdery
+    wrong: ok, cool, okay, elegant, good, great, excellent, outstanding, superb, exceptional, precise, good enough, close
+
+hot a
+  It was a [hot] summer day and the pavement was burning.
+    right: heated, fiery, sizzling, scorching, blistering, sweltering, warm, baking, sultry, burning, overheated
+    wrong: spicy, intense, sexy, glowing, passionate
+  This curry is too [hot] for me, I need some water.
+    right: spicy, fiery, burning
+    wrong: heated, overheated, sizzling, scorching, blistering, sweltering, warm, baking, sultry, intense, sexy, glowing, passionate
+
+rich a
+  His family became [rich] after selling the company.
+    right: wealthy, affluent, prosperous, comfortable, privileged
+    wrong: abundant, fat, deep, fertile, productive, generous, valuable, colorful, numerous, full
+  The soil in this valley is [rich] and good for farming.
+    right: fertile, productive, fat, abundant
+    wrong: deep, wealthy, affluent, prosperous, comfortable, generous, valuable, colorful, numerous, full, privileged
+  The painting uses [rich] colors like deep red and gold.
+    right: deep, colorful, full, intense, vivid
+    wrong: abundant, fat, wealthy, affluent, prosperous, fertile, productive, comfortable, generous, valuable, numerous, privileged
+
+plain a
+  It was [plain] to everyone that he was lying.
+    right: evident, obvious, patent, unmistakable, palpable, apparent, clear
+    wrong: sheer, unattractive, ugly, hideous, simple, pure, dry, straightforward, stark
+  She wore a [plain] white dress with no decoration.
+    right: simple, pure, stark, straightforward
+    wrong: evident, obvious, patent, unmistakable, sheer, palpable, unattractive, ugly, hideous, apparent, dry, clear
+
+sound a
+  The bridge is old but structurally [sound].
+    right: solid, secure, stable, strong, fit, dependable, healthy, good
+    wrong: intelligent, reasonable, sensible, substantial, legal
+  That seems like [sound] advice from an experienced teacher.
+    right: intelligent, reasonable, sensible, good, solid, dependable
+    wrong: healthy, secure, stable, strong, fit, substantial, legal
+
+close a
+  The station is [close] to our hotel, just a short walk.
+    right: near, nearby, at hand, next, immediate, short
+    wrong: thick, good, approximate, imminent, impending, intimate, tight, private, fine, careful
+  They have been [close] friends since childhood.
+    right: thick, intimate, good, tight
+    wrong: near, at hand, next, immediate, approximate, imminent, impending, nearby, short, private, fine, careful
+
+right a
+  You gave the [right] answer to the question.
+    right: correct, proper, accurate, true, good, appropriate, fit
+    wrong: straight, right-hand, far, starboard, decent, conservative
+  Turn at the next corner and keep to the [right] side of the road.
+    right: right-hand, starboard, far
+    wrong: correct, straight, proper, accurate, good, true, fit, decent, appropriate, conservative
+
+free a
+  Entry to the museum is [free] on Sundays.
+    right: complimentary, gratis
+    wrong: available, unrestricted, clear, independent, autonomous, loose, at large, liberated, open, liberal, spare
+  After ten years in prison, he was finally [free].
+    right: liberated, independent, at large, loose, unrestricted
+    wrong: available, clear, autonomous, complimentary, open, liberal, spare
+
+deep a
+  The lake is very [deep] in the middle.
+    right: profound, wide
+    wrong: heavy, rich, intense, bass, large, broad, mysterious
+  He spoke in a [deep] voice that filled the room.
+    right: bass, rich, low, profound
+    wrong: heavy, intense, wide, large, broad, mysterious
+
+heavy a
+  The box was too [heavy] for her to lift.
+    right: hefty, massive, heavy, big, dense, thick, weighty
+    wrong: hard, large, tough, harsh, deep, with child
+  The storm brought [heavy] rain and strong winds.
+    right: heavy, intense, harsh, hard, thick, dense
+    wrong: hefty, massive, large, big, tough, deep, with child
+
+cool a
+  A [cool] breeze came in from the sea.
+    right: chilly, cold, fresh, cold
+    wrong: ok, composed, frigid, icy, calm, distant
+  She stayed [cool] and calm during the emergency.
+    right: composed, calm, collected, ok
+    wrong: chilly, cold, frigid, icy, distant
+
+sweet a
+  This cake is far too [sweet] for my taste.
+    right: sugary, sugared, syrupy
+    wrong: scented, angelic, perfumed, gratifying, lovable, tasty, fresh, musical, melodic
+  What a [sweet] little girl, she shared her toys with everyone.
+    right: angelic, lovable, cute, kind
+    wrong: sugary, scented, perfumed, gratifying, tasty, fresh, musical, melodic
+
+rough a
+  The bark of the old tree felt [rough] under my hand.
+    right: bumpy, rugged, textured, rocky, shaggy, cracked, broken, irregular, harsh, coarse
+    wrong: approximate, tough, difficult, hard, severe, fierce
+  Can you give me a [rough] estimate of the cost?
+    right: approximate
+    wrong: harsh, bumpy, rugged, broken, textured, rocky, shaggy, cracked, tough, difficult, hard, irregular, severe, fierce
+
+dark a
+  The room was [dark] because the curtains were closed.
+    right: black, gloomy, darkened, pitch-black, dim, dusky
+    wrong: sinister, evil, obscure, grim, concealed, depressing
+  The film explores the [dark] side of human nature, full of evil.
+    right: sinister, evil, grim, gloomy, depressing, black
+    wrong: darkened, pitch-black, dim, dusky, obscure, concealed
+
+strong a
+  He is [strong] enough to lift the heavy table.
+    right: powerful, mighty, robust, muscular, tough, sturdy, strengthened
+    wrong: hard, sound, potent, severe, stiff, solid, intense, effective, heavy, stressed
+  There was a [strong] smell of coffee in the kitchen.
+    right: intense, potent, powerful, heavy
+    wrong: hard, sound, mighty, robust, strengthened, severe, stiff, muscular, solid, tough, effective, stressed
+
+flat a
+  The land around here is completely [flat], with no hills.
+    right: level, plane, even, horizontal
+    wrong: two-dimensional, thin, dull, mat
+  The soda went [flat] after I left it open overnight.
+    right: dull, lifeless
+    wrong: level, plane, even, horizontal, two-dimensional, thin, mat
+
+dull a
+  The lecture was so [dull] that half the class fell asleep.
+    right: dreary, lackluster, boring, tedious, monotonous, drab, slow, arid, dry
+    wrong: flat, soft, dumb, muted, subdued, heavy, muffled, gray, grey, pointless, dusty, sober
+  The kitchen knife was [dull] and would not cut the bread.
+    right: blunt
+    wrong: dreary, lackluster, flat, slow, soft, boring, tedious, dumb, drab, monotonous, muted, arid, subdued, heavy, muffled, gray, grey, pointless, dusty, dry, sober
+
+raw a
+  You should never eat [raw] chicken.
+    right: uncooked, crude
+    wrong: natural, rude, naked, inexperienced, new, cutting, cold, sensitive, tender
+  The country exports [raw] materials like iron ore and timber.
+    right: natural, crude, unprocessed
+    wrong: rude, naked, inexperienced, new, cutting, cold, sensitive, tender
+
+dry a
+  The desert air is hot and [dry].
+    right: dried, sear, parched, arid, thirsty
+    wrong: wry, ironic, drained, plain, dusty, dull, sour, wooden
+  He has a [dry] sense of humor that not everyone understands.
+    right: wry, ironic, dry, deadpan
+    wrong: dried, sear, parched, arid, thirsty, drained, plain, dusty, dull, sour, wooden
+
+note n
+  She left a [note] on the fridge saying she would be late.
+    right: minute, memo, memorandum, message, line
+    wrong: tone, bill, book, mark, notation, distinction
+  The singer held the high [note] for ten seconds.
+    right: tone
+    wrong: minute, bill, line, memo, memorandum, book, mark, notation, distinction
+
+point n
+  What is the [point] of arguing about it now?
+    right: meaning, purpose
+    wrong: level, spot, stage, detail, item, degree, position, beginning, crossing, source, corner, tip, mark, peak, period, notch
+  The pencil has a very sharp [point].
+    right: tip, peak
+    wrong: level, spot, stage, detail, item, degree, position, beginning, crossing, source, corner, meaning, mark, period, notch
+
+spring n
+  The flowers bloom in [spring] when the weather gets warmer.
+    right: springtime
+    wrong: fountain, outflow, leap, bounce, jump, source, climbing, uprising, give
+  We drank fresh water from a mountain [spring].
+    right: fountain, source, wellspring
+    wrong: springtime, outflow, leap, bounce, jump, climbing, uprising, give
+
+match n
+  Our team won the football [match] by two goals.
+    right: contest, game, semifinal, quarterfinal, semi
+    wrong: mate, couple, equal, diving, pair, join
+  He struck a [match] to light the candle.
+    right: matchstick
+    wrong: mate, couple, equal, semifinal, quarterfinal, semi, diving, pair, contest, join
+
+interest n
+  She has a strong [interest] in ancient history.
+    right: involvement, enthusiasm, passion, concern, obsession
+    wrong: stake, sake, behalf, benefit, percentage, power
+  The bank charges five percent [interest] on the loan.
+    right: percentage
+    wrong: involvement, stake, sake, enthusiasm, passion, obsession, concern, behalf, benefit, power
+
+capital n
+  Paris is the [capital] of France.
+    right: capital city
+    wrong: principal, cap, stock, main, roman, chief, leading, premier
+  The company needs more [capital] to invest in new equipment.
+    right: stock, principal, funds, money, assets
+    wrong: cap, main, roman, chief, leading, premier
+
+party n
+  We are having a birthday [party] for her on Saturday.
+    right: dinner, reception, masquerade, social, wedding, dance, celebration
+    wrong: company, faction, caucus, committee, wing, organization, council
+  She joined the political [party] when she was twenty.
+    right: faction, organization, caucus, wing
+    wrong: company, dinner, reception, masquerade, social, wedding, dance, committee, council
+
+case n
+  The lawyer won the [case] in court.
+    right: lawsuit, cause, suit
+    wrong: instance, example, event, piece, bit, subject, type, face, circumstance, character
+  In this [case], the treatment worked very well.
+    right: instance, example, event, circumstance
+    wrong: lawsuit, cause, suit, piece, bit, subject, type, face, character
+
+degree n
+  She has a [degree] in biology from the university.
+    right: diploma, qualification
+    wrong: level, grade, stage, height, point, extreme, depth, extent, quality, low, intensity
+  The temperature dropped by one [degree] overnight.
+    right: point, grade
+    wrong: level, stage, height, extreme, depth, extent, quality, low, intensity
+
+line n
+  We waited in [line] for an hour to buy tickets.
+    right: lineup, queue, row
+    wrong: course, lineage, blood, strain, descent, chorus, diagonal, business, cable, series, succession, print, mark
+  Draw a straight [line] across the page.
+    right: mark, stroke, diagonal
+    wrong: course, lineage, blood, strain, descent, lineup, chorus, row, business, cable, series, succession, print
+
+power n
+  The [power] went out during the storm and the house was dark.
+    right: energy, electricity, force
+    wrong: ability, office, might, control, influence, strength, interest, sway, jurisdiction, authority, dominance, leverage, importance
+  The president has the [power] to veto new laws.
+    right: authority, control, jurisdiction, ability, influence, office
+    wrong: force, might, strength, interest, sway, energy, dominance, leverage, importance
+
+record n
+  She keeps a [record] of all her expenses.
+    right: history, chronicle, account, book, list, catalog, log, minute
+    wrong: disc, disk, memorabilia, tape, poll, calendar
+  He bought an old vinyl [record] of jazz music.
+    right: disc, disk, album
+    wrong: book, history, chronicle, account, memorabilia, catalog, list, tape, minute, poll, calendar
+
+table n
+  We sat around the kitchen [table] to eat dinner.
+    right: board, desk, counter
+    wrong: calendar, altar, console, booth, slab, notebook
+  The results are shown in the [table] below, with one row per country.
+    right: chart, list, grid
+    wrong: board, calendar, desk, counter, altar, console, booth, slab, notebook
+
+field n
+  The cows were grazing in the [field] behind the farm.
+    right: yard, lawn, meadow
+    wrong: study, battlefield, discipline, subject, area, campus, arena, sphere, region, curriculum, orbit
+  She is an expert in the [field] of genetics.
+    right: study, discipline, subject, area, arena, sphere, region, domain
+    wrong: battlefield, campus, yard, lawn, curriculum, orbit
+
+plant n
+  Water the [plant] on the windowsill once a week.
+    right: flora, perennial
+    wrong: factory, brewery, winery, refinery, mill, mint, dairy, shipyard
+  The car [plant] employs two thousand workers.
+    right: factory, mill, works
+    wrong: flora, brewery, winery, refinery, mint, perennial, dairy, shipyard
+
+charge n
+  There is no [charge] for delivery on orders over fifty dollars.
+    right: cost, fee, price, commission
+    wrong: complaint, care, accusation, mission, responsibility, jurisdiction, direction
+  He was arrested on a [charge] of theft.
+    right: accusation, complaint, indictment
+    wrong: care, mission, commission, responsibility, cost, jurisdiction, direction
+
+bar n
+  We met for a drink at the [bar] after work.
+    right: saloon, pub, buffet
+    wrong: measure, stripe
+  She ate a chocolate [bar] as a snack.
+    right: slab, block, stick
+    wrong: saloon, measure, stripe, buffet
+
+cell n
+  The prisoner spent the night in a small [cell].
+    right: compartment, cage
+    wrong: cadre, fiber
+  Every living [cell] contains DNA.
+    right: cadre
+    wrong: fiber, compartment
+
+order n
+  The waiter took our [order] and brought drinks.
+    right: command, bid, bidding, request, word
+    wrong: ordering, ordination, decree, society, edict, summons, dictate
+  Please arrange the books in alphabetical [order].
+    right: ordering, sequence, arrangement
+    wrong: ordination, decree, society, edict, word, summons, command, bid, dictate, bidding
+
+run v
+  She will [run] the marathon next month.
+    right: race, sprint, dash, go, compete in
+    wrong: operate, lead, pass, escape, extend, run away, break away, fly, streak, rush, trot, course, line, campaign, play, move
+  He plans to [run] the family business when his father retires.
+    right: operate, lead, manage, direct, control
+    wrong: pass, escape, go, dash, race, sprint, extend, run away, break away, fly, streak, rush, trot, course, line, campaign, play, move
+
+draw v
+  The children like to [draw] pictures of animals.
+    right: make, describe, depict, sketch
+    wrong: pull, attract, take out, get out, line, draw in, draw out, tear out, pull up, pull in, pull back, stretch, tie, get, gain, pull down, pull out
+  The concert is expected to [draw] a large crowd.
+    right: attract, pull, pull in, draw in, get, gain
+    wrong: take out, get out, make, line, describe, depict, draw out, tear out, pull up, pull back, stretch, tie, pull down, pull out
+
+carry v
+  Can you help me [carry] these bags to the car?
+    right: transport, take, bear, haul, convey, move, pack, shoulder, deliver, lug
+    wrong: conduct, transmit, channel, express, impart, fly, hold, extend, run, persuade
+  The store does not [carry] that brand anymore.
+    right: stock, have, sell
+    wrong: transport, conduct, transmit, take, channel, express, impart, pack, bear, fly, haul, shoulder, convey, hold, deliver, move, extend, run, persuade
+
+hold v
+  Please [hold] my hand when we cross the street.
+    right: keep, grasp, grip, clutch, clasp
+    wrong: maintain, give, make, sustain, contain, deem, harbor, hold up, hold back, check, continue, preserve, hold over, carry on, hold on, take, retain, carry, control, last, support
+  The stadium can [hold] fifty thousand people.
+    right: contain, take, accommodate, keep, carry
+    wrong: maintain, give, make, sustain, deem, harbor, hold up, hold back, check, continue, preserve, hold over, carry on, hold on, retain, control, last, support
+
+break v
+  Be careful not to [break] the glass.
+    right: smash, shatter, crack, split, demolish, snap, fracture
+    wrong: stop, interrupt, breach, separate, violate, break off, break up, break down, split up, hold on, freeze, go, give, off, pass, fail, hit
+  Let's [break] for lunch and continue at two.
+    right: stop, interrupt, pause, break off
+    wrong: split, shatter, smash, demolish, crack, breach, separate, violate, break up, break down, split up, hold on, freeze, go, give, off, pass, fail, hit
+
+cut v
+  Use scissors to [cut] the paper in half.
+    right: slice, chop, split, divide, trim, part, cut out, cut off, halve
+    wrong: slash, eliminate, reduce, thin, shorten, trend, curve, cut back, cut down, bring down, drop, shave, decrease, write out
+  The company plans to [cut] costs by closing two offices.
+    right: reduce, cut back, cut down, slash, trim, decrease, bring down, eliminate, shave, lower
+    wrong: cut off, thin, shorten, trend, curve, drop, slice, chop, part, split, write out, cut out, divide
+
+drop v
+  Don't [drop] the plate, it's very fragile.
+    right: drop down, throw, dump, fall, let fall, let go of
+    wrong: sink, decline, fall off, plunge, plummet, crash, hang, dive, go down, drop off, fall away, come down
+  Prices are expected to [drop] next year.
+    right: sink, decline, fall off, plunge, plummet, crash, fall, dive, go down, come down, fall away, drop off
+    wrong: drop down, throw, hang, dump
+
+pick v
+  You can [pick] any color you like.
+    right: select, choose, pick out
+    wrong: pluck, blame, berry, see, catch, pick up, collect, receive
+  We went to the farm to [pick] strawberries.
+    right: pluck, collect, harvest, gather
+    wrong: blame, berry, select, see, catch, pick up, receive
+
+catch v
+  Try to [catch] the ball with both hands.
+    right: grab, capture, seize, take, get, catch up, snatch
+    wrong: pick up, hitch, arrest, see, take in, surprise
+  We need to leave now to [catch] the last train.
+    right: get, take, catch up, make
+    wrong: grab, capture, pick up, hitch, arrest, see, take in, surprise, seize
+
+raise v
+  Please [raise] your hand if you have a question.
+    right: lift, elevate, put up
+    wrong: grow, produce, erect, evoke, bring up, get up, arouse, stir, nurture, boost, hike, pump, heighten, increase, rise, improve, promote, enhance, develop
+  They worked hard to [raise] three children.
+    right: bring up, nurture, rear, grow
+    wrong: lift, elevate, produce, erect, evoke, get up, arouse, stir, boost, hike, pump, heighten, increase, rise, improve, promote, enhance, develop
+
+turn v
+  [Turn] left at the traffic lights.
+    right: twist, bend, go, move, veer, swerve
+    wrong: become, turn over, cut, face, corner, fall, break, change, reverse, turn back, turn to, address
+  The leaves [turn] red and yellow in the autumn.
+    right: become, change, go, grow, get
+    wrong: twist, bend, turn over, cut, face, corner, fall, break, move, reverse, turn back, turn to, address
+
+present v
+  She will [present] her research at the conference.
+    right: demonstrate, show, exhibit, lay out, give, deliver, submit, state, reveal
+    wrong: represent, stage, pose, indicate, reason, argue, produce, tell, say
+  The mayor will [present] the award to the winner.
+    right: give, hand, award, bestow, hand over, confer
+    wrong: represent, demonstrate, stage, submit, pose, show, exhibit, lay out, indicate, reason, argue, produce, tell, say, reveal, state
+
+miss v
+  I really [miss] my family when I travel.
+    right: regret, long for, lack
+    wrong: leave out, drop, lose, overlook
+  Hurry up or we will [miss] the bus.
+    right: lose, overlook
+    wrong: leave out, drop, lack, regret
+
+play v
+  The kids [play] in the garden after school.
+    right: act, work, frolic, romp, fiddle, amuse
+    wrong: meet, take on, encounter, represent, start, field, cricket, catch, complete, golf, perform, run, manage, think about
+  She can [play] the piano beautifully.
+    right: perform, act, work, run
+    wrong: meet, take on, encounter, represent, start, field, cricket, catch, complete, golf, fiddle, manage, think about
+
+fire v
+  The soldiers were ordered to [fire] at the target.
+    right: discharge, shoot, blast, loose off, go off
+    wrong: sack, can, terminate, dismiss, send away, force out, burn, light, ignite, detonate, raise
+  The company had to [fire] ten employees last month.
+    right: sack, can, terminate, dismiss, send away, force out, discharge, lay off
+    wrong: go off, blast, loose off, burn, light, ignite, detonate, raise
+
+beat v
+  Our team managed to [beat] the champions.
+    right: crush, trounce, rout, overcome, walk over, thrash, overpower, defeat, get over, beat out
+    wrong: beat up, pound, shell, thump, work over, do in, get, stick, drum, pulse
+  [Beat] the eggs and sugar together until smooth.
+    right: whisk, mix, blend, whip, stir, beat up
+    wrong: crush, trounce, pound, shell, beat out, thump, work over, rout, overcome, get over, walk over, thrash, overpower, defeat, do in, get, stick, drum, pulse
+
+cover v
+  [Cover] the pot with a lid while the soup cooks.
+    right: wrap up, overlay, spread over, blanket, sheet, shroud, wrap, veil, cover up, hide, screen
+    wrong: handle, extend, continue, encompass, deal, treat, plow, spread, paper, apply, pass over
+  The newspaper will [cover] the election tomorrow.
+    right: handle, deal, treat, report, encompass
+    wrong: spread over, extend, continue, wrap up, shroud, overlay, plow, sheet, spread, paper, blanket, apply, wrap, hide, cover up, screen, veil, pass over
+
+address v
+  The government must [address] the housing shortage.
+    right: handle, deal, treat, tackle, turn to, direct
+    wrong: call, speak, keynote, embrace
+  The president will [address] the nation tonight.
+    right: speak, call, address, keynote
+    wrong: turn to, direct, embrace
+
+strike v
+  The workers voted to [strike] for higher wages.
+    right: walk out
+    wrong: affect, collide with, hit, move, smash, pound, pummel, run into, come to, knock, knock down, cut down, pull down, knock about, pick off, lay into, drop, shoot, strike down
+  Lightning can [strike] the same place twice.
+    right: hit, knock, smash, strike down, pound, affect
+    wrong: collide with, move, pummel, run into, come to, knock down, cut down, pull down, knock about, pick off, lay into, drop, walk out, shoot

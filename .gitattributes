@@ -1,0 +1,2 @@
+# Word vectors are raw bytes: never convert line endings.
+*.bin binary
