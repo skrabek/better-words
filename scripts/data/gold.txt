@@ -354,7 +354,7 @@ safe a
   same: secure, protected, harmless, sound, unhurt, dependable, reliable, fail-safe, good
 
 fair a
-  same: just, equitable, reasonable, honest, impartial, even-handed, decent, ethical, honorable, sporting, sensible, righteous, clean, beautiful, clear, respectable, worthy, pure, moderate
+  same: just, equitable, reasonable, honest, impartial, even-handed, decent, ethical, honorable, sporting, sensible, righteous, clean, beautiful, clear, respectable, worthy, pure, moderate, blond, light, pale
   related: noble
   bad: antitrust, bonnie, bonny, christian, manly, sporty
 

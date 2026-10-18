@@ -4,11 +4,18 @@
 import { lemmaCandidates, inflect, matchCase } from "./morph.js";
 import { shardOf, GROUPS, POS_LABELS } from "./shared.js";
 import { posProbabilities, sentenceTokens } from "./tagger.js";
+import { UNFIT } from "./lm/fit.js";
 import { contextVector, senseProbabilities, senseFits, applySenses, SENSE_SETTINGS } from "./senses.js";
 
 // How strongly the tagger's reading of the sentence outweighs how common
 // each reading is. Tuned with scripts/evaluate-pos.mjs.
 export const TAGGER_WEIGHT = 6;
+// How much the sentence model's fit counts toward which reading opens first
+// (per point of average log-probability of a reading's best few words), and
+// how many readings it judges. Tuned with scripts/evaluate-pos.mjs --lm.
+export const LM_READING_WEIGHT = 1;
+const LM_READINGS = 3;
+const READING_FIT_WORDS = 3;
 const MAX_PHRASE_WORDS = 3;
 // Below this share of noun/verb/adjective/adverb, the selection is taken to
 // be a function word in its sentence.
@@ -86,13 +93,13 @@ function contextBoost(pos, form, { before = "", after = "" } = {}) {
  *   scoreFit?: (request: { before, word, after, candidates: string[] }) => Promise<Record<string, number> | null>
  *                                         the sentence model (src/lm/fit.js); optional, and may answer null
  * }} loaders
- * @param {{ taggerWeight?: number, senses?: typeof SENSE_SETTINGS | false }} [options] for tuning
+ * @param {{ taggerWeight?: number, lmReadingWeight?: number, senses?: typeof SENSE_SETTINGS | false }} [options] for tuning
  * @returns {Promise<{ original: string, sentenceModel?: true, readings: Array<{ lemma: string, pos: string, posLabel: string, form: string,
  *   groups: Array<{ key: string, keys: string[], label: string, words: string[] }> }> } | { error: string }>}
  */
 export async function lookup(rawSelection, context = {}, loaders, options = {}) {
   const { loadShard, loadTagger, loadSpace, scoreFit } = loaders;
-  const { taggerWeight = TAGGER_WEIGHT, senses: senseSettings = SENSE_SETTINGS } = options;
+  const { taggerWeight = TAGGER_WEIGHT, lmReadingWeight = LM_READING_WEIGHT, senses: senseSettings = SENSE_SETTINGS } = options;
   const selection = normalizeSelection(rawSelection);
   if (selection.error) return selection;
   const { word, original } = selection;
@@ -127,15 +134,25 @@ export async function lookup(rawSelection, context = {}, loaders, options = {}) 
   }
   if (!found.size) return { error: `No suggestions for “${original}”.`, original };
 
-  const ranked = [...found.values()].sort((a, b) => b.score - a.score);
+  let ranked = [...found.values()].sort((a, b) => b.score - a.score);
   const shown = (suggestion, pos, form) => inflect(suggestion, pos, form).toLowerCase();
-  // The sentence model judges the likeliest reading's suggestions, as they'd
-  // appear in the sentence ("ran" → "sprinted").
+  const wordsOf = ({ pos, form, reading }) => [...new Set(GROUPS.flatMap(([key]) => reading[key] || []))].map((w) => shown(w, pos, form));
+  // The sentence model judges the likeliest readings' suggestions, as they'd
+  // appear in the sentence ("ran" → "sprinted"). How well each reading's
+  // best few fit also counts toward which reading opens first: in "we went
+  // to the fair", carnival fits and reasonable doesn't.
   let fits = null;
   if (scoreFit && hasContext && senseSettings) {
-    const { pos, form, reading } = ranked[0];
-    const candidates = [...new Set(GROUPS.flatMap(([key]) => reading[key] || []))].map((w) => shown(w, pos, form));
+    const judged = ranked.slice(0, LM_READINGS);
+    const candidates = [...new Set(judged.flatMap(wordsOf))];
     fits = await scoreFit({ before: context.before || "", word: original, after: context.after || "", candidates }).catch(() => null);
+    if (fits && judged.length > 1 && lmReadingWeight) {
+      for (const r of judged) {
+        const best = wordsOf(r).map((w) => fits[w]).filter((f) => f !== undefined).sort((a, b) => b - a).slice(0, READING_FIT_WORDS);
+        r.score += lmReadingWeight * (best.length ? best.reduce((s, f) => s + f, 0) / best.length : UNFIT);
+      }
+      ranked = [...judged.sort((a, b) => b.score - a.score), ...ranked.slice(LM_READINGS)];
+    }
   }
 
   const readings = ranked.map(({ lemma, pos, form, reading }, n) => {
@@ -143,13 +160,19 @@ export async function lookup(rawSelection, context = {}, loaders, options = {}) 
     // Follow the meaning the sentence is using, when the word has several.
     const meaningFits = fitOf && reading.senses ? senseFits(reading, fitOf) : null;
     const meaning = (ctx || meaningFits) && reading.senses ? senseProbabilities(reading.senses, ctx, senseSettings, meaningFits) : null;
+    const kept = Object.fromEntries(GROUPS.map(([key]) => [key, meaning ? applySenses(reading[key] || [], reading.tags, meaning, senseSettings) : reading[key] || []]));
+    // Drop what the sentence model says can't go in the sentence, but always
+    // keep the best-fitting one (lmKeep), so a reading is never emptied (and replaced
+    // by a less likely one). Reordering by fit was measured too; it didn't help.
+    let floor = -Infinity;
+    if (fitOf) {
+      const best = [...new Set(Object.values(kept).flat())].map(fitOf).filter((f) => f !== undefined).sort((a, b) => b - a);
+      floor = senseSettings.lmKeep > 0 ? Math.min(senseSettings.lmDrop, best[senseSettings.lmKeep - 1] ?? -Infinity) : senseSettings.lmDrop;
+    }
     const lists = {};
     for (const [key] of GROUPS) {
       lists[key] = [];
-      let suggestions = meaning ? applySenses(reading[key] || [], reading.tags, meaning, senseSettings) : reading[key] || [];
-      // Drop what the sentence model says can't go in the sentence. (Reordering
-      // by fit was measured too, and didn't help.)
-      if (fitOf) suggestions = suggestions.filter((w) => !(fitOf(w) < senseSettings.lmDrop));
+      const suggestions = fitOf ? kept[key].filter((w) => !(fitOf(w) < floor)) : kept[key];
       for (const suggestion of suggestions) {
         const text = matchCase(original, inflect(suggestion, pos, form));
         if (text.toLowerCase() !== word && !lists[key].includes(text)) lists[key].push(text);

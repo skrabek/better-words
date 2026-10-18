@@ -4,24 +4,31 @@
 import { readFileSync } from "node:fs";
 import { loadGold } from "./gold.mjs";
 
-/** @returns {Map<string, { none: boolean, remove: Set<string>, listed: Set<string>, line?: number }>} "lemma|pos" -> fix; `listed` holds the words from overrides.txt */
+/**
+ * @returns {Map<string, { none: boolean, remove: Set<string>, listed: Set<string>, add: Array<{ word: string, meaning?: string }>, line?: number }>}
+ *   "lemma|pos" -> fix; `listed` holds the words removed in overrides.txt
+ */
 export function loadOverrides(file = "scripts/data/overrides.txt") {
   const fixes = new Map();
   const get = (key) => {
-    if (!fixes.has(key)) fixes.set(key, { none: false, remove: new Set(), listed: new Set() });
+    if (!fixes.has(key)) fixes.set(key, { none: false, remove: new Set(), listed: new Set(), add: [] });
     return fixes.get(key);
   };
   readFileSync(file, "utf8").split(/\r?\n/).forEach((line, n) => {
     if (!line.trim() || line.startsWith("#")) return;
-    const m = line.match(/^(.+?) ([nvar]):\s*(.+)$/);
+    const m = line.match(/^(.+?) ([nvar])(?: \[(.+?)\])?:\s*(.+)$/);
     if (!m) throw new Error(`${file}:${n + 1}: can't read "${line}"`);
-    const fix = get(`${m[1]}|${m[2]}`);
+    const [, lemma, pos, meaning, items] = m;
+    const fix = get(`${lemma}|${pos}`);
     fix.line = n + 1;
-    if (m[3].trim() === "none") { fix.none = true; return; }
-    for (const item of m[3].split(",").map((s) => s.trim()).filter(Boolean)) {
-      if (!item.startsWith("-")) throw new Error(`${file}:${n + 1}: "${item}" should start with "-"`);
-      fix.remove.add(item.slice(1).trim());
-      fix.listed.add(item.slice(1).trim());
+    if (items.trim() === "none") { fix.none = true; return; }
+    for (const item of items.split(",").map((s) => s.trim()).filter(Boolean)) {
+      const word = item.slice(1).trim();
+      if (item.startsWith("+")) fix.add.push({ word, meaning });
+      else if (item.startsWith("-") && !meaning) {
+        fix.remove.add(word);
+        fix.listed.add(word);
+      } else throw new Error(`${file}:${n + 1}: "${item}" should start with ${meaning ? '"+"' : '"-" or "+"'}`);
     }
   });
   for (const [key, labels] of loadGold()) for (const [word, bucket] of labels) if (bucket === "bad") get(key).remove.add(word);
@@ -42,14 +49,21 @@ export function staleOverrides(fixes, rawGroupsOf) {
   return stale;
 }
 
-/** Applies a fix to one reading's groups; returns null when nothing is left. */
+/**
+ * Applies a fix to one reading's groups; returns null when nothing is left.
+ * Added words go at the end of Closest; when the sentence uses their
+ * meaning, meaning-in-context moves them to the front.
+ */
 export function applyOverride(groups, fix) {
-  if (!groups || !fix) return groups;
+  if (!fix) return groups;
   if (fix.none) return null;
   const out = {};
-  for (const [name, words] of Object.entries(groups)) {
+  for (const [name, words] of Object.entries(groups || {})) {
     const kept = words.filter((w) => !fix.remove.has(w));
     if (kept.length) out[name] = kept;
   }
+  const shown = new Set(Object.values(out).flat());
+  const added = [...new Set(fix.add.map((a) => a.word))].filter((w) => !shown.has(w));
+  if (added.length) out.closest = [...(out.closest || []), ...added];
   return Object.keys(out).length ? out : null;
 }

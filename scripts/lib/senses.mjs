@@ -78,14 +78,30 @@ const contentWords = (text, skip) => (text.toLowerCase().match(/[a-z][a-z'-]*/g)
  * suggestions come from a single meaning (nothing to choose).
  * @param {Record<string, string[]>} groups the reading's suggestion lists
  * @param {ReturnType<typeof semcorContexts>} learned
+ * @param {Array<{ word: string, meaning?: string }>} [added] words added in overrides.txt
  */
-export function senseData(lex, table, learned, lemma, pos, groups) {
+export function senseData(lex, table, learned, lemma, pos, groups, added = []) {
   const found = candidatesFor(lex, lemma, pos);
   if (!found) return null;
   const { cands, keys, weights } = found;
   const byWord = new Map(cands.map((c) => [c.word, c]));
+  // A word added by hand belongs to the meaning whose definition contains
+  // its bracketed text ("fair a [light-colored]: +blond").
+  const addedSenses = new Map();
+  for (const { word, meaning } of added) {
+    if (!meaning) continue;
+    const sense = keys.findIndex((k) => lex.wn.synsets.get(k).gloss.toLowerCase().includes(meaning.toLowerCase()));
+    if (sense < 0) throw new Error(`overrides.txt: no meaning of "${lemma}" (${pos}) is defined with "${meaning}"`);
+    addedSenses.set(word, new Set([...(addedSenses.get(word) || []), sense]));
+  }
+  const sensesOf = (w) => addedSenses.get(w) || byWord.get(w)?.senses || [];
   const shown = new Set(Object.values(groups).flat());
-  const used = [...new Set([...shown].flatMap((w) => [...(byWord.get(w)?.senses || [])]))].filter((i) => i < 99).sort((a, b) => a - b).slice(0, MAX_SENSES);
+  const all = [...new Set([...shown].flatMap((w) => [...sensesOf(w)]))].filter((i) => i < 99);
+  // Meanings given words by hand always make the cut; the rest go in dictionary order.
+  const handPicked = new Set([...addedSenses.values()].flatMap((s) => [...s]));
+  const used = [...all.filter((i) => handPicked.has(i)), ...all.filter((i) => !handPicked.has(i)).sort((a, b) => a - b)]
+    .slice(0, MAX_SENSES)
+    .sort((a, b) => a - b);
   if (used.length < 2) return null;
   const bit = new Map(used.map((sense, k) => [sense, k]));
 
@@ -93,7 +109,7 @@ export function senseData(lex, table, learned, lemma, pos, groups) {
   const tagged = used.map(() => []);
   for (const w of shown) {
     let mask = 0;
-    for (const sense of byWord.get(w)?.senses || []) if (bit.has(sense)) mask |= 1 << bit.get(sense);
+    for (const sense of sensesOf(w)) if (bit.has(sense)) mask |= 1 << bit.get(sense);
     if (!mask || mask === (1 << used.length) - 1) continue; // fits every meaning
     tags[w] = mask;
     used.forEach((_, k) => { if (mask === 1 << k) tagged[k].push(w); });

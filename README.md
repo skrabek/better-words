@@ -116,10 +116,13 @@ selection + sentence ─▶ src/lookup.js: tag, lemma + form ─▶ one shard �
   a few milliseconds.
 - **Sentence model** (`src/lm/`): ALBERT (large v2), run with Transformers.js
   and ONNX Runtime's WebAssembly build on 4 threads in an offscreen
-  document. For the likeliest reading it puts each suggestion, inflected,
+  document. It puts each suggestion, inflected,
   into the sentence as a fill-in-the-blank ("a nice (or ___) distinction")
-  and scores how well it fits. Those scores help pick the meaning, and
-  suggestions that score below a cutoff are dropped. Measured in Chrome:
+  and scores how well it fits. It does this for the three likeliest
+  readings, and the scores count toward which one opens first. They also
+  help pick the meaning, and suggestions that score below a cutoff are
+  dropped (always keeping the best one, so a reading never empties).
+  Measured in Chrome:
   about 1.5 s for the first lookup (loading the model), then 90 to 170 ms. A
   lookup waits at most 2.5 s for the model, then goes ahead without it.
 
@@ -242,8 +245,11 @@ are the likeliest bad suggestions.
 
 Hand fixes live in `scripts/data/overrides.txt`: `word pos: -a, -b` never
 suggests those words, and `word pos: none` drops a reading that only shows
-junk. Words judged *bad* in `gold.txt` are removed automatically. Rebuild
-the index after editing.
+junk. `word pos [text]: +a, +b` adds words for a meaning WordNet lists
+without synonyms: they belong to the meaning whose definition contains
+*text*, so `fair a [light-colored]: +blond` offers *blond* for "fair hair"
+but not for "a fair decision". Words judged *bad* in `gold.txt` are removed
+automatically. Rebuild the index after editing.
 
 Print the groups for specific words:
 
@@ -285,17 +291,17 @@ Tuning tips: strength scales live in `scripts/data/intensity-scales.txt`
 
 - English only. You can look up phrases of up to three words, but only the
   ~2,700 common ones in the index ("give up", "point of view").
-- The part of speech is right about 94% of the time for ambiguous words; the
-  buttons at the top switch it when the guess is wrong. The toolbar search
-  has no sentence, so it opens on the most common reading.
+- The part of speech is right about 94% of the time for ambiguous words
+  (94.2% with the sentence model, 94.0% without, on the treebank's held-out
+  sentences); the buttons at the top switch it when the guess is wrong. A
+  confident tagger still wins over the model: "we went to the fair last
+  weekend" opens on the adjective. The toolbar search has no sentence, so it
+  opens on the most common reading.
 - The meaning in use is picked right about 79% of the time on 318 test
   sentences with the sentence model (69% without it, and 49% if it always
-  took the most common meaning). With the model, 54% of shown suggestions
-  fit the sentence, against 41% without it and 28% with no meaning picked.
+  took the most common meaning). With the model, 55% of shown suggestions
+  fit the sentence, against 41% without it and 29% with no meaning picked.
   The toolbar search has no sentence, so it shows every meaning.
-- The sentence model judges only the likeliest part of speech. When the
-  tagger picks the wrong one ("fair hair" read as a noun), the panel shows
-  that reading's words until you switch.
 - Before hand fixes, about 92% of shown words are judged right on held-out
   words; hand fixes cover the ~2,000 most common words, so rarer ones can
   still show odd WordNet senses.

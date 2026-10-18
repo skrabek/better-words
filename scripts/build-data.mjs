@@ -62,12 +62,13 @@ for (const lemma of lemmas) {
     if (isPhrase ? !phraseWorthIndexing(lemma, pos) : f.zipf < MIN_HEADWORD_ZIPF) continue;
     const raw = groupsFor(lex, lemma, pos);
     rawGroups.set(`${lemma}|${pos}`, raw);
-    const groups = applyOverride(raw, overrides.get(`${lemma}|${pos}`));
+    const fix = overrides.get(`${lemma}|${pos}`);
+    const groups = applyOverride(raw, fix);
     if (!groups) continue;
     // Order readings by how often each part of speech was actually used.
     const tags = lex.wn.index.get(`${lemma}|${pos}`).reduce((sum, k) => sum + (lex.wn.tagCount.get(`${lemma}|${k}`) || 0), 0);
     // Meanings, so the extension can follow the sentence (src/senses.js).
-    const meanings = senseData(lex, table, learned, lemma, pos, groups);
+    const meanings = senseData(lex, table, learned, lemma, pos, groups, fix?.add);
     entry.push({ weight: tags + f.zipf, reading: { pos, zipf: Math.round(f.zipf * 10) / 10, ...groups, ...meanings } });
   }
   if (!entry.length) continue;

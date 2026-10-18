@@ -24,7 +24,8 @@ export const SENSE_SETTINGS = {
   window: 8, // words on each side that count as context
   drop: 0.1, // suggestions whose meanings have less probability than this are dropped
   lmWeight: 1.5, // how much the sentence model's fill-in-the-blank scores count
-  lmDrop: -9 // suggestions the sentence model scores below this (log-probability per piece) are dropped
+  lmDrop: -9, // suggestions the sentence model scores below this (log-probability per piece) are dropped
+  lmKeep: 1 // ... except the best-fitting one, so a reading is never emptied (keeping more costs precision)
 };
 
 export function decodeVector(base64) {

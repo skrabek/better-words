@@ -4,6 +4,8 @@
 #
 #   word pos: none         drop this reading; it only ever shows junk
 #   word pos: -a, -b       never suggest these words for it
+#   word pos [text]: +a    suggest a for the meaning whose WordNet definition
+#                          contains text (for meanings WordNet gives no synonyms)
 #
 # Reviewed: the ~300 most common readings not in gold.txt.
 
@@ -993,3 +995,6 @@ blow v: -set in
 evidence v: -roll out
 finding n: -fix
 shape n: -chassis, -flesh, -sheet, -topography
+
+# Meanings WordNet lists without synonyms
+fair a [light-colored]: +blond, +light, +pale
