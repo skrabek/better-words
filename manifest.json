@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Better Words",
   "version": "1.0.0",
-  "description": "Find a better word, offline. Select a word, right-click, and get simpler, stronger, softer, more formal, more casual and more precise alternatives.",
+  "description": "Select a word, right-click, and get better words that fit your sentence: stronger, softer, simpler or more formal. Works offline.",
   "minimum_chrome_version": "116",
   "permissions": [
     "contextMenus",

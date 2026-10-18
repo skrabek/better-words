@@ -10,27 +10,8 @@
     textarea, input, [contenteditable] { display: block; width: 100%; box-sizing: border-box; font: inherit; padding: 8px; margin: 8px 0 20px; border: 1px solid #8888; border-radius: 6px; }
     code { font-size: 14px; }
   </style>
-  <!-- Stand-in for the extension runtime: answers lookups from the real index. -->
-  <script type="module">
-    import { lookup } from "../src/lookup.js";
-    import { makeSpace } from "../src/senses.js";
-    const loadShard = (id) => fetch(`../data/index/${id.toString(16).padStart(2, "0")}.json`).then((r) => r.json());
-    let tagger;
-    const loadTagger = () => (tagger ??= fetch("../data/tagger.json").then((r) => r.json()));
-    let space;
-    const loadSpace = () => (space ??= Promise.all([fetch("../data/context-words.txt").then((r) => r.text()), fetch("../data/context-vectors.bin").then((r) => r.arrayBuffer())]).then(([w, v]) => makeSpace(w, v)));
-    window.chrome = { runtime: { sendMessage: (m) => lookup(m.text, { before: m.before, after: m.after }, { loadShard, loadTagger, loadSpace }) } };
-    window.openBetterWords = () => {
-      for (const src of ["../src/ui/results.js", "../src/content/popover.js"]) {
-        const s = document.createElement("script");
-        s.src = `${src}?${Date.now()}`;
-        s.async = false;
-        document.body.append(s);
-      }
-    };
-    // Alt+Shift+W, like the extension's shortcut.
-    document.addEventListener("keydown", (e) => { if (e.altKey && e.shiftKey && e.code === "KeyW") { e.preventDefault(); openBetterWords(); } });
-  </script>
+  <!-- Stand-in for the extension runtime (?lm=0 leaves out the sentence model). -->
+  <script type="module" src="standin.js"></script>
 </head>
 <body>
   <h1>Better Words demo</h1>

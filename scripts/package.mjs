@@ -37,6 +37,9 @@ const named = [
   ...Object.values(manifest.action?.default_icon || {})
 ].filter(Boolean);
 for (const path of named) if (!shipped.has(path)) problems.push(`manifest.json names ${path}, which isn't in the package`);
+// The Web Store rejects uploads over these lengths.
+if (manifest.name.length > 75) problems.push(`manifest.json name is ${manifest.name.length} characters (75 at most)`);
+if (manifest.description.length > 132) problems.push(`manifest.json description is ${manifest.description.length} characters (132 at most)`);
 
 // Relative imports and script/link references in shipped JS and HTML.
 for (const file of files.filter((f) => /\.(m?js|html)$/.test(f))) {

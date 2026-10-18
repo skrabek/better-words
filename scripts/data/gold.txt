@@ -22,8 +22,8 @@ small a
 happy a
   same: glad, cheerful, content, delighted, pleased, blissful, elated, ecstatic, overjoyed, thrilled, sunny, smiling, glowing
   narrower: optimistic
-  related: fortunate, blessed, pleasant, laughing, bright
-  bad: gay, golden, halcyon, prosperous
+  related: fortunate, blessed, pleasant, bright
+  bad: gay, golden, halcyon, prosperous, laughing
 
 sad a
   same: unhappy, melancholy, melancholic, mournful, heartbroken, miserable, down, sorry, depressing, distressing, tragic, pitiful, wretched, wistful, dreadful, deplorable, sorrowful

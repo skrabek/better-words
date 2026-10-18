@@ -283,6 +283,14 @@ included:
 npm run package
 ```
 
+The store listing text, dashboard answers and privacy policy are in
+`store/`. Re-render its screenshots and promo tile (real popover, index and
+sentence model, in headless Chrome) after changing the panel:
+
+```bash
+node scripts/store-assets.mjs
+```
+
 Tuning tips: strength scales live in `scripts/data/intensity-scales.txt`
 (one scale per line, softest to strongest). Most other behaviour is in
 `scripts/lib/ranking.mjs`, where each group has a short, commented rule.
