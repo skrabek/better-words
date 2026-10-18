@@ -32,7 +32,7 @@ sad a
   bad: bad, disgusting, lousy
 
 good a
-  same: fine, great, excellent, decent, nice, fair, acceptable, satisfactory, favorable, favourable, beneficial, useful, proper, right, respectable, solid, sterling, superb, outstanding, exceptional, good enough, not bad, honest, honorable, just, righteous
+  same: fine, great, excellent, decent, nice, fair, acceptable, satisfactory, favorable, favourable, beneficial, useful, proper, right, respectable, solid, sterling, superb, outstanding, exceptional, good enough, not bad, honest, honorable, just, righteous, okay
   narrower: healthy
   related: ample, full, keen, loving, neat, pure, clean, safe
   bad: hot, old
@@ -80,7 +80,7 @@ smart a
   bad: fresh, humorous, impertinent, impudent, intense, joking, saucy
 
 angry a
-  same: mad, furious, annoyed, irate, enraged, livid, incensed, indignant, infuriated, outraged, irritated, angered, sore, raging, aggravated, provoked, pissed, worked up
+  same: mad, furious, annoyed, irate, enraged, livid, incensed, indignant, infuriated, outraged, irritated, angered, sore, raging, aggravated, provoked, pissed, worked up, cross
   related: bothered, troubled, stormy, wild
   bad: black
 
@@ -103,7 +103,7 @@ nice a
 great a
   same: excellent, wonderful, outstanding, superb, fine, good, exceptional, extraordinary, awesome, terrific, big, large, huge, considerable, substantial, important, notable, prominent, eminent, grand, mighty, prestigious, leading
   related: powerful, heavy, keen
-  bad: capital, decent, not bad, of import, old, superior, with child
+  bad: capital, decent, not bad, of import, old, superior, with child, acceptable, okay
 
 terrible a
   same: awful, dreadful, horrible, horrendous, horrific, atrocious, abysmal, abominable, bad, lousy, rotten, shocking, dire, appalling, frightening, fearful, fearsome, alarming, unspeakable, tragic, severe, nasty, poor, miserable
@@ -136,7 +136,7 @@ new a
   bad: existing, extant, hot, saved, sunrise
 
 clear a
-  same: obvious, plain, evident, distinct, definite, explicit, lucid, unmistakable, clear-cut, crystal clear, transparent, straightforward, vivid, apparent, definitive, outright
+  same: obvious, plain, evident, distinct, definite, explicit, lucid, unmistakable, clear-cut, crystal clear, transparent, straightforward, vivid, apparent, definitive, outright, blatant, glaring
   related: clean, pure, open, free, light, absolute, perfect, bare
   bad: broad, liquid
 
@@ -199,7 +199,7 @@ strange a
   bad: lunatic, mental, rum, sick, touched
 
 busy a
-  same: occupied, engaged, tied up, active, employed, at work, working, hectic
+  same: occupied, engaged, tied up, active, employed, at work, working, hectic, frantic
   narrower: laboring, toiling
   related: fussy, fancy, in use
   bad: up to, meddling
@@ -223,7 +223,7 @@ cold a
   bad: dusty
 
 hot a
-  same: warm, burning, scorching, sweltering, baking, blistering, sizzling, fiery, heated, torrid, tropical, tropic, spicy, passionate, fervent, intense, sultry, sexy, overheated, eager, flaming, raging, red-hot
+  same: warm, burning, scorching, sweltering, baking, blistering, sizzling, fiery, heated, torrid, tropical, tropic, spicy, passionate, fervent, intense, sultry, sexy, overheated, eager, flaming, raging, red-hot, mild
   narrower: glowing, heated up, warming
   related: thermal, live, active
   bad: cardinal, crimson, het, igneous, ruby, rusty, scarlet, white
@@ -248,7 +248,7 @@ boring a
   same: dull, tedious, tiresome, uninteresting, monotonous, slow
 
 serious a
-  same: grave, severe, critical, important, grievous, dangerous, life-threatening, solemn, sober, earnest, sincere, thoughtful, real, genuine, sedate, committed, dedicated, intense, intent
+  same: grave, severe, critical, important, grievous, dangerous, life-threatening, solemn, sober, earnest, sincere, thoughtful, real, genuine, sedate, committed, dedicated, intense, intent, dire
   related: hard, solid, significant, devoted
   bad: cognitive, conceptual, good, of import, thinking, intellectual, loyal
 
@@ -268,7 +268,7 @@ different a
   bad: defined, distinguished, divers, exceptional, irregular, personal, separated, singular
 
 obvious a
-  same: clear, evident, apparent, plain, visible, manifest, patent, unmistakable, self-evident, transparent, distinct, definite, pronounced, palpable, explicit, open
+  same: clear, evident, apparent, plain, visible, manifest, patent, unmistakable, self-evident, transparent, distinct, definite, pronounced, palpable, explicit, open, blatant, glaring
   narrower: axiomatic
   related: frank, staring
   bad: defined, express
@@ -289,7 +289,7 @@ cheap a
   bad: base, bum, flash, miserable, punk
 
 expensive a
-  same: costly, pricey, dear, high-priced, overpriced, steep, premium
+  same: costly, pricey, dear, high-priced, overpriced, steep, premium, exorbitant, extortionate
   related: valuable
 
 clean a
@@ -345,7 +345,7 @@ famous a
   bad: magnificent, superb
 
 dangerous a
-  same: hazardous, risky, perilous, unsafe, treacherous, precarious, dicey, serious, grave, severe, critical, life-threatening, unstable, wild, threatening, dodgy, explosive, insidious
+  same: hazardous, risky, perilous, unsafe, treacherous, precarious, dicey, serious, grave, severe, critical, life-threatening, unstable, wild, threatening, dodgy, explosive, insidious, deadly, lethal
   narrower: suicidal
   related: vulnerable, unreliable, desperate, grievous
   bad: provisional, shifting, temporary
@@ -499,7 +499,7 @@ tell v
   related: argue, evidence, demonstrate, present, represent, give, introduce, leave, enjoin
 
 ask v
-  same: inquire, question, request, query, demand, invite, solicit, ask for, beg, require, call for, expect, urge, claim, invite out, ask out, ask over, ask in, crave
+  same: inquire, question, request, query, demand, invite, solicit, ask for, beg, require, call for, expect, urge, claim, invite out, ask out, ask over, ask in, crave, plead
   narrower: insist, cry for, take out
   related: need, involve, exact, levy, take
   bad: blackmail
@@ -589,7 +589,7 @@ stop v
   related: go off
 
 hold v
-  same: grasp, grip, clutch, carry, bear, keep, retain, contain, accommodate, maintain, support, sustain, uphold, preserve, conserve, keep up, keep back, hold back, hold on, hold out, hold over, hold up, detain, arrest, stop, check, restrain, constrain, control, have, harbor, consider, deem, believe, think, take for, last, continue, persist, carry on, clinch, give, throw, take, make, live, survive, live on, declare, obtain
+  same: grasp, grip, clutch, carry, bear, keep, retain, contain, accommodate, maintain, support, sustain, uphold, preserve, conserve, keep up, keep back, hold back, hold on, hold out, hold over, hold up, detain, arrest, stop, check, restrain, constrain, control, have, harbor, consider, deem, believe, think, take for, last, continue, persist, carry on, clinch, give, throw, take, make, live, survive, live on, declare, obtain, clasp
   related: distance, housekeep, defend
   bad: bear on
 
@@ -1085,4 +1085,134 @@ together r
 
 perhaps r
   same: maybe, possibly, perchance, conceivably
+
+give up v
+  same: abandon, quit, stop, cease, discontinue, relinquish, surrender, yield, renounce, resign, forgo, forego, forfeit, sacrifice, hand over, part with, cede, waive, leave off, swear off
+  related: give away, release, vacate
+  bad: allow, free, lapse, spare, throw up, give
+
+look into v
+  same: investigate, examine, explore, check, check into, check out, check over, go over, probe
+  bad: experiment, observe, watch over
+
+pick up v
+  same: collect, lift up, gather up, raise, elevate, uplift, learn, hear, find out, discover, catch, receive, arrest, apprehend, nab, collar, call for
+  related: find, see
+  bad: cop, intoxicate, nail
+
+carry out v
+  same: execute, implement, accomplish, perform, fulfill, fulfil, carry through, follow through, follow out, effect, conduct, administer, enforce, prosecute, pull off, bring off, put through, get through, manage, action, operate, carry off, work out
+  related: follow up, come through
+  bad: adhere, consummate, render
+
+find out v
+  same: discover, learn, ascertain, determine, hear, see, establish, pick up, get at, figure out
+  related: check, ensure, decide, resolve, clear up, sort out, find, watch
+  bad: assure, catch out, certify, enumerate, gauge, reassure, rectify, sequence, situate, translate, trip up, wise up
+
+point out v
+  same: indicate, show, mention, note, remark, designate, comment
+  related: notice
+
+set up v
+  same: establish, create, arrange, build, construct, erect, assemble, install, configure, launch, institute, inaugurate, found, organize, put up, raise, put together, lay out, set, generate, make, fix, prepare, put up, get up
+  related: frame, rear, order, make up
+  bad: effect, elevate, mix up, piece, reassemble, tack
+
+take over v
+  same: assume, take on, take up, seize, occupy, conquer, annex, adopt, absorb, buy out, buy up, usurp, hijack, relieve, resume, take
+  related: appropriate, accept, borrow, raid
+  bad: bear, enslave, hog, preoccupy, repeat
+
+go on v
+  same: continue, carry on, proceed, keep on, keep, last, endure, persist, happen, occur, come about, take place, pass, progress, advance, run on, go along, get on, get along, prevail, exist
+  related: remain, survive, develop, live on, come on, come up, arise, travel
+  bad: chance, come along, go off, go over, hap, move, move out, pass on, ride, strike, anticipate, intervene, repeat
+
+work out v
+  same: solve, figure out, calculate, compute, reckon, figure, devise, develop, elaborate, exercise, turn out, come out, cipher, cypher, lick, work up, puzzle out
+  related: count, look, work, intend
+  bad: bank, bet, depend, rely
+
+put off v
+  same: postpone, delay, defer, shelve, table, suspend, hold off, hold over, set back, prolong, discourage, dishearten, turn off, put over, lay over, remit, disconcert
+  related: evade, dodge, duck, parry, hedge, circumvent, reprieve, confuse, elude
+  bad: continue, hang up, probate, waive
+
+turn down v
+  same: refuse, reject, decline, spurn, rebuff, pass up, turn away, lower
+  related: scorn, disdain
+  bad: bounce, dishonor, freeze off, turn out
+
+look after v
+  same: watch, look out, watch out
+  bad: 
+
+come up v
+  same: arise, occur, come, surface, rise, rise up, ascend, go up, move up, come on, uprise
+  related: open up, come in, go on, find, succeed, win, survive, pull through, come through
+  bad: accompany, bob up, condense, come with, go with, lift
+
+take place v
+  same: happen, occur, come about, go on, transpire, materialize, pass, pass off, arise, fall out, hap, turn out
+  related: recur, coincide, intervene, roll around, come down
+  bad: anticipate, shine
+
+think of v
+  same: consider, remember, recall, think, think about, think up, dream up, concoct, devise, hatch, regard, look on, esteem, suppose, reflect, think back, entertain, bring back, recapture, contemplate, call up, evoke
+  related: characterize, toy with, flirt with, go back, look back, mean, retain
+  bad: qualify, repute
+
+get up v
+  same: rise, arise, stand up, uprise, wake, organize, prepare, arrange, raise, lift, dress, dress up, work up, put together, set up, make up, put up, create
+  related: devise, elevate, trick out, turn out, bring up, build, make
+  bad: cram, stick up
+
+sit down v
+  same: sit, seat, be seated
+  bad: sit out
+
+depend on v
+  same: rely on, count on, rest on, hinge, hang on, turn on, bet on, trust
+  related: ride
+
+call for v
+  same: require, demand, need, necessitate, involve, ask for, request, take, claim, invite, invoke, exact, pick up, collect, appeal, petition, solicit, want, cry for
+  related: ask, beg, crave, desire, quest, postulate, compel
+  bad: ask in, ask out, ask over, blackmail, levy, tap, govern
+
+point of view n
+  same: viewpoint, standpoint, perspective, view, position, stance, stand, angle, slant, opinion, outlook
+  related: framework, impression, situation, eye, sight, basis
+  bad: complexion, system, universe
+
+living room n
+  same: lounge, sitting room, parlor, salon, front room, family room
+
+human being n
+  same: human, person, individual, man
+  related: humankind, mankind, homo
+
+good deal n
+  same: lot, plenty, heap, pile, mass, mountain, stack, raft, slew, deal, load, ton
+  related: batch, pack, mint, pot, wad, torrent, peck, sight
+  bad: mess, spate
+
+of course r
+  same: naturally, certainly, sure, indeed, obviously, definitely, absolutely, of course, surely, truly
+  related: really, quite, exactly, ok, alright, rather, precisely
+  bad: course
+
+a lot r
+  same: lots, much, very much, a great deal
+
+in fact r
+
+at once r
+  same: immediately, instantly, right away, straightaway, directly, forthwith, promptly, now, straight off, quickly, simultaneously
+
+for example r
+  same: for instance, e.g., such as
+
+after all r
 

@@ -179,3 +179,817 @@ minute n: -day, -week, -month, -year, -decade, -millennium, -hour
 train v: -check, -take, -trail
 general a: -pandemic, -unclear
 shoot v: -tear, -flight, -snap, -cut back, -flash
+
+# Review 2 (common words, ranks ~500-2000)
+built a: none
+million n: none
+looking a: none
+found a: none
+population n: none
+using n: none
+specie n: none
+c a: none
+d a: none
+m n: none
+according a: none
+behind r: none
+l n: none
+father v: -mother, -get, -engineer, -apprentice, -institute
+white a: -shiny, -empty
+kid n: -fry, -monkey, -silly, -buster, -kitten
+baby n: -doll, -pet, -chick, -girl, -teenager, -adolescent
+community n: -convent
+body n: -college, -school, -church, -substance, -squad, -bloc
+drive v: -take, -get
+list n: -leaning, -calendar, -key, -poll
+group v: -brigade, -company, -band, -outfit, -party
+drink v: -pledge, -salute, -wine, -suck
+finish v: -top, -top off, -put through
+match v: -couple, -touch, -pattern, -round up, -play off, -put together
+race v: -bucket along, -belt along, -campaign, -shoot down, -run off
+land n: -bottom
+event n: -case, -legacy, -product, -sequence, -issue, -miracle
+number v: -come, -page, -average, -average out, -work out
+black a: -negro, -indian, -illegal, -infamous
+provide v: -ply, -shelter, -invest, -fill up
+call n: -song
+hit v: -make, -double, -pitch, -fly, -drive, -polish off, -tally, -pick off
+award n: -awarding
+dad n: -granny
+final a: -net
+own v: -recognize
+trying a: -crushing, -harmful
+record v: -read, -show, -check in, -make out
+bite v: -burn, -nettle
+design v: -project, -purpose
+king n: -power, -khan, -sheikh
+seem v: -rise, -cut, -stick out, -pass off
+face n: -case, -light
+major a: -star, -stellar
+right v: -true, -fit
+stop n: -hitch, -arrest, -brake
+single a: -respective, -uniform, -any
+present v: -pose, -reason, -argue
+produce v: -represent
+use n: -employ, -tradition, -habit, -play, -development
+police n: -fbi, -gestapo
+championship n: -backing, -sponsorship
+attack v: -round, -surprise, -rape
+word n: -parole
+north r: -south, -east, -west, -southeast
+period n: -point, -past, -goal, -death, -part
+consider v: -take, -let
+main a: -independent, -master
+sleep v: -hole up, -live in, -live out, -sleep out
+title n: -head, -holding
+position n: -front, -lead
+lady n: -begum
+learn v: -read, -take
+role n: -heavy, -actor, -person, -use
+mother v: -father, -get, -fuss, -author, -engineer, -apprentice, -founder
+develop v: -get
+hand v: -free, -slip, -give up
+sister n: -member
+gun n: -torpedo, -killer, -assassin, -homicide
+line v: -run along, -rim
+bit n: -turn, -number
+special a: -limited, -respective
+playing n: -ham, -incarnation, -stunt, -stopping, -catching
+book v: -save
+living n: -animation
+full a: -heavy, -round, -high
+track n: -lead, -belt, -rink, -playground
+taking a: -catching
+form v: -choose up, -add, -regiment
+keep n: -cell
+save v: -husband, -put down, -enter
+site n: -situation, -dump
+talk n: -jazz
+central a: -nuclear, -median
+play n: -success, -happening
+service v: -sleep with
+means n: -voice, -tooth, -salvation, -escape
+saying n: -saw, -text
+announce v: -trump out, -denounce, -stand for, -submit
+star n: -binary
+original a: -primitive
+whole a: -decided
+reach v: -give, -deliver
+south a: -north, -east, -west, -northern, -northeast, -western
+language n: -lyric
+region n: -outside, -inside, -government
+center n: -marrow
+force v: -weight, -leverage
+deal v: -lot, -mess
+haven n: -guarantee, -road
+point v: -charge, -peter out
+sound n: -strait, -dub
+education n: -foundation, -extension
+military a: -bloody
+order v: -place, -wish
+mark v: -point
+gone a: -tired
+phone n: -sound
+spend v: -drop, -eat, -vacation, -summer, -weekend
+award v: -certificate
+project v: -figure, -image
+leave n: -divorce
+head v: -chairman
+read v: -say, -take
+run n: -rbi
+research n: -hearing
+guess v: -pretend, -promise
+fire n: -cover
+red a: -violent
+establish v: -plant, -give, -nominate
+level n: -low, -extreme
+offer v: -deal
+heart n: -pump, -nerve, -liver, -kidney, -lung, -stomach, -eye
+division n: -round, -beginning, -middle
+hell n: -blaze
+development n: -exploitation, -accession, -appreciation
+council n: -soviet
+pretty r: -jolly
+study n: -autopsy
+refer v: -come to
+class n: -sex, -race, -family
+set n: -bent, -join, -union, -product
+unit n: -weight
+dog n: -heel, -ride, -badger, -hunt, -bait, -worry, -toe, -toy
+enter v: -out in
+character n: -texture
+royal a: -purple, -famous, -capital
+part v: -portion, -slice
+sing v: -talk, -tell on, -flute, -crow
+stay n: -check, -block
+late r: -deep
+result v: -leave
+ten a: none
+ii n: none
+stage n: -floor, -generation, -summit, -climax
+wish v: -trust
+battle n: -scramble
+share v: -lot, -segment, -budget, -slice, -chunk
+meeting n: -tournament
+round a: -global
+feature n: -badge, -temple, -external, -excellence, -configuration
+feature v: -give off, -read, -pack
+promise v: -call, -contract, -swear off, -plight
+catch v: -hitch
+running n: -draw, -sweep, -reverse
+type n: -case, -eccentric
+date n: -maturity
+ago a: -vanished, -forgotten, -dated, -expired, -extinct
+defeat v: -kill, -survive
+five n: none
+female n: none
+lot v: none
+la n: none
+e n: none
+single n: none
+signed a: none
+ring v: -band
+claim v: -take, -receive, -possess, -assign, -charge
+charge v: -bear down, -file, -shoot down, -shoot, -tear, -buck, -appoint, -slander, -shoot up, -task, -commit
+add v: -bring, -lend, -milk, -amount, -decorate, -number
+trust v: -hope, -desire
+medium n: -paper, -cinema, -telecommunication
+various a: -respective, -versatile, -distinguished
+bad n: -black, -liability
+human a: -frail, -weak
+ground n: -neck, -occasion
+ship n: -pirate, -wreck
+list v: -check in, -write out
+space n: -infinite, -country
+enough a: -minimum, -minimal
+act v: -court, -action, -job
+sea n: -mountain, -world, -volume
+couple n: -span, -gather, -band
+personal a: -extraordinary, -several, -detailed, -certain
+established a: -planted, -effected
+suppose v: -say, -let
+chief a: -master
+western a: -southern, -northern, -east, -north, -south
+rest n: -survival, -debris
+version n: -music
+cross v: -track
+association n: -addition, -conjunction
+land v: -bring, -bring up, -cut down, -cut back, -raise, -cut, -reduce, -port
+visit v: -bring down, -impose
+direct v: -take, -place, -fire, -drop, -send away, -force out
+moment n: -pinpoint, -day, -week, -decade, -hour
+wear v: -break
+operate v: -warm up, -block, -double
+example n: -exception
+teach v: -learn
+performance n: -benefit
+hands n: -government, -administration, -sovereignty
+possible a: -underlying, -virtual
+west a: -east, -north, -south, -southwest, -northwest, -northeast
+live a: -hot
+coming n: -closing, -access, -closure, -waiting, -instant
+hospital n: -home
+rock n: -sway, -swing
+information n: -acquaintance, -secret, -allegation, -newspaper
+involve v: -take, -ask, -sweep up, -tangle
+hurt v: -spite, -act up, -threaten, -violate
+political a: -democratic, -constitutional
+science n: -skill, -nutrition
+thinking n: -mysticism
+written a: -graphic, -engrossed, -running
+outside a: -international, -surface
+society n: -hunt
+open a: -stopped, -mid, -central
+care n: -fear
+short a: -close
+style n: -fit
+term n: -terminus, -year, -month, -week, -decade
+face v: -match, -play off
+answer v: -serve, -work
+start n: -offset, -morning
+official n: -federal, -fed, -implement
+fly v: -die out, -pass away, -die away
+captain n: -policeman
+study v: -take, -autopsy
+pick v: -blame, -berry
+lord n: -guru, -rabbi
+parent n: -producer
+total a: -final, -global
+action n: -thing, -choice, -option
+try n: -pass, -offer
+air v: -get on
+last n: -death, -goal, -term, -destination, -fate
+court v: -display
+matter v: -press
+east a: -west, -north, -southeast, -south, -northeast, -western
+young n: -orphan
+real r: -rattling
+white n: -whitey, -negro, -indian, -boy
+turn n: -crook, -stem, -version, -number
+kill n: -euthanasia, -suicide, -martyr
+hold n: -appreciation, -sense
+miss n: -bird, -doll, -donna, -mistress, -belle
+job v: -speculate
+word v: -sentence
+studio n: -company, -installation, -house
+committee n: -politburo, -presidium, -conservancy, -party
+blood n: -humor
+figure n: -name, -fig, -flesh
+private a: -several, -specific, -respective, -detailed
+honor v: -pledge
+bridge n: -tape
+scene n: -dark, -darkness, -shadow
+grind v: -dig, -jaw
+wall n: -attic, -gable
+bill n: -certificate
+exist v: -consist, -lie in
+damn a: -blessed, -blame
+past n: -recent, -tense
+popular a: -democratic
+accept v: -take over
+attempt v: -move, -prove, -move into, -fall into, -turn to, -offer, -adventure
+paint v: -grain
+introduce v: -enclose, -pop in
+paper n: -tissue
+grand a: -heroic
+stuff n: -atom, -felt, -color, -earth
+somebody n: -longer, -simple, -nose, -cat, -customer
+agree v: -hold
+individual n: -equal, -simple, -longer, -customer
+beginning n: -offset
+movement n: -standing
+animal n: -giant, -adult, -embryo
+letter n: -pi, -r, -t, -k, -pastoral
+fun n: -pun
+arrive v: -put down, -bring down, -set down
+steal v: -pass, -go by, -go along
+feeling n: -look, -smell
+tour n: -go
+launch v: -plunge
+seat n: -can
+compete v: -run off
+fail v: -pass
+market n: -monopoly
+process n: -condition, -mapping, -computing
+consist v: -agree
+appearance n: -color, -cast, -effect
+northern a: -southern, -northeast, -western, -northwest, -south, -southwest
+construction n: -mining
+ride v: -burn up, -depend on, -rally
+g n: none
+r n: none
+felt v: none
+given n: none
+j n: none
+o n: none
+reported a: none
+chinese n: none
+v n: none
+involved a: -under attack
+changed a: -revolutionary
+decided a: -entire, -complete, -whole, -total
+mountain n: -sight, -flood, -torrent
+judge v: -label, -accept, -prove, -declare
+horse n: -buck, -chestnut, -bay, -camel
+location n: -somewhere, -southwest, -southeast, -northeast, -estate, -excavation, -finding, -detection, -base
+tournament n: -olympics, -fight
+arm n: -member
+festival n: -picnic
+replace v: -convert
+network n: -screen, -cancellation
+property n: -place, -letting, -occupation
+modern a: -existing, -extant, -actual
+section n: -above, -closing, -country, -status, -brigade
+blue a: -sexy
+male n: -macho
+dear a: -good
+episode n: -drama
+range n: -contrast, -caliber
+tree n: -ebony
+earth n: -geography
+touch v: -come to, -heat, -match, -palm, -pick up
+hang v: -fall
+current n: -career
+leaving n: -boarding
+review v: -resume, -autopsy
+decision n: -appointment, -assignment, -naming, -designation
+addition n: -accession, -appreciation, -mounting, -elevation, -hike
+organization n: -brass
+activity n: -employment, -demand, -presence
+bed n: -seam, -deathbed
+sport n: -sportsman
+welcome v: -buy
+manage v: -care
+arrest v: -cut down, -cut out
+travel v: -lift, -seek, -accompany, -climb, -make off
+voice n: -phone, -nasal, -mute
+southern a: -northern, -western, -southwest, -northeast, -southeast, -north
+tie v: -draw, -scarf, -league
+contract n: -declaration
+north a: -south, -east, -west, -southeast, -southern, -southwest
+game a: -halt, -halting
+position v: -pose, -step, -table, -put on, -put up
+thousand n: -kilo
+boss n: -chef
+wake v: -heat, -fire up, -ignite, -light up, -turn on, -blow up, -fire
+step n: -guard, -tone
+success n: -failure, -drama, -opera, -happening, -solution
+doctor v: -assist, -rescue
+separate v: -joint, -withdraw
+loss n: -reducing
+earlier r: -yesterday
+moving a: -charged, -uncomfortable
+civil a: -federal, -democratic, -parliamentary
+previous a: -premature
+experience n: -reminder
+scare v: -pall, -dash
+product n: -number, -volume
+store n: -box, -basement
+drug n: -antagonist
+evening n: -even
+situation n: -absurd, -element, -prison, -equilibrium, -viewpoint
+box n: -flat, -bottle, -store, -warehouse, -basement
+living a: -smoking
+ended a: -decided
+track v: -pass over, -run off, -turn back, -drive away
+challenge v: -send back
+clean v: -scavenge, -pick
+file v: -trademark, -videotape, -check in
+authority n: -confidence, -assurance
+best v: -worst
+institute v: -plant, -bring
+standard n: -banner
+entire a: -decided, -global
+thus r: -similarly
+site v: -range, -stage, -district
+subject n: -precedent, -incident
+bear v: -cub, -pig, -twin
+camp n: -pack, -jungle
+article n: -separate, -notion
+trade n: -drafting
+card n: -menu, -lineup
+participate v: -jump
+forest n: -chase
+material n: -molecule, -color, -ammunition
+bye n: -pass
+ball n: -marble, -bowl
+alone a: -homeless
+certain a: -defined, -personal
+writer n: -ghost
+grant v: -allowance, -pension
+guard n: -pilot, -governor
+machine n: -shovel, -stamp
+practice n: -slavery
+whole n: -item
+advance v: -draw in, -edge
+policy n: -activism, -containment, -plank
+ship v: -railroad
+complete v: -top off
+center v: -core
+associate v: -companion, -assort
+transfer v: -import, -export, -get off
+pay n: -hire
+better v: -break, -educate
+deal n: -sight, -mess
+collection n: -appeal
+score v: -par, -homer, -hole up, -ace, -print, -nick, -kick
+teacher n: -rabbi, -missionary, -demonstrator
+rest v: -stand up
+burn v: -cut, -towel
+computer n: -website, -client
+race n: -subspecies, -group, -repechage
+sense n: -signified
+surprise v: -ball over
+prove v: -contradict, -negate
+data n: -noise, -error
+champion n: -protagonist
+hit n: -safety, -header
+medal n: -palm, -eagle, -uniform
+perfect a: -staring
+effort n: -thing
+bird n: -boo, -chick
+command n: -bid
+stupid a: -sentimental, -fond
+press v: -drag down, -weigh down
+soldier n: -worker, -territorial
+approach v: -take after, -crowd, -drive up
+actor n: -worker, -heavy, -person, -theatrical
+lower v: -beat down
+condition n: -position, -danger, -safety
+telling a: -disturbing, -in force
+return n: -take, -turn
+coast n: -slide, -landfall
+structure n: -story
+leading a: -star, -stellar
+japanese n: none
+bay v: none
+em n: none
+arts n: none
+rose n: none
+ga n: none
+glass n: none
+even n: none
+ten n: none
+nine n: none
+h n: none
+ii a: none
+m a: none
+enough n: none
+f n: none
+rule v: -find, -throne, -overthrow, -overturn, -power
+victory n: -independence
+free v: -smooth out, -smooth
+hotel n: -public, -dormitory, -dorm
+lay v: -pose, -repose
+sex n: -worship, -sperm, -charity, -meat, -homosexuality, -sodomy
+earn v: -bear
+support n: -documentation
+marriage n: -intercourse, -addition
+dress v: -garment, -plume, -gown, -costume, -robe, -jacket, -shirt, -apparel
+count v: -census
+ready v: -dress out
+crime n: -attempt, -commission
+independent a: -volunteer, -arbitrary
+view n: -mind
+stone n: -plaque
+boat n: -packet, -wagon
+promote v: -prefer, -educate, -transform, -bring up
+remove v: -eat away, -file away
+gain v: -hit
+class v: -count, -refer
+set a: -laid
+representative n: -example, -instance, -contact
+flower n: -pink
+politician n: -professional, -pro, -artist, -consultant, -expert
+wind n: -twist
+missing a: -shy
+dog v: -tree, -quest, -run off, -turn back, -drive away, -drive out
+figure v: -image, -project
+argue v: -fence, -represent, -stand for
+legal a: -sound, -logical
+economic a: -careful, -reasonable, -saving
+jump v: -stand out, -stick out, -climb
+invite v: -pay for, -take out
+transport v: -rail
+refuse v: -contract out, -freeze off, -regret
+management n: -finance
+opening n: -valley
+identify v: -recite, -enumerate
+roll v: -rim
+soul n: -lover
+clear v: -make
+contact n: -placement
+feed v: -corn, -fodder, -well over, -suck
+cook v: -pan
+clothe v: -invest, -garment, -apparel, -corset
+terms n: -damage
+stage v: -phase
+select v: -panel, -specialize
+supply v: -coal, -rail, -pump
+farm n: -location
+apply v: -hold, -go for, -give
+stuff v: -lug
+heavy a: -with child
+difference n: -improvement, -adjustment
+lock v: -operate, -switch, -flip, -button, -go with, -hang together
+responsible a: -proven
+straight a: -connected
+treat v: -abuse, -ignore, -smooth over, -skate over
+fill v: -take, -shade
+function n: -map, -mapping, -exponential, -polynomial, -operator, -expansion, -metric
+fellow n: -familiar
+chart n: -rendition, -writing
+type v: -shift
+cast v: -character
+duty n: -keeping
+cop n: -pig
+leaf n: -pitcher, -tail, -inscription
+author n: -ghost
+worker n: -actor
+course v: -well out, -run out, -run down, -career, -hunt down, -run over
+model v: -scale
+account n: -newsletter
+scream v: -outcry, -whisper
+patient n: -inmate
+mix v: -flux, -gauge
+sun n: -day
+block n: -stay, -bind
+gas n: -coke
+fish n: -whale, -dolphin
+becoming a: -profitable, -happy, -likely, -useful
+rate n: -dial
+seat v: -invest
+wood n: -deal
+link v: -tape
+glad a: -singing
+fell v: -fly
+edition n: -music
+maintain v: -distance, -wield
+propose v: -project
+calling n: -walk
+break n: -fault
+facility n: -readiness, -transit, -deposit
+process v: -action, -air-condition
+settle v: -go under
+release n: -going, -passing, -demise, -dissolution, -expiration
+fault n: -valley
+knock v: -pink
+ice n: -glass
+complete a: -dead, -rank
+print v: -gazette
+commission n: -politburo, -conservancy
+drink n: -float
+chief n: -governing, -chef
+plant v: -tree, -forest, -pot, -nest
+score n: -nick, -print
+realize v: -project, -clear
+qualify v: -box in, -better, -break up
+murder v: -remove, -burke
+reference n: -extension, -configuration
+dream v: -fantasy
+forced a: -crushing
+limited a: -special
+catholic n: none
+roman n: none
+till n: none
+p n: none
+soviet n: none
+real n: none
+wale n: none
+genu n: none
+n n: none
+w n: none
+ooh v: none
+shop n: -house, -desk
+memory n: -connection, -identification
+notice v: -catch out, -look on
+seek v: -prove, -test, -try out, -examine
+arm v: -staff
+attention n: -aid, -treatment
+mount v: -put on
+thinking a: -conceptual
+register v: -read, -show, -patent, -trademark, -write out
+significant a: -pregnant, -reliable
+cut a: -crack, -weakened
+flight n: -career, -climbing, -sailing
+frank a: -stark
+determine v: -watch, -sequence, -translate, -dispose, -rectify
+killing n: -suicide
+seeing n: -contrast
+regard v: -involve, -affect, -identify
+value n: -parameter, -argument, -toll
+schedule v: -blueprint
+bury v: -eat up, -swallow up, -swallow, -baptize
+design n: -figure
+holding n: -letting, -withholding, -mandate
+pop v: -start, -bug out
+reveal v: -break
+guess n: -think
+bitch v: -sit in
+handle v: -palm
+trial n: -olympics
+owner n: -publisher
+stated a: -distributed
+speaking n: -dealing, -commerce
+primary a: -capital, -master
+surround v: -circumvent, -shut up
+prepare v: -educate
+push v: -bear on
+response n: -passage, -passing, -traffic, -dealing, -speaking
+justice n: -administration
+foundation n: -foot, -training, -planning
+message n: -commitment, -dealing, -speaking, -talking
+risk v: -luck through
+saint n: -ideal
+wide a: -narrow, -thick, -low, -deep
+access n: -accession, -input, -growth, -intake, -hike, -incoming
+express v: -get off, -roll out
+youth n: -pupil
+except v: -ban
+retire v: -turn off
+element n: -hardware, -pixel, -accessory
+wedding n: -addition, -conjunction
+bus n: -wagon
+surface n: -substrate, -plaster, -envelope, -cortex
+action v: -get over
+ancient a: -recent
+light v: -perch
+top v: -hop
+obtain v: -hold, -pull down
+numerous a: -wealthy, -rich, -generous
+contract v: -press, -condition, -qualify, -promise
+cat n: -sod, -bozo, -duck, -nose
+signal n: -input
+celebrate v: -mourn
+treatment n: -ventilation, -tract
+deliver v: -fork out, -fork up, -swear out, -translate
+adult n: -moderate, -thoroughbred
+focus v: -recall, -absorb, -core
+acquire v: -call for, -borrow, -steal
+display v: -posture
+wall v: -barrage
+engineer v: -lead on
+middle a: -nuclear
+pacific a: -isolated
+pass n: -go
+trouble v: -turn on, -charge up
+yard n: -pace, -grand, -thousand
+past a: -other
+silver a: -gold, -iron
+aid v: -pension
+blow n: -puff
+quality n: -timber
+indicate v: -argue
+experience v: -live over
+distribution n: -sample
+swear v: -rely
+store v: -roll up
+engage v: -prosecute
+holy a: -sovereign
+prize n: -memorial
+bag n: -base, -skin
+collect v: -lump, -chunk, -run up
+amazing a: -awful
+crazy n: -wet
+estimate v: -take for
+worse a: -increased, -broken, -annoyed, -injured
+musical a: -golden
+grand n: -century, -piano
+damage n: -pollution, -infection
+tear v: -shoot, -charge, -shoot down, -burn, -stab, -take down
+application n: -industry
+dude n: -puppy, -buster
+agreement n: -sharing
+post v: -delegate, -stake
+stick n: -joint
+upper a: -marked, -rare
+amount n: -decrease
+fund n: -infrastructure
+corner n: -recession, -box
+adopt v: -comply, -adhere
+address n: -argument
+amaze v: -vex, -mix up, -elude, -work out, -paralyze
+effect v: -rush
+plane n: -sheet
+trade v: -pay back
+driving a: -impulsive
+key v: none
+host v: none
+page n: none
+bob v: none
+tree v: none
+co n: none
+boss v: none
+industrial a: none
+natural n: none
+max n: none
+stadium n: -circus, -hall, -campus
+physical a: -animal, -personal, -genetic, -constitutional
+resident n: -inmate, -metropolitan, -colonial, -incumbent
+distance n: -leap, -wavelength, -elevation
+audience n: -sitting, -session, -convention
+fish v: -shark, -crab, -prawn, -scallop, -whale
+disease n: -endemic, -anthrax
+hire v: -wage
+rate v: -range, -sequence
+serving n: -dessert
+criminal n: -tough, -illegitimate
+train n: -battalion, -squad, -regiment, -troop
+historical a: -real, -certain, -true, -proved
+annual a: -monthly, -quarterly, -weekly, -daily, -centennial
+direction n: -northeast, -education
+remains n: -clay, -survival
+ring n: -doughnut, -circus
+host n: -galaxy
+divide v: -shut off, -work out
+category n: -race
+admit v: -hold, -write off, -take, -allow for
+wine n: -generic
+estate n: -station, -class, -state, -barony
+likely a: -becoming, -happy
+drive n: -punch, -assault
+affect v: -put out, -expose, -make
+intend v: -calculate
+baseball n: -steal, -no-hitter
+spot n: -pool, -tip, -grave, -crown, -brand
+cover n: -back, -afghan
+piece v: -tack, -mix up
+prevent v: -anticipate, -deny
+favor v: -raise, -save
+critical a: -judicial
+picture v: -map, -diagram, -copy
+publication n: -photography, -notebook
+respect n: -awareness
+gold a: -metal, -silver, -bronze, -iron
+detail n: -regard
+contribute v: -lead, -factor
+dance n: -sitting, -session
+reception n: -tea
+happening n: -success, -failure, -conclusion, -work, -hit
+troops n: -hostile, -friendly
+relation n: -opposition, -ownership, -component
+plot n: -game
+pressure n: -suction
+communication n: -traffic, -translation
+hunt v: -whale, -seal, -hawk, -rabbit, -turtle
+sign n: -house, -mansion
+detective n: -sherlock, -fbi
+pair n: -league
+arms n: -cross, -charge, -pale, -bend, -chief
+killer n: -suicide, -poison, -gun
+platform n: -ring, -campus
+request v: -quest
+campaign v: -register
+compare v: -confront
+waste v: -die away
+object n: -filler, -moon, -web, -thread, -portion
+condition v: -specify, -check
+demand v: -govern
+laugh n: -shout
+defend v: -apologize
+centre n: -meat
+darling n: -chick
+truck n: -sleeper, -diner
+organize v: -choose up
+acting n: -business, -stunt
+spread v: -export
+administration n: -conducting
+assume v: -bear
+mass n: -gather, -collect
+particularly r: -incredibly
+range v: -jazz around, -array, -rate
+passenger n: -cruiser
+depend v: -calculate, -swear
+driver n: -gardener
+subsequently r: -after all
+expand v: -bush out
+photo n: -stereo
+split v: -format
+test n: -tournament, -olympics
+ticket n: -transfer
+democratic a: -gubernatorial
+spirit n: -smell
+increased a: -provoked
+bed v: -jazz
+fort n: -ward
+status n: -nationality, -retirement
+discuss v: -initiate
+warn v: -preach
+singing n: -telling
+aim v: -get, -drive, -will
+imagine v: -fantasy
+view v: -abstract
+simply r: -somewhat, -fairly, -partly, -relatively
+commit v: -pull, -send
+plate n: -membrane
+breathe v: -whine, -scream, -sing, -yell
+safety n: -pilot
+wind v: -nose, -scent, -smell out
+cold n: -arctic
+near v: -crowd, -drive up, -take after
+gate n: -turnpike
+occupy v: -play around
+blow v: -set in
+evidence v: -roll out
+finding n: -fix
+shape n: -chassis, -flesh, -sheet, -topography

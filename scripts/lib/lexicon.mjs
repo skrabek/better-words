@@ -1,19 +1,18 @@
 // Loads every build-time source into one Lexicon: WordNet, Moby, the two
-// frequency lists, VADER, GloVe vectors, and the curated intensity scales — plus the
+// frequency lists, GloVe vectors, and the curated intensity scales — plus the
 // per-word features ranking uses. Shared by build-data.mjs, evaluate.mjs,
 // and the ranking tests.
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { loadWordNet } from "./wordnet.mjs";
-import { loadVectors } from "./vectors.mjs";
+import { loadVectors, loadVectorTable } from "./vectors.mjs";
 import { allForms, countSyllables, lemmaCandidates } from "../../src/morph.js";
 
 export const SRC = "data-src";
 export const SOURCES = [
   { file: "mthesaur.txt", url: "https://www.gutenberg.org/files/3202/files/mthesaur.txt", name: "Moby Thesaurus II", license: "public domain (Grady Ward)" },
   { file: "subtitles_en_50k.txt", url: "https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/en/en_50k.txt", name: "OpenSubtitles 2018 word frequency", license: "CC BY-SA 4.0 (hermitdave/FrequencyWords)" },
-  { file: "enwiki-2023-04-13.txt", url: "https://raw.githubusercontent.com/IlyaSemenov/wikipedia-word-frequency/master/results/enwiki-2023-04-13.txt", name: "English Wikipedia word frequency (2023-04-13)", license: "CC BY-SA, derived from Wikipedia text (IlyaSemenov/wikipedia-word-frequency)" },
-  { file: "vader_lexicon.txt", url: "https://raw.githubusercontent.com/cjhutto/vaderSentiment/master/vaderSentiment/vader_lexicon.txt", name: "VADER sentiment lexicon", license: "MIT (cjhutto/vaderSentiment)" }
+  { file: "enwiki-2023-04-13.txt", url: "https://raw.githubusercontent.com/IlyaSemenov/wikipedia-word-frequency/master/results/enwiki-2023-04-13.txt", name: "English Wikipedia word frequency (2023-04-13)", license: "CC BY-SA, derived from Wikipedia text (IlyaSemenov/wikipedia-word-frequency)" }
 ];
 
 export async function ensureSources(sources = SOURCES) {
@@ -60,12 +59,6 @@ export function loadLexicon() {
     const [root, ...terms] = line.toLowerCase().split(",");
     moby.set(root, new Set(terms));
     for (const t of terms) mobyDegree.set(t, (mobyDegree.get(t) || 0) + 1);
-  }
-
-  const valence = new Map();
-  for (const line of readFileSync(`${SRC}/vader_lexicon.txt`, "utf8").split("\n")) {
-    const [token, mean] = line.split("\t");
-    if (/^[a-z][a-z'-]*$/.test(token)) valence.set(token, Number(mean));
   }
 
   const scales = []; // { pos, levels: string[][] }, softest level first
@@ -145,7 +138,7 @@ export function loadLexicon() {
     if (!Number.isFinite(formality)) formality = 0;
     formality -= info(word).casualShare * 4;
     if (parts.length === 1 && /(tion|sion|ment|ity|ance|ence|ize|ise|ate|ous|ive|ial|ible|able)$/.test(word)) formality += 0.4;
-    const f = { zipf, formality, syllables: countSyllables(word), generality: Math.log2((mobyDegree.get(word) || 0) + 1), valence: valence.get(word) };
+    const f = { zipf, formality, syllables: countSyllables(word), generality: Math.log2((mobyDegree.get(word) || 0) + 1) };
     featureCache.set(key, f);
     return f;
   }
@@ -173,6 +166,7 @@ export function loadLexicon() {
   return {
     wn, moby, scaleIndex, labelOf, info, features, overlap, isInflectedForm,
     vec: loadVectors(),
+    vector: loadVectorTable().get, // a word's unit vector, or null
     mobyMutual: (a, b) => moby.get(a)?.has(b) && moby.get(b)?.has(a)
   };
 }

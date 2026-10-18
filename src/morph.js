@@ -102,6 +102,7 @@ function doublesFinal(word) {
  * @returns {Array<{ lemma: string, pos: "n"|"v"|"a"|"r", form: string }>}
  */
 export function lemmaCandidates(word) {
+  if (word.includes(" ")) return phraseCandidates(word);
   const out = [];
   const add = (lemma, pos, form) => {
     if (lemma && lemma.length > 1 && !out.some((c) => c.lemma === lemma && c.pos === pos && c.form === form)) out.push({ lemma, pos, form });
@@ -207,6 +208,23 @@ export function inflect(lemma, pos, form) {
   if (pos === "n") { words[words.length - 1] = inflectNoun(words[words.length - 1], form); return words.join(" "); }
   if (pos === "a" && words.length === 1) return inflectAdjective(lemma, form);
   return lemma;
+}
+
+/**
+ * Base forms of a phrase: verb phrases inflect their first word ("gave up"
+ * → "give up"), noun phrases their last ("high schools" → "high school");
+ * the same rule inflect() uses in reverse.
+ */
+function phraseCandidates(phrase) {
+  const words = phrase.split(" ");
+  const out = ["n", "v", "a", "r"].map((pos) => ({ lemma: phrase, pos, form: "base" }));
+  for (const c of lemmaCandidates(words[0])) {
+    if (c.pos === "v" && c.form !== "base") out.push({ lemma: [c.lemma, ...words.slice(1)].join(" "), pos: "v", form: c.form });
+  }
+  for (const c of lemmaCandidates(words.at(-1))) {
+    if (c.pos === "n" && c.form !== "base") out.push({ lemma: [...words.slice(0, -1), c.lemma].join(" "), pos: "n", form: c.form });
+  }
+  return out;
 }
 
 /** Matches the replacement's capitalization to the original selection. */

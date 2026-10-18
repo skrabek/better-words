@@ -1,6 +1,8 @@
 // Toolbar popup: look up a typed word. Reads the index directly (no service
 // worker round trip) and offers copy only — there's no selection to replace.
 import { lookup } from "../lookup.js";
+import { isLogging, setLogging, getEntries, clearEntries, logLookup, logOutcome } from "../usage-log.js";
+import { isSentenceModelOn, setSentenceModel } from "../lm/settings.js";
 
 const style = document.createElement("style");
 style.textContent = BetterWordsUI.STYLES;
@@ -25,6 +27,10 @@ function draw(focus = false) {
     onClose() {},
     async onPick(word) {
       await navigator.clipboard.writeText(word);
+      const reading = state.result.readings?.[state.readingIndex];
+      state.logId ??= await logLookup({ text: input.value, source: "popup" }, state.result);
+      await logOutcome(state.logId, { action: "copy", word, group: reading?.groups.find((g) => g.words.includes(word))?.keys.join("+"), reading: reading && `${reading.lemma}|${reading.pos}` });
+      refreshLog();
       state.status = { text: `Copied “${word}”` };
       draw();
       results.querySelector(".bw-chip")?.focus();
@@ -51,12 +57,54 @@ input.addEventListener("input", () => {
   clearTimeout(timer);
   timer = setTimeout(() => search(input.value, false), 120);
 });
-document.getElementById("search").addEventListener("submit", (event) => {
+document.getElementById("search").addEventListener("submit", async (event) => {
   event.preventDefault();
   clearTimeout(timer);
-  search(input.value, true);
+  await search(input.value, true);
+  // Only deliberate searches are logged, not every keystroke.
+  if (state) { state.logId = await logLookup({ text: input.value, source: "popup" }, state.result); refreshLog(); }
 });
 // Down arrow from the box jumps into the results.
 input.addEventListener("keydown", (event) => {
   if (event.key === "ArrowDown") { event.preventDefault(); results.querySelector(".bw-chip[tabindex='0']")?.focus(); }
 });
+
+// ---------- sentence model ----------
+
+const lmOn = document.getElementById("lm-on");
+isSentenceModelOn().then((on) => (lmOn.checked = on));
+lmOn.addEventListener("change", () => setSentenceModel(lmOn.checked));
+
+// ---------- private usage log ----------
+
+const logOn = document.getElementById("log-on");
+const logCount = document.getElementById("log-count");
+const exportButton = document.getElementById("log-export");
+const clearButton = document.getElementById("log-clear");
+
+async function refreshLog() {
+  const [on, entries] = await Promise.all([isLogging(), getEntries()]);
+  logOn.checked = on;
+  logCount.textContent = `${entries.length} ${entries.length === 1 ? "lookup" : "lookups"} logged`;
+  exportButton.disabled = clearButton.disabled = entries.length === 0;
+}
+
+logOn.addEventListener("change", async () => { await setLogging(logOn.checked); refreshLog(); });
+
+exportButton.addEventListener("click", async () => {
+  const entries = await getEntries();
+  const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), version: chrome.runtime.getManifest().version, entries }, null, 2)], { type: "application/json" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `better-words-log-${new Date().toISOString().slice(0, 10)}.json`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+});
+
+clearButton.addEventListener("click", async () => {
+  if (!confirm("Delete every logged lookup? This can't be undone.")) return;
+  await clearEntries();
+  refreshLog();
+});
+
+refreshLog();

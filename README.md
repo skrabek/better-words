@@ -17,8 +17,13 @@ close match and simpler shows under Simpler).
 The panel reads the sentence around your selection: it picks noun, verb,
 adjective or adverb, and follows the meaning in use, so "a bright student"
 offers *smart* and *clever* while "a bright kitchen" offers *radiant* and
-*dazzling*. For function words ("can" in "I can go") it says there's
-nothing to suggest.
+*dazzling*. A small language model, bundled and run on your computer, then
+checks each suggestion in the sentence and leaves out the ones that don't
+fit. For function words ("can" in "I can go") it says there's nothing to
+suggest.
+
+You can select a single word or a short phrase of up to three words ("give
+up", "point of view").
 
 Suggestions match the word's form ("walking" → "strolling", "bigger" →
 "larger") and its capitalization. In a text box or editable area,
@@ -28,20 +33,29 @@ Undo.
 
 ## Privacy
 
-Everything runs locally from about 28 MB of bundled data: the word index,
-a part-of-speech model, and compact word vectors for reading context. There
-are no network requests, no analytics, no storage, and no AI or paid APIs. The extension
-asks for the fewest permissions it needs:
+Everything runs locally from bundled files: about 28 MB of word data (the
+word index, a part-of-speech model and compact word vectors) and the
+sentence model (about 90 MB). There are no network requests, no analytics
+and no cloud or paid APIs. Nothing about the page or your selection leaves
+the browser. The extension asks for the fewest permissions it needs:
 
 - `contextMenus` adds the right-click item.
 - `activeTab` + `scripting` let the popover open on the page you clicked, and
   only when you ask. No host permissions, and nothing runs on pages in the
   background.
+- `offscreen` runs the sentence model in a hidden extension page, because the
+  service worker can't run it. That page loads the model on your first
+  lookup and closes after 10 minutes without one. It uses about 300 MB of
+  memory while it's open. You can turn the model off in the toolbar popup.
+- `storage` keeps your settings, and the private usage log if you turn it on
+  (off by default). The log stays in this browser unless you export it.
 
 ## Install
 
-1. Download or clone this folder. The built index in `data/` is included, so
-   no build step is needed.
+1. Download or clone this folder. The built index in `data/` is included.
+   The sentence model isn't, because of its size, so fetch it once (Node 20+):
+   `npm install`, then `npm run fetch-lm`. Without it, everything still
+   works except the sentence check.
 2. Open `chrome://extensions`, turn on **Developer mode**, click **Load
    unpacked**, and choose this folder.
 3. Select a word on any page, right-click, and choose **Find better words**.
@@ -62,7 +76,8 @@ its built-in PDF viewer.
 | Switch noun/verb/… | The buttons at the top |
 | Close | Esc (focus goes back where it was) or click outside |
 
-The toolbar button opens a search box for looking up any word.
+The toolbar button opens a search box for looking up any word. It also
+has the sentence model switch, the private usage log, and the credits.
 
 The popover follows your system's light or dark mode, respects reduced
 motion, and is a labelled dialog with a single tab stop for the word list.
@@ -74,6 +89,8 @@ data-src/ (raw downloads) ──scripts/build-data.mjs────▶ data/index
 treebank ─────────────────scripts/build-tagger.mjs──▶ data/tagger.json
                                                           │
 selection + sentence ─▶ src/lookup.js: tag, lemma + form ─▶ one shard ─▶ pick meaning, inflect, group ─▶ popover
+                                                                              ▲
+                     sentence model (offscreen page, src/lm/): fill-in-the-blank scores
 ```
 
 - **Build time** (`scripts/`): WordNet supplies the candidates (synonyms,
@@ -81,7 +98,7 @@ selection + sentence ─▶ src/lookup.js: tag, lemma + form ─▶ one shard �
   Thesaurus supplies a relatedness score (shared neighbours), GloVe word
   vectors say how similarly two words are really used (which weeds out
   WordNet's rare-sense matches), frequency lists give commonness and
-  formality (written vs. spoken use), VADER and hand-made scales give
+  formality (written vs. spoken use), and hand-made scales give
   intensity. `scripts/lib/ranking.mjs` turns those signals into the intent
   groups. Offensive, archaic, rare and brand-name words are filtered out,
   and hand fixes for common words are applied (`scripts/data/overrides.txt`).
@@ -97,6 +114,14 @@ selection + sentence ─▶ src/lookup.js: tag, lemma + form ─▶ one shard �
   partly from the sense-tagged SemCor corpus) to drop suggestions that only
   fit other meanings, and re-inflects every suggestion to match. Lookups take
   a few milliseconds.
+- **Sentence model** (`src/lm/`): ALBERT (large v2), run with Transformers.js
+  and ONNX Runtime's WebAssembly build on 4 threads in an offscreen
+  document. For the likeliest reading it puts each suggestion, inflected,
+  into the sentence as a fill-in-the-blank ("a nice (or ___) distinction")
+  and scores how well it fits. Those scores help pick the meaning, and
+  suggestions that score below a cutoff are dropped. Measured in Chrome:
+  about 1.5 s for the first lookup (loading the model), then 90 to 170 ms. A
+  lookup waits at most 2.5 s for the model, then goes ahead without it.
 
 ```
 manifest.json
@@ -106,14 +131,19 @@ src/
   morph.js            lemmas and inflection (shared with the build)
   tagger.js           part-of-speech tagger (shared with its training script)
   senses.js           picks the meaning in use (shared with the build)
+  lm/                 sentence model: fit.js (scoring), engine.js (loading),
+                      offscreen.html/js (where it runs), settings.js
+  usage-log.js        the opt-in private usage log
   shared.js           shard hashing, group names
   content/popover.js  in-page popover (shadow DOM), replace/copy
   ui/results.js       results panel shared by popover and toolbar popup
   popup/              toolbar popup
+  credits/            credits and licenses page
 data/                 built index, tagger and context vectors (generated; CC BY-SA 4.0)
+lm/                   the sentence model and its runtime (npm run fetch-lm; not in git)
 scripts/              data build, evaluation, icons, demo server
 tests/                node:test suites
-demo/                 test page for the popover outside the extension
+demo/                 test pages for the popover and the sentence model outside the extension
 ```
 
 ## Development
@@ -122,6 +152,10 @@ Requires Node 20+.
 
 ```bash
 npm install
+```
+
+```bash
+npm run fetch-lm
 ```
 
 ```bash
@@ -144,7 +178,7 @@ npm run build-tagger
 
 ### Measuring quality
 
-`scripts/data/gold.txt` holds hand judgments for 212 common words: every
+`scripts/data/gold.txt` holds hand judgments for 242 common words and phrases: every
 suggestion the ranking can show for them is marked *same*, *narrower*,
 *related* or *bad*. The evaluator scores exactly the rows the panel shows,
 separately for a tuning half and a held-out half of the words:
@@ -157,7 +191,8 @@ Add `-- --words` to see every word's rows with wrong ones marked, or
 `-- --tune` to search the ranking parameters on the tuning half (then check
 the held-out half before adopting them). After changing the ranking, list
 any new, unjudged suggestions and add them to `gold.txt` (the quality test
-fails until you do):
+fails until you do). `scripts/gold-add.mjs` appends judgments written one
+line per word (`big a | same: large, huge | bad: banging`):
 
 ```bash
 node scripts/gold-pool.mjs
@@ -183,6 +218,28 @@ unjudged suggestions) and 194 more that only say which meaning is meant
 npm run evaluate-context
 ```
 
+Add `-- --lm` to include the sentence model. It runs the same files the
+extension ships, in Node, and caches its scores in `data-src/`. Its weight
+and cutoff (`lmWeight`, `lmDrop` in `src/senses.js`) were chosen this way.
+
+Check how often real words get any suggestions, over every noun, verb,
+adjective and adverb in the treebank's 16,000 sentences:
+
+```bash
+node scripts/evaluate-coverage.mjs
+```
+
+Check your own lookups: turn on the private usage log in the toolbar popup,
+use Better Words for a while, export the log, and run:
+
+```bash
+node scripts/analyze-log.mjs better-words-log-YYYY-MM-DD.json
+```
+
+It reports how often lookups found nothing, which groups you pick from and
+how far down, and the lookups you closed without choosing anything, which
+are the likeliest bad suggestions.
+
 Hand fixes live in `scripts/data/overrides.txt`: `word pos: -a, -b` never
 suggests those words, and `word pos: none` drops a reading that only shows
 junk. Words judged *bad* in `gold.txt` are removed automatically. Rebuild
@@ -201,24 +258,46 @@ Try the popover without installing the extension. Open
 npm run demo
 ```
 
+<http://localhost:8792/demo/lm-bench.html> times the sentence model in the
+browser (`?device=webgpu`, `?threads=1` and `?dtype=q8` try other setups).
+
+Check the real extension end to end. This loads it into a headless Chrome
+with a throwaway profile, runs a few lookups through the service worker,
+and reports whether the sentence model answered and how fast:
+
+```bash
+npm run smoke
+```
+
+Build the Chrome Web Store upload (`dist/better-words-<version>.zip`, about
+88 MB). It checks that everything the manifest and the scripts refer to is
+included:
+
+```bash
+npm run package
+```
+
 Tuning tips: strength scales live in `scripts/data/intensity-scales.txt`
 (one scale per line, softest to strongest). Most other behaviour is in
 `scripts/lib/ranking.mjs`, where each group has a short, commented rule.
 
 ## Known limitations
 
-- English only, single words (phrasal verbs such as "give up" appear as
-  suggestions but can't be looked up yet).
+- English only. You can look up phrases of up to three words, but only the
+  ~2,700 common ones in the index ("give up", "point of view").
 - The part of speech is right about 94% of the time for ambiguous words; the
   buttons at the top switch it when the guess is wrong. The toolbar search
   has no sentence, so it opens on the most common reading.
-- The meaning in use is picked right about 69% of the time on 318 test
-  sentences (against 49% for always taking the most common meaning), so
-  the panel only drops suggestions it's confident don't fit, and moves
-  likely ones first. The
-  toolbar search has no sentence, so it shows every meaning.
+- The meaning in use is picked right about 79% of the time on 318 test
+  sentences with the sentence model (69% without it, and 49% if it always
+  took the most common meaning). With the model, 54% of shown suggestions
+  fit the sentence, against 41% without it and 28% with no meaning picked.
+  The toolbar search has no sentence, so it shows every meaning.
+- The sentence model judges only the likeliest part of speech. When the
+  tagger picks the wrong one ("fair hair" read as a noun), the panel shows
+  that reading's words until you switch.
 - Before hand fixes, about 92% of shown words are judged right on held-out
-  words; hand fixes cover the ~500 most common words, so rarer ones can
+  words; hand fixes cover the ~2,000 most common words, so rarer ones can
   still show odd WordNet senses.
 - Replacing plain page text only changes what you see, until the page reloads.
 
@@ -226,5 +305,7 @@ Tuning tips: strength scales live in `scripts/data/intensity-scales.txt`
 
 Code: MIT ([LICENSE](LICENSE)). Data (index, tagger, context vectors): CC BY-SA 4.0,
 built from WordNet, Moby Thesaurus, OpenSubtitles and Wikipedia frequency
-lists, VADER, GloVe and the Universal Dependencies English Web Treebank. See
-[DATA-LICENSES.md](DATA-LICENSES.md).
+lists, GloVe, SemCor and the Universal Dependencies English Web Treebank.
+Sentence model: ALBERT and Transformers.js (Apache 2.0), ONNX Runtime (MIT).
+See [DATA-LICENSES.md](DATA-LICENSES.md); the extension shows all of these on
+its credits page.

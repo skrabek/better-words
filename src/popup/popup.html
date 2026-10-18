@@ -14,5 +14,17 @@
   </form>
   <div id="results"></div>
   <p class="about">Works offline. Select a word on any page and right-click → <strong>Find better words</strong>, or press <kbd id="shortcut">Alt+Shift+W</kbd>.</p>
+  <details class="log">
+    <summary>Sentence model</summary>
+    <label class="log-toggle"><input type="checkbox" id="lm-on"> Check which suggestions fit the sentence</label>
+    <p class="hint">A small language model, bundled with Better Words and run on this computer, reads the sentence around the word you select. It picks the right meaning more often and leaves out words that don't fit. It uses about 300 MB of memory while you're looking words up, and frees it after 10 minutes without a lookup.</p>
+  </details>
+  <details class="log">
+    <summary>Private usage log</summary>
+    <label class="log-toggle"><input type="checkbox" id="log-on"> Keep a log of my lookups on this computer</label>
+    <p class="hint">Saves each word you look up, its sentence, and what you chose — so you can see how Better Words does on your own writing. It never leaves this browser unless you export it. Leave it off if you work with private text.</p>
+    <p class="log-actions"><span id="log-count" role="status"></span> <button type="button" id="log-export">Export</button> <button type="button" id="log-clear">Clear</button></p>
+  </details>
+  <p class="about"><a href="../credits/credits.html" target="_blank" rel="noopener">Credits and licenses</a></p>
 </body>
 </html>

@@ -1,3 +1,7 @@
 node_modules/
 # Raw source downloads (fetched by `npm run build-data`)
 data-src/
+# Web Store upload (npm run package)
+dist/
+# Sentence model and runtime (npm run fetch-lm)
+/lm/

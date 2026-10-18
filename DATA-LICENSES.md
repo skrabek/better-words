@@ -17,11 +17,24 @@ they were made from (with SHA-256 hashes).
 | [Moby Thesaurus II](https://www.gutenberg.org/ebooks/3202) by Grady Ward | Relatedness between words; extra candidates for "Another angle" | Public domain |
 | [OpenSubtitles 2018 frequency list](https://github.com/hermitdave/FrequencyWords) by Hermit Dave | Word frequency in speech (for simplicity and formality) | CC BY-SA 4.0 |
 | [English Wikipedia word frequency](https://github.com/IlyaSemenov/wikipedia-word-frequency) by Ilya Semenov (2023-04-13 dump) | Word frequency in writing (for simplicity and formality) | Derived from Wikipedia text, CC BY-SA |
-| [VADER sentiment lexicon](https://github.com/cjhutto/vaderSentiment) by C.J. Hutto | Emotional intensity (for "Stronger" and "Softer") | MIT |
 | [GloVe](https://nlp.stanford.edu/projects/glove/) 6B 300d vectors by Jeffrey Pennington, Richard Socher and Christopher D. Manning (Stanford) | How similarly two words are used, to filter and rank suggestions (build time), and vectors for the 40,000 most common words (`data/context-*`) and for word meanings (in the index), for reading the sentence around a selection | [ODC PDDL](https://opendatacommons.org/licenses/pddl/1-0/) (public domain) |
 | [SemCor 3.0](https://web.eecs.umich.edu/~mihalcea/downloads.html#semcor) (Princeton University; WordNet 3.0 mapping by Rada Mihalcea, University of North Texas), via the NLTK data repository | Build time: the average context each word meaning appears in, blended into the meaning vectors in the index (no SemCor text is included) | WordNet License (below) |
 | [Universal Dependencies English Web Treebank](https://github.com/UniversalDependencies/UD_English-EWT) 2.16, by Natalia Silveira, Timothy Dozat and the UD contributors, over the LDC English Web Treebank | Training data for the part-of-speech tagger (`data/tagger.json` holds learned weights, not sentences) | CC BY-SA 4.0 |
 | `scripts/data/intensity-scales.txt` (this project) | Hand-curated strength scales | MIT, with the code |
+
+### The sentence model (`lm/`)
+
+The optional sentence model, which checks which suggestions fit the
+sentence, is separate from `data/` and keeps its own licenses. It is
+fetched unchanged by `scripts/fetch-lm.mjs`.
+
+| Component | Used for | License |
+| --- | --- | --- |
+| [ALBERT](https://github.com/google-research/albert) large v2 by Zhenzhong Lan et al. (Google Research), in the [ONNX conversion](https://huggingface.co/Xenova/albert-large-v2) by Joshua Lochner (`lm/albert-large-v2/`) | Scoring how well each suggestion fills the selected word's place in the sentence | Apache 2.0 |
+| [Transformers.js](https://github.com/huggingface/transformers.js) 3.8.1 by Hugging Face (`lm/runtime/transformers.min.js`) | Running the model in the browser | Apache 2.0 (`lm/runtime/LICENSE-transformers.txt`) |
+| [ONNX Runtime Web](https://onnxruntime.ai/) by Microsoft (built into `transformers.min.js`, and `lm/runtime/ort-wasm-*`) | The WebAssembly engine underneath | MIT (`lm/runtime/LICENSE-onnxruntime.txt`) |
+
+The Apache 2.0 license text is in `lm/runtime/LICENSE-transformers.txt`.
 
 Changes made: the sources are combined, filtered (offensive, archaic, rare
 and proper-noun entries removed), scored, and reduced to short ranked lists
@@ -67,24 +80,3 @@ and/or database. Title to copyright in this software, database and
 any associated documentation shall at all times remain with
 Princeton University and LICENSEE agrees to preserve same.
 
-## VADER (MIT License)
-
-Copyright (c) 2016 C.J. Hutto
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.

@@ -9,10 +9,11 @@ import { loaders } from "../scripts/lib/node-loaders.mjs";
 const lookup = (text, context) => lookupWith(text, context, { loadShard: loaders.loadShard });
 const group = (result, key, reading = 0) => result.readings[reading].groups.find((g) => g.keys.includes(key))?.words || [];
 
-test("selections are cleaned to a single word", () => {
+test("selections are cleaned to a word or short phrase", () => {
   assert.deepEqual(normalizeSelection("  “Huge,”  "), { word: "huge", original: "Huge" });
   assert.deepEqual(normalizeSelection("company's"), { word: "company", original: "company" });
-  assert.ok(normalizeSelection("two words").error);
+  assert.deepEqual(normalizeSelection(" Gave up, "), { word: "gave up", original: "Gave up" });
+  assert.ok(normalizeSelection("far too many words here").error);
   assert.ok(normalizeSelection("  123 ").error);
   assert.ok(normalizeSelection("").error);
 });
@@ -80,4 +81,13 @@ test("each word appears only once, in its most specific group", async () => {
   const merged = (await lookup("utilize", {})).readings[0].groups.find((g) => g.keys.includes("casual"));
   assert.deepEqual(merged.keys, ["simpler", "casual"]);
   assert.equal(merged.label, "Simpler · More casual");
+});
+
+test("phrases are looked up and re-inflected", async () => {
+  const gaveUp = await lookup("gave up", { before: "She" });
+  assert.equal(gaveUp.readings[0].lemma, "give up");
+  assert.ok(group(gaveUp, "closest").includes("quit") || group(gaveUp, "closest").includes("abandoned"));
+  const looking = await lookup("looking into", {});
+  assert.ok(looking.readings[0].groups.flatMap((g) => g.words).includes("investigating"));
+  assert.ok(group(await lookup("point of view", {}), "closest").includes("viewpoint"));
 });

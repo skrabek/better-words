@@ -18,6 +18,14 @@ import { shardOf, SHARD_COUNT } from "../src/shared.js";
 
 const OUT = "data";
 const MIN_HEADWORD_ZIPF = 2.0; // Zipf 2 ≈ once per 10M words: rarer words aren't worth indexing
+// Phrases ("give up", "high school", "of course") have no frequency data of
+// their own, so they're indexed when there's real evidence people use them:
+// a phrasal verb (verb + particle) or a phrase seen in WordNet's hand-tagged
+// corpus — and only when each of their words is common.
+const PARTICLES = new Set("about across after along around at away back by down for forth in into off on out over through to together under up with".split(" "));
+const MIN_PHRASE_PART_ZIPF = 3;
+const WORD = /^[a-z][a-z'-]*$/;
+const PHRASE = /^[a-z][a-z'-]*( [a-z][a-z'-]*){1,2}$/;
 
 const hashes = await ensureSources();
 const vectorHash = await ensureVectors(vectorVocabulary(loadWordNet()));
@@ -29,16 +37,29 @@ const learned = semcorContexts(space, readSemcor());
 const overrides = loadOverrides();
 const rawGroups = new Map(); // before hand fixes, to check them
 
+function phraseWorthIndexing(lemma, pos) {
+  const parts = lemma.split(" ");
+  const common = parts.every((w) => ["n", "v", "a", "r"].some((p) => lex.features(w, p).zipf >= MIN_PHRASE_PART_ZIPF));
+  if (!common) return false;
+  const keys = lex.wn.index.get(`${lemma}|${pos}`);
+  // Proper names ("New York") are capitalized in every WordNet entry.
+  if (keys.every((k) => !lex.wn.synsets.get(k).words.includes(lemma))) return false;
+  const tagged = keys.some((k) => lex.wn.tagCount.get(`${lemma}|${k}`) > 0);
+  const phrasal = pos === "v" && parts.length === 2 && PARTICLES.has(parts[1]);
+  return tagged || phrasal;
+}
+
 const shards = Array.from({ length: SHARD_COUNT }, () => ({}));
-let headwords = 0, readings = 0;
+let headwords = 0, readings = 0, phrases = 0;
 const lemmas = new Set([...lex.wn.index.keys()].map((k) => k.split("|")[0]));
 for (const lemma of lemmas) {
-  if (!/^[a-z][a-z'-]*$/.test(lemma) || lex.info(lemma).offensive) continue;
+  const isPhrase = PHRASE.test(lemma);
+  if ((!WORD.test(lemma) && !isPhrase) || lex.info(lemma).offensive) continue;
   const entry = [];
   for (const pos of ["v", "n", "a", "r"]) {
     if (!lex.wn.index.has(`${lemma}|${pos}`)) continue;
     const f = lex.features(lemma, pos);
-    if (f.zipf < MIN_HEADWORD_ZIPF) continue;
+    if (isPhrase ? !phraseWorthIndexing(lemma, pos) : f.zipf < MIN_HEADWORD_ZIPF) continue;
     const raw = groupsFor(lex, lemma, pos);
     rawGroups.set(`${lemma}|${pos}`, raw);
     const groups = applyOverride(raw, overrides.get(`${lemma}|${pos}`));
@@ -51,6 +72,7 @@ for (const lemma of lemmas) {
   }
   if (!entry.length) continue;
   shards[shardOf(lemma)][lemma] = entry.sort((a, b) => b.weight - a.weight).map((e) => e.reading);
+  if (isPhrase) phrases++;
   headwords++;
   readings += entry.length;
 }
@@ -78,4 +100,4 @@ writeFileSync(`${OUT}/meta.json`, `${JSON.stringify({
   }
 }, null, 2)}\n`);
 for (const warning of staleOverrides(overrides, (key) => rawGroups.get(key))) console.warn(`overrides.txt ${warning}`);
-console.log(`${headwords} headwords, ${readings} readings, ${(bytes / 1e6).toFixed(1)} MB across ${SHARD_COUNT} shards`);
+console.log(`${headwords} headwords (${phrases} phrases), ${readings} readings, ${(bytes / 1e6).toFixed(1)} MB across ${SHARD_COUNT} shards`);

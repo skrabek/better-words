@@ -12,10 +12,14 @@
     "evaluate-context": "node scripts/evaluate-context.mjs",
     "icons": "node scripts/make-icons.mjs",
     "demo": "node scripts/demo-server.mjs",
-    "test": "node --test \"tests/*.test.mjs\""
+    "package": "node scripts/package.mjs",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "fetch-lm": "node scripts/fetch-lm.mjs",
+    "smoke": "node scripts/smoke-extension.mjs"
   },
   "license": "MIT",
   "devDependencies": {
+    "@huggingface/transformers": "3.8.1",
     "linkedom": "0.18.13",
     "wordnet-db": "3.1.14"
   }

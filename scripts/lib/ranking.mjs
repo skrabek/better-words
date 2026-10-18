@@ -27,6 +27,7 @@ export const DEFAULT_PARAMS = {
   // they only count as close with confirmation from Moby or the vectors.
   minSimilarRel: 0.25, // Moby overlap needed for a similar-only word
   similarVecPass: 0.4, // …or vector similarity at least this high
+  minVecPhrase: 0.3, // floor for phrases, whose vector is borrowed from their synonyms (30 gold phrases: 78% → 83% right)
   vecMissing: 0.3 // assumed similarity for words without a vector (mostly phrases)
 };
 const FALLBACK_TARGET = 5;
@@ -40,6 +41,7 @@ const phraseAllowed = (word, pos) => !word.includes(" ") || (pos === "v" ? PARTI
 const DEGREE_PHRASE = /^(too|all|very|so|more|most|less|least|quite|rather) /; // "too large", "all important"
 const LIGHT_WORDS = new Set(["be", "have", "do"]); // WordNet lists these as broad synonyms of nearly everything
 const MIN_CANDIDATE_ZIPF = 2.4;
+const MAX_SOFTER_STEPS = 2;
 const CAPS = { closest: 8, simpler: 6, stronger: 6, softer: 6, formal: 6, casual: 6, precise: 6, angle: 6 };
 
 // Spelling variants collapse to one key ("utilise"/"utilize", "sizeable"/"sizable").
@@ -91,6 +93,7 @@ export function candidatesFor(lex, lemma, pos, params = DEFAULT_PARAMS) {
 
   const base = lex.features(lemma, pos);
   const baseVariant = variantKey(lemma);
+  const similarity = similarityTo(lex, lemma, keys, weights);
   const byVariant = new Map();
   for (const c of cands.values()) {
     const info = lex.info(c.word);
@@ -99,17 +102,47 @@ export function candidatesFor(lex, lemma, pos, params = DEFAULT_PARAMS) {
     const f = lex.features(c.word, pos);
     if (f.zipf < MIN_CANDIDATE_ZIPF) continue;
     const rel = Math.min(1, lex.overlap(lemma, c.word) / 0.35);
-    const vec = lex.vec(lemma, c.word) ?? params.vecMissing;
+    const vec = similarity(c.word) ?? params.vecMissing;
     const k = variantKey(c.word);
     if (!byVariant.has(k) || byVariant.get(k).f.zipf < f.zipf) byVariant.set(k, { ...c, f, rel, vec });
   }
   return { base, cands: [...byVariant.values()], keys, weights };
 }
 
+/**
+ * How similarly a candidate is used to the headword (GloVe cosine). A
+ * phrase has no vector of its own, so it borrows one: the average of its
+ * own synonyms' vectors, weighted towards its main meanings — "give up"
+ * sits near quit/abandon/surrender, far from "throw up".
+ */
+function similarityTo(lex, lemma, keys, weights) {
+  if (!lemma.includes(" ")) return (word) => lex.vec(lemma, word);
+  let anchor = null;
+  keys.forEach((key, i) => {
+    for (const w of lex.wn.synsets.get(key).words) {
+      const v = w.toLowerCase() !== lemma && !w.includes(" ") && lex.vector(w.toLowerCase());
+      if (!v) continue;
+      anchor ??= new Float32Array(v.length);
+      for (let d = 0; d < v.length; d++) anchor[d] += weights[i] * v[d];
+    }
+  });
+  if (!anchor) return () => null;
+  const norm = Math.hypot(...anchor) || 1;
+  return (word) => {
+    const v = !word.includes(" ") && lex.vector(word);
+    if (!v) return null;
+    let dot = 0;
+    for (let d = 0; d < v.length; d++) dot += anchor[d] * v[d];
+    return dot / norm;
+  };
+}
+
 const top = (list, n, score) => list.map((c) => ({ c, s: score(c) })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, n).map((x) => x.c.word);
 
 /** @returns {Record<string, string[]> | null} group key -> lemmas, best first */
 export function groupsFor(lex, lemma, pos, params = DEFAULT_PARAMS) {
+  // A phrase's borrowed vector (see similarityTo) needs a stricter floor.
+  if (lemma.includes(" ")) params = { ...params, ...Object.fromEntries(["minVecClose", "minVecPrecise", "minVecAngle"].map((k) => [k, Math.max(params[k], params.minVecPhrase)])) };
   const result = candidatesFor(lex, lemma, pos, params);
   if (!result) return null;
   const { base, cands } = result;
@@ -143,23 +176,17 @@ export function groupsFor(lex, lemma, pos, params = DEFAULT_PARAMS) {
   g.casual = top(closeSyn, (CAPS.casual + (params.capBonus || 0)), (c) =>
     c.f.formality <= base.formality - 1 && c.f.zipf >= 3.4 ? closeness(c) + 0.08 * Math.min(base.formality - c.f.formality, 5) : 0);
 
-  // Strength: hand-curated scales first, then VADER sentiment magnitude
-  // among close synonyms.
+  // Strength comes only from the hand-curated scales: sentiment scores
+  // (VADER) were tried and mostly paired different meanings.
   const stronger = [], softer = [];
   for (const { levels, at } of lex.scaleIndex.get(`${lemma}|${pos}`) || []) {
     levels.forEach((level, i) => {
       if (i === at) return;
+      // Softer stops two steps down: further away, the meaning drifts
+      // ("great" → "okay" is a different judgment, not a gentler one).
+      if (i < at - MAX_SOFTER_STEPS) return;
       for (const w of level) if (w !== lemma && lex.wn.index.has(`${w}|${pos}`)) (i > at ? stronger : softer).push({ word: w, rank: Math.abs(i - at) });
     });
-  }
-  if (base.valence !== undefined) {
-    for (const c of closeSyn) {
-      const v = c.f.valence;
-      if (v === undefined || Math.sign(v) !== Math.sign(base.valence) || c.f.zipf < 3 || closeness(c) < 0.5) continue;
-      const diff = Math.abs(v) - Math.abs(base.valence);
-      if (diff >= 0.5) stronger.push({ word: c.word, rank: 10 + diff });
-      else if (diff <= -0.5) softer.push({ word: c.word, rank: 10 - diff });
-    }
   }
   const byRank = (list) => [...new Map(list.sort((a, b) => a.rank - b.rank).map((x) => [x.word, x])).keys()];
   g.stronger = byRank(stronger).slice(0, (CAPS.stronger + (params.capBonus || 0)));

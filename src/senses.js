@@ -7,7 +7,9 @@
 // and definition plus, where available, the contexts it appears in across
 // the sense-tagged SemCor corpus. The words around the selection are
 // averaged and compared with each meaning, and the result is weighed
-// against how common each meaning is.
+// against how common each meaning is. When the sentence model is running
+// (src/lm/fit.js), how well each meaning's own suggestions fill the word's
+// slot in the sentence counts too.
 // Shared by the extension and scripts/lib/senses.mjs (the build).
 
 export const STOPWORDS = new Set(("a an the of to in on at for with by from and or but nor is am are was were be been being it its it's this that these those " +
@@ -20,7 +22,9 @@ export const SENSE_SETTINGS = {
   temperature: 0.03, // softmax temperature on cosine similarities
   priorWeight: 1, // how much a meaning's commonness counts against the context
   window: 8, // words on each side that count as context
-  drop: 0.1 // suggestions whose meanings have less probability than this are dropped
+  drop: 0.1, // suggestions whose meanings have less probability than this are dropped
+  lmWeight: 1.5, // how much the sentence model's fill-in-the-blank scores count
+  lmDrop: -9 // suggestions the sentence model scores below this (log-probability per piece) are dropped
 };
 
 export function decodeVector(base64) {
@@ -71,13 +75,38 @@ export function contextVector(space, left, right, target, baseForms = () => [], 
   return acc;
 }
 
-/** Probability of each of a reading's meanings given the context vector. */
-export function senseProbabilities(senses, ctx, settings = SENSE_SETTINGS) {
-  const scores = senses.map((s) => {
-    const v = decodeVector(s.v);
-    let dot = 0, norm = 0;
-    for (let d = 0; d < v.length; d++) { dot += v[d] * ctx[d]; norm += v[d] * v[d]; }
-    return dot / (Math.sqrt(norm) || 1) / settings.temperature + settings.priorWeight * Math.log(s.p || 1e-3);
+/**
+ * How well each meaning fits the sentence by the sentence model: the best
+ * fill-in-the-blank score among the suggestions tagged with that meaning.
+ * Returns null when no tagged suggestion was scored.
+ * @param {(word: string) => number | undefined} fitOf
+ */
+export function senseFits(reading, fitOf) {
+  const best = reading.senses.map(() => -Infinity);
+  for (const [word, mask] of Object.entries(reading.tags || {})) {
+    const fit = fitOf(word);
+    if (fit === undefined) continue;
+    for (let k = 0; k < best.length; k++) if (mask & (1 << k) && fit > best[k]) best[k] = fit;
+  }
+  if (best.every((x) => x === -Infinity)) return null;
+  const worst = Math.min(...best.filter((x) => x > -Infinity));
+  return best.map((x) => (x === -Infinity ? worst : x));
+}
+
+/**
+ * Probability of each of a reading's meanings given the context vector
+ * and/or the sentence model's per-meaning fits (either may be null).
+ */
+export function senseProbabilities(senses, ctx, settings = SENSE_SETTINGS, fits = null) {
+  const scores = senses.map((s, k) => {
+    let score = settings.priorWeight * Math.log(s.p || 1e-3) + (fits ? settings.lmWeight * fits[k] : 0);
+    if (ctx) {
+      const v = decodeVector(s.v);
+      let dot = 0, norm = 0;
+      for (let d = 0; d < v.length; d++) { dot += v[d] * ctx[d]; norm += v[d] * v[d]; }
+      score += dot / (Math.sqrt(norm) || 1) / settings.temperature;
+    }
+    return score;
   });
   const max = Math.max(...scores);
   const exp = scores.map((x) => Math.exp(x - max));

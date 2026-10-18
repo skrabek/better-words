@@ -23,3 +23,13 @@ body {
 #results .bw { width: 100%; max-height: 380px; box-shadow: none; }
 .about { margin: 10px 2px 0; color: var(--bw-muted); font-size: 12px; }
 .about kbd { font: 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 2px 4px; border: 1px solid var(--bw-border); border-radius: 4px; color: var(--bw-fg); }
+.about a { color: var(--bw-accent); }
+.log { margin: 10px 2px 0; font-size: 12px; color: var(--bw-muted); }
+.log summary { cursor: pointer; color: var(--bw-fg); }
+.log summary:focus-visible, .log button:focus-visible, .log input:focus-visible { outline: 2px solid var(--bw-accent); outline-offset: 2px; }
+.log-toggle { display: flex; gap: 6px; align-items: center; margin-top: 8px; color: var(--bw-fg); }
+.log .hint { margin: 6px 0; }
+.log-actions { display: flex; gap: 6px; align-items: center; margin: 6px 0 0; }
+.log-actions span { flex: 1; }
+.log button { font: inherit; padding: 2px 10px; border-radius: 6px; border: 1px solid var(--bw-border); background: var(--bw-chip); color: var(--bw-fg); cursor: pointer; }
+.log button:disabled { opacity: 0.5; cursor: default; }

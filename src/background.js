@@ -1,8 +1,10 @@
 // Service worker: the context menu, the keyboard shortcut, and lookups.
-// Everything is answered from the bundled index — no network, no storage,
+// Everything is answered from the bundled index and model — no network,
 // nothing about the page or selection leaves the browser.
 import { lookup } from "./lookup.js";
 import { makeSpace } from "./senses.js";
+import { logLookup, logOutcome } from "./usage-log.js";
+import { isSentenceModelOn } from "./lm/settings.js";
 
 const MENU_ID = "better-words";
 const CONTENT_FILES = ["src/ui/results.js", "src/content/popover.js"];
@@ -42,6 +44,36 @@ function loadSpace() {
   return space;
 }
 
+// The sentence model (src/lm/) runs in an offscreen document, since a
+// service worker can't. A lookup waits at most FIT_WAIT_MS for it — the
+// first one also loads it, about a second — and otherwise goes ahead
+// without it.
+const OFFSCREEN_URL = "src/lm/offscreen.html";
+const FIT_WAIT_MS = 2500;
+let opening = null;
+async function openOffscreen() {
+  if (await chrome.offscreen.hasDocument()) return;
+  opening ??= chrome.offscreen
+    .createDocument({ url: OFFSCREEN_URL, reasons: ["WORKERS"], justification: "Runs Better Words' bundled language model, which checks which suggestions fit the sentence, on this computer." })
+    .finally(() => (opening = null));
+  await opening;
+}
+
+async function scoreFit(request) {
+  if (!(await isSentenceModelOn())) return null;
+  try {
+    await openOffscreen();
+    const answer = await Promise.race([
+      chrome.runtime.sendMessage({ type: "better-words:fit", request }),
+      new Promise((resolve) => setTimeout(resolve, FIT_WAIT_MS, null))
+    ]);
+    return answer && !answer.error ? answer : null;
+  } catch (error) {
+    console.info("Better Words: sentence model unavailable:", error.message);
+    return null;
+  }
+}
+
 async function openPopover(tabId, frameIds) {
   try {
     await chrome.scripting.executeScript({ target: frameIds ? { tabId, frameIds } : { tabId }, files: CONTENT_FILES });
@@ -64,8 +96,14 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
 });
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (message?.type === "better-words:outcome") {
+    logOutcome(message.id, message.outcome);
+    return false;
+  }
   if (message?.type !== "better-words:lookup") return false;
-  lookup(message.text, { before: message.before, after: message.after }, { loadShard, loadTagger, loadSpace })
+  lookup(message.text, { before: message.before, after: message.after }, { loadShard, loadTagger, loadSpace, scoreFit })
+    // The private usage log (off unless turned on in the popup).
+    .then(async (result) => ({ ...result, logId: await logLookup({ ...message, source: "page" }, result) }))
     .then(sendResponse, (error) => sendResponse({ error: `Lookup failed: ${error.message}` }));
   return true; // respond asynchronously
 });

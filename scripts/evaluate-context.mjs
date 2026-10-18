@@ -8,15 +8,21 @@
 //   node scripts/evaluate-context.mjs --words    also each sentence, ✗ = judged wrong, ? = unjudged
 //   node scripts/evaluate-context.mjs --pool     list suggestions not judged yet
 //   node scripts/evaluate-context.mjs --tune     search the runtime settings
+//   add --lm to any of these to include the sentence model (npm run fetch-lm first)
 import { readFileSync } from "node:fs";
 import { lookup } from "../src/lookup.js";
-import { SENSE_SETTINGS, contextVector, senseProbabilities } from "../src/senses.js";
+import { SENSE_SETTINGS, contextVector, senseProbabilities, senseFits } from "../src/senses.js";
 import { sentenceTokens } from "../src/tagger.js";
-import { lemmaCandidates } from "../src/morph.js";
+import { lemmaCandidates, inflect } from "../src/morph.js";
 import { shardOf } from "../src/shared.js";
-import { loaders } from "./lib/node-loaders.mjs";
+import { loaders as baseLoaders } from "./lib/node-loaders.mjs";
+
+const useLm = process.argv.includes("--lm");
+const lm = useLm ? await import("./lib/node-lm.mjs") : null;
+const loaders = { ...baseLoaders, ...(lm && { scoreFit: lm.scoreFit }) };
 
 const WRONG_COST = 2;
+const TOP = 5;
 
 function loadCases(file = "scripts/data/context-gold.txt") {
   const cases = [];
@@ -70,7 +76,14 @@ async function senseAccuracy(settings, subset = () => true) {
     if (!best) continue;
     const { left, right } = sentenceTokens(c.before, c.word, c.after);
     const ctx = contextVector(space, left, right, c.word.toLowerCase(), (w) => lemmaCandidates(w).map((x) => x.lemma), settings);
-    const probs = ctx ? senseProbabilities(reading.senses, ctx, settings) : reading.senses.map((s) => s.p);
+    let fits = null;
+    if (lm) {
+      const form = lemmaCandidates(c.word.toLowerCase()).find((x) => x.lemma === c.lemma && x.pos === c.pos)?.form ?? "base";
+      const shown = (w) => inflect(w, c.pos, form).toLowerCase();
+      const scores = await lm.scoreFit({ before: c.before, word: c.word, after: c.after, candidates: Object.keys(reading.tags).map(shown) });
+      fits = senseFits(reading, (w) => scores[shown(w)]);
+    }
+    const probs = ctx || fits ? senseProbabilities(reading.senses, ctx, settings, fits) : reading.senses.map((s) => s.p);
     const pick = probs.indexOf(Math.max(...probs));
     const common = reading.senses.map((s) => s.p).indexOf(Math.max(...reading.senses.map((s) => s.p)));
     n++;
@@ -87,19 +100,23 @@ async function shown(c, senses) {
 }
 
 async function score(senses, verbose = false) {
-  let right = 0, wrong = 0, unjudged = 0;
+  let right = 0, wrong = 0, unjudged = 0, topRight = 0, topJudged = 0;
   for (const c of judged) {
     const words = await shown(c, senses);
     const r = words.filter((w) => c.right.has(w)).length, x = words.filter((w) => c.wrong.has(w)).length;
     right += r;
     wrong += x;
+    // The first few words people see (the panel lists groups in order).
+    const top = words.filter((w) => c.right.has(w) || c.wrong.has(w)).slice(0, TOP);
+    topRight += top.filter((w) => c.right.has(w)).length;
+    topJudged += top.length;
     unjudged += words.length - r - x;
     if (verbose) console.log(`  ${c.sentence}\n    ${words.map((w) => (c.right.has(w) ? w : c.wrong.has(w) ? `✗${w}` : `?${w}`)).join(", ")}`);
   }
-  return { right, wrong, unjudged, precision: right / Math.max(1, right + wrong), score: right - WRONG_COST * wrong };
+  return { right, wrong, unjudged, precision: right / Math.max(1, right + wrong), score: right - WRONG_COST * wrong, top: topRight / Math.max(1, topJudged), empty: judged.length * TOP - topJudged };
 }
 
-const line = (label, s) => console.log(`${label.padEnd(22)} ${(100 * s.precision).toFixed(1)}% right   ${s.right} right, ${s.wrong} wrong shown   score ${s.score}${s.unjudged ? `   ${s.unjudged} unjudged` : ""}`);
+const line = (label, s) => console.log(`${label.padEnd(22)} ${(100 * s.precision).toFixed(1)}% right   ${s.right} right, ${s.wrong} wrong shown   score ${s.score}   first ${TOP}: ${(100 * s.top).toFixed(1)}% right${s.unjudged ? `   ${s.unjudged} unjudged` : ""}`);
 
 if (process.argv.includes("--pool")) {
   let total = 0;
@@ -117,7 +134,7 @@ if (process.argv.includes("--pool")) {
   // Meaning choice is tuned on even sentences and checked on odd ones.
   const tuneSet = (c) => !heldOut(c);
   let best = { ...SENSE_SETTINGS }, bestAcc = (await senseAccuracy(best, tuneSet)).accuracy;
-  const SEARCH = { temperature: [0.02, 0.03, 0.05, 0.08, 0.12, 0.2], priorWeight: [0, 0.25, 0.5, 1, 1.5, 2], window: [3, 4, 6, 8, 12, 20] };
+  const SEARCH = { temperature: [0.02, 0.03, 0.05, 0.08, 0.12, 0.2], priorWeight: [0, 0.25, 0.5, 1, 1.5, 2], window: [3, 4, 6, 8, 12, 20], ...(lm && { lmWeight: [0.25, 0.5, 1, 1.5, 2, 3, 5] }) };
   for (let round = 0; round < 3; round++) {
     let improved = false;
     for (const [k, values] of Object.entries(SEARCH)) for (const v of values) {
@@ -134,6 +151,9 @@ if (process.argv.includes("--pool")) {
   }
   line("Off", await score(false));
   for (const drop of [0.05, 0.1, 0.15, 0.2, 0.3]) line(`  current, drop < ${drop}`, await score({ ...SENSE_SETTINGS, drop }));
+  if (lm) {
+    for (const lmDrop of [-Infinity, -12, -10, -9, -8, -7]) line(`  current, fit < ${lmDrop}`, await score({ ...SENSE_SETTINGS, lmDrop }));
+  }
 } else {
   const verbose = process.argv.includes("--words");
   const acc = await senseAccuracy(SENSE_SETTINGS);
@@ -141,3 +161,4 @@ if (process.argv.includes("--pool")) {
   line("Off (all suggestions)", await score(false));
   line("Meaning from context", await score(SENSE_SETTINGS, verbose));
 }
+lm?.saveCache();

@@ -11,6 +11,7 @@
     const BLOCK = "p, li, td, th, dd, dt, h1, h2, h3, h4, h5, h6, blockquote, figcaption, pre, div, section, article, body";
     let host = null;
     let cleanup = null;
+    let onClosed = null; // reports "closed without choosing" to the usage log
 
     // ---------- reading the selection ----------
 
@@ -151,6 +152,8 @@
     // ---------- the popover ----------
 
     function close({ restoreFocus = true } = {}) {
+      onClosed?.();
+      onClosed = null;
       cleanup?.();
       cleanup = null;
       host?.remove();
@@ -193,6 +196,20 @@
       if (!host) return; // closed while waiting
 
       const canReplace = target && (target.kind === "field" || target.kind === "editable");
+
+      // What happened next, for the private usage log (only sent when the
+      // lookup was logged, i.e. logging is turned on).
+      let reported = false;
+      const report = (outcome) => {
+        if (!result.logId || reported) return;
+        reported = true;
+        chrome.runtime.sendMessage({ type: "better-words:outcome", id: result.logId, outcome });
+      };
+      const describe = (word) => {
+        const reading = result.readings?.[state.readingIndex];
+        return { word, group: reading?.groups.find((g) => g.words.includes(word))?.keys.join("+"), reading: reading && `${reading.lemma}|${reading.pos}` };
+      };
+      onClosed = () => report({ action: "closed" });
       const state = { result, readingIndex: 0, canReplace, pageText: target?.kind === "page", showClose: true, status: null };
       let undo = null;
 
@@ -207,6 +224,7 @@
         onUndo() { undo?.(); undo = null; close({ restoreFocus: false }); },
         async onPick(word, action) {
           if (action === "copy" || (action === "primary" && !canReplace)) {
+            report({ action: "copy", ...describe(word) });
             const ok = await copy(word, shadow);
             state.status = { text: ok ? `Copied “${word}”` : "Couldn't copy on this page" };
             draw(false);
@@ -215,11 +233,13 @@
             return;
           }
           if (canReplace) {
+            report({ action: "replace", ...describe(word) });
             close({ restoreFocus: false });
             if (target.kind === "field") replaceInField(target, word);
             else replaceInEditable(target, word);
             return;
           }
+          report({ action: "preview", ...describe(word) });
           undo = replaceOnPage(target, word);
           state.status = { text: `Replaced with “${word}” (preview only)`, undo: true };
           draw(false);

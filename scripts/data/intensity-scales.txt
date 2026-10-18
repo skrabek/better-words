@@ -5,10 +5,10 @@
 # Every word on a line must be a genuine near-synonym of the others in that
 # sense — a scale only orders intensity, it never introduces a new meaning.
 # Words separated by | are the SAME strength (big|large). A word may appear
-# on several lines (different senses). Lines starting
-# with # are comments. VADER's sentiment ratings cover sentiment-heavy words
-# automatically; these scales cover the common non-sentiment ones, and
-# override VADER where both apply.
+# on several lines (different senses). Lines starting with # are comments.
+# These scales are the only source of Stronger and Softer: sentiment scores
+# were tried and mostly paired different meanings ("important" → "great"),
+# so a word without a scale simply has no Stronger/Softer row.
 
 # size and amount
 a: sizable, big|large, huge, enormous|massive, gigantic|colossal
@@ -22,15 +22,15 @@ a: wide, vast, boundless
 a: heavy, hefty, massive
 
 # quality
-a: fine|decent, good, great, excellent, outstanding|superb|exceptional
+a: okay|acceptable, fine|decent, good, great, excellent, outstanding|superb|exceptional
 a: poor, bad, terrible|awful|dreadful, atrocious|abysmal
 a: nice, pleasant, lovely, delightful, wonderful, marvelous
-a: pretty, attractive, beautiful, stunning, gorgeous
+a: pretty|attractive|handsome, beautiful, stunning|gorgeous
 a: plain, unattractive, ugly, hideous
 a: interesting, engaging, fascinating, captivating, riveting, enthralling
 a: dull, boring, tedious, mind-numbing
 a: funny, amusing, hilarious, hysterical
-a: clever, smart, bright, brilliant
+a: clever|smart|bright|intelligent, brilliant
 a: foolish, silly, stupid, idiotic
 a: useful, valuable, invaluable
 a: important|significant, crucial|vital|essential
@@ -40,7 +40,7 @@ a: clean, spotless, immaculate, pristine
 
 # difficulty, ease, speed, force
 a: tricky, hard|difficult|tough, arduous, grueling|punishing
-a: easy, simple, effortless
+a: easy|simple, effortless
 a: quick|fast, rapid|swift, lightning-fast
 a: slow, sluggish, glacial
 a: strong, powerful, mighty
@@ -81,14 +81,13 @@ a: likely, probable, certain, inevitable
 a: possible, plausible, probable
 a: rare, scarce, unheard-of
 a: odd, strange, weird, bizarre
-a: rich, wealthy, affluent
+a: well-off|comfortable, rich|wealthy|affluent
 a: broke, poor, destitute, penniless
 a: old, ancient, antiquated
-a: new, recent, brand-new
-a: rude, impolite, insolent, offensive
-a: kind, generous, selfless
+a: new, brand-new
+a: impolite, rude, insolent|offensive
 a: brave, courageous, heroic, fearless
-a: careful, cautious, meticulous, scrupulous
+a: careful, meticulous|scrupulous
 a: sure, adamant, unwavering
 
 # verbs
@@ -118,15 +117,11 @@ v: damage, harm, ruin, destroy, devastate, obliterate
 v: criticize, condemn, denounce, lambaste
 v: praise, applaud, acclaim, exalt
 v: try, strive|struggle
-v: change, alter, transform, revolutionize
-v: improve, enhance, transform
+v: change|alter, transform, revolutionize
 v: reduce, cut, slash, eliminate
 v: increase, grow, surge, soar, skyrocket
 v: fall, drop, plunge, plummet, crash
-v: disagree, dispute, oppose, reject
 v: suggest, recommend, advise, urge, insist
-v: think, believe, know
-v: tell, warn, caution
 v: fancy, like
 v: fix|repair, restore, overhaul
 
@@ -142,8 +137,7 @@ n: sadness, sorrow, grief, misery, despair, anguish
 n: interest, enthusiasm, passion, obsession
 n: success, triumph, victory
 n: failure, flop, debacle, disaster
-n: doubt, suspicion, disbelief
-n: fight, scuffle, brawl, battle
+n: scuffle, fight, brawl, battle
 n: argument, quarrel, feud
 n: pain, ache, agony, torment
 n: noise, racket, din, uproar
@@ -151,9 +145,62 @@ n: crowd, throng, horde, mob
 
 # adverbs
 r: slightly, somewhat, rather, quite, very, extremely
-r: often, frequently, constantly, incessantly
+r: often|frequently, constantly, incessantly
 r: quickly, rapidly, swiftly
 r: slowly, sluggishly
 r: badly, terribly, horribly, dreadfully
 r: well, excellently, superbly
 r: mostly, largely, entirely, completely, totally
+
+# added: common words that had no scale
+a: unwell, ill|sick
+a: risky, dangerous, perilous, deadly|lethal
+a: affordable|inexpensive, cheap, dirt cheap
+a: pricey|expensive, costly, exorbitant|extortionate
+a: known, well-known|famous, renowned, legendary
+a: busy, hectic, frantic
+a: clear|evident, obvious, blatant|glaring
+a: needed|necessary, essential, indispensable
+a: serious, grave, critical|dire
+a: excited, thrilled, ecstatic
+a: slim|slender, thin, skinny, emaciated
+a: plump|chubby, fat, obese
+a: untidy|messy, chaotic
+a: neat|tidy, immaculate|spotless
+a: crowded, packed, jammed
+a: tasty, delicious, scrumptious
+a: empty, deserted, desolate
+a: cross, angry
+a: tense, stressed, frantic
+a: tipsy, drunk, wasted
+a: mild, warm, hot
+a: noticeable, striking, dramatic
+a: firm, strict, harsh, severe
+v: whimper, cry|weep, sob, wail|bawl
+v: chuckle|giggle, laugh, guffaw|roar
+v: toss, throw, hurl|fling
+v: hold, grip, clutch|clasp
+v: close|shut, slam
+v: quiver|tremble, shake
+v: unsettle, alarm|scare|frighten, terrify, petrify
+v: tire, exhaust
+v: wipe, clean, scrub
+v: win, triumph
+v: ask, beg, plead
+v: nudge, push, shove
+v: tap, knock, bang, pound
+v: dampen, wet, soak, drench
+v: warm, heat, scorch
+v: cool, chill, freeze
+v: interest, fascinate, captivate
+v: bother, annoy
+n: drizzle, rain, downpour, deluge
+n: breeze, wind, gale
+n: appetite, hunger, starvation
+n: surprise, amazement, astonishment, shock
+n: risk, danger, peril
+n: dispute, argument, row
+n: blaze, fire, inferno
+n: discomfort, pain, agony
+n: hint, trace, touch
+n: shower, storm, tempest

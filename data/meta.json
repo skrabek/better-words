@@ -1,17 +1,16 @@
 {
-  "built": "2026-10-01",
+  "built": "2026-10-18",
   "contextSpace": {
     "words": 40000,
     "dims": 300
   },
-  "headwords": 20801,
-  "readings": 24414,
+  "headwords": 23443,
+  "readings": 27039,
   "sources": {
     "WordNet 3.1": "npm wordnet-db@3.1.14 — WordNet License (Princeton University)",
     "Moby Thesaurus II": "public domain (Grady Ward) — sha256 7c9742b1ed94435a893c0719b426725edb8a5242f8c526a75461bd6cee2dfd32",
     "OpenSubtitles 2018 word frequency": "CC BY-SA 4.0 (hermitdave/FrequencyWords) — sha256 5351ff405b1126ef555791dd4d9798a48e3e9a501a9fc481a9da957752cfb458",
     "English Wikipedia word frequency (2023-04-13)": "CC BY-SA, derived from Wikipedia text (IlyaSemenov/wikipedia-word-frequency) — sha256 e2071140a49a6c40c732bd68c36836ef13c0978233fb3d5e1b2a3c2d34faef59",
-    "VADER sentiment lexicon": "MIT (cjhutto/vaderSentiment) — sha256 ec636f884f36b5de6a4d681b2f61c08c2ec90eeb440472033f3307d0d6fa8bc9",
     "GloVe 6B 300d (Wikipedia 2014 + Gigaword 5)": "ODC PDDL (public domain), Stanford NLP — sha256 of trimmed vectors 8e9abb2d655a7d5faf3386111ff7dad045fec598b587585be7a9da076abaf2b7",
     "SemCor 3.0": "WordNet License (Princeton University); WordNet 3.0 mapping by Rada Mihalcea, UNT — sha256 126fa2e829ab63edd5b3fd9de45ef1d60d6880e01e25abc55b5ac7918a824655"
   }

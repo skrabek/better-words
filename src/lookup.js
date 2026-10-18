@@ -4,11 +4,12 @@
 import { lemmaCandidates, inflect, matchCase } from "./morph.js";
 import { shardOf, GROUPS, POS_LABELS } from "./shared.js";
 import { posProbabilities, sentenceTokens } from "./tagger.js";
-import { contextVector, senseProbabilities, applySenses, SENSE_SETTINGS } from "./senses.js";
+import { contextVector, senseProbabilities, senseFits, applySenses, SENSE_SETTINGS } from "./senses.js";
 
 // How strongly the tagger's reading of the sentence outweighs how common
 // each reading is. Tuned with scripts/evaluate-pos.mjs.
 export const TAGGER_WEIGHT = 6;
+const MAX_PHRASE_WORDS = 3;
 // Below this share of noun/verb/adjective/adverb, the selection is taken to
 // be a function word in its sentence.
 const FUNCTION_WORD_BELOW = 0.2;
@@ -58,8 +59,9 @@ export function arrangeGroups(lists) {
 export function normalizeSelection(raw) {
   const original = String(raw || "").replace(/\s+/g, " ").trim().replace(/^[^\p{L}]+|[^\p{L}]+$/gu, "").replace(/['’]s$/i, "");
   if (!original) return { error: "Select a word to find alternatives." };
-  if (original.split(" ").length > 1) return { error: "Select a single word to find alternatives." };
-  if (original.length > 40) return { error: "That selection is too long for a single word." };
+  // Up to three words: phrases like "give up" or "point of view".
+  if (original.split(" ").length > MAX_PHRASE_WORDS) return { error: "Select a word or a short phrase (up to three words) to find alternatives." };
+  if (original.length > 40) return { error: "That selection is too long to look up." };
   return { word: original.toLowerCase().replace(/’/g, "'"), original };
 }
 
@@ -81,13 +83,15 @@ function contextBoost(pos, form, { before = "", after = "" } = {}) {
  *   loadShard: (shardId: number) => Promise<Record<string, object[]>>,
  *   loadTagger?: () => Promise<object>,   the part-of-speech model; without it, simple word rules decide
  *   loadSpace?: () => Promise<object>     the context vectors (src/senses.js); without them, no meaning is picked
+ *   scoreFit?: (request: { before, word, after, candidates: string[] }) => Promise<Record<string, number> | null>
+ *                                         the sentence model (src/lm/fit.js); optional, and may answer null
  * }} loaders
  * @param {{ taggerWeight?: number, senses?: typeof SENSE_SETTINGS | false }} [options] for tuning
- * @returns {Promise<{ original: string, readings: Array<{ lemma: string, pos: string, posLabel: string, form: string,
+ * @returns {Promise<{ original: string, sentenceModel?: true, readings: Array<{ lemma: string, pos: string, posLabel: string, form: string,
  *   groups: Array<{ key: string, keys: string[], label: string, words: string[] }> }> } | { error: string }>}
  */
 export async function lookup(rawSelection, context = {}, loaders, options = {}) {
-  const { loadShard, loadTagger, loadSpace } = loaders;
+  const { loadShard, loadTagger, loadSpace, scoreFit } = loaders;
   const { taggerWeight = TAGGER_WEIGHT, senses: senseSettings = SENSE_SETTINGS } = options;
   const selection = normalizeSelection(rawSelection);
   if (selection.error) return selection;
@@ -102,7 +106,8 @@ export async function lookup(rawSelection, context = {}, loaders, options = {}) 
   const [tagger, space] = hasContext ? await Promise.all([loadTagger?.(), senseSettings && loadSpace?.()]) : [];
   const probs = tagger && posProbabilities(tagger, tokens);
   // "can" in "I can go" or "the" in "the dog": nothing to suggest.
-  if (probs && probs.n + probs.v + probs.a + probs.r < FUNCTION_WORD_BELOW) return { error: `No alternatives for “${original}” here: it's a function word.`, original };
+  // (Phrases are judged as a whole, not by their first word: "of course".)
+  if (probs && tokens.target.length === 1 && probs.n + probs.v + probs.a + probs.r < FUNCTION_WORD_BELOW) return { error: `No alternatives for “${original}” here: it's a function word.`, original };
   const contextScore = (pos, form) => (probs ? taggerWeight * probs[pos] : contextBoost(pos, form, context));
   const baseForms = (w) => lemmaCandidates(w).map((c) => c.lemma);
   const ctx = space && contextVector(space, tokens.left, tokens.right, word, baseForms, senseSettings);
@@ -122,13 +127,29 @@ export async function lookup(rawSelection, context = {}, loaders, options = {}) 
   }
   if (!found.size) return { error: `No suggestions for “${original}”.`, original };
 
-  const readings = [...found.values()].sort((a, b) => b.score - a.score).map(({ lemma, pos, form, reading }) => {
+  const ranked = [...found.values()].sort((a, b) => b.score - a.score);
+  const shown = (suggestion, pos, form) => inflect(suggestion, pos, form).toLowerCase();
+  // The sentence model judges the likeliest reading's suggestions, as they'd
+  // appear in the sentence ("ran" → "sprinted").
+  let fits = null;
+  if (scoreFit && hasContext && senseSettings) {
+    const { pos, form, reading } = ranked[0];
+    const candidates = [...new Set(GROUPS.flatMap(([key]) => reading[key] || []))].map((w) => shown(w, pos, form));
+    fits = await scoreFit({ before: context.before || "", word: original, after: context.after || "", candidates }).catch(() => null);
+  }
+
+  const readings = ranked.map(({ lemma, pos, form, reading }, n) => {
+    const fitOf = n === 0 && fits ? (w) => fits[shown(w, pos, form)] : null;
     // Follow the meaning the sentence is using, when the word has several.
-    const meaning = ctx && reading.senses ? senseProbabilities(reading.senses, ctx, senseSettings) : null;
+    const meaningFits = fitOf && reading.senses ? senseFits(reading, fitOf) : null;
+    const meaning = (ctx || meaningFits) && reading.senses ? senseProbabilities(reading.senses, ctx, senseSettings, meaningFits) : null;
     const lists = {};
     for (const [key] of GROUPS) {
       lists[key] = [];
-      const suggestions = meaning ? applySenses(reading[key] || [], reading.tags, meaning, senseSettings) : reading[key] || [];
+      let suggestions = meaning ? applySenses(reading[key] || [], reading.tags, meaning, senseSettings) : reading[key] || [];
+      // Drop what the sentence model says can't go in the sentence. (Reordering
+      // by fit was measured too, and didn't help.)
+      if (fitOf) suggestions = suggestions.filter((w) => !(fitOf(w) < senseSettings.lmDrop));
       for (const suggestion of suggestions) {
         const text = matchCase(original, inflect(suggestion, pos, form));
         if (text.toLowerCase() !== word && !lists[key].includes(text)) lists[key].push(text);
@@ -138,5 +159,5 @@ export async function lookup(rawSelection, context = {}, loaders, options = {}) 
     return { lemma, pos, posLabel: POS_LABELS[pos], form, groups };
   }).filter((r) => r.groups.length);
 
-  return readings.length ? { original, readings } : { error: `No suggestions for “${original}”.`, original };
+  return readings.length ? { original, readings, ...(fits && { sentenceModel: true }) } : { error: `No suggestions for “${original}”.`, original };
 }
