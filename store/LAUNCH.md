@@ -21,7 +21,7 @@
 
 ## Left to do, in order
 
-1. **Choose the website's address on Bluehost** and put it in `siteUrl` in
+1. ~~**Choose the website's address**~~ Done: `https://betterwords.skrabek.com` is in `siteUrl` in
    `site/site.json`: a folder on your site, like
    `https://skrabek.com/better-words`, or a subdomain you create in Bluehost,
    like `https://betterwords.skrabek.com`. (`contactEmail` is set to
