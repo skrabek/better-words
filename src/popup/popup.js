@@ -3,6 +3,7 @@
 import { lookup } from "../lookup.js";
 import { isLogging, setLogging, getEntries, clearEntries, logLookup, logOutcome } from "../usage-log.js";
 import { isSentenceModelOn, setSentenceModel } from "../lm/settings.js";
+import { isDoubleClickOn, setDoubleClick } from "../double-click.js";
 
 const style = document.createElement("style");
 style.textContent = BetterWordsUI.STYLES;
@@ -67,6 +68,16 @@ document.getElementById("search").addEventListener("submit", async (event) => {
 // Down arrow from the box jumps into the results.
 input.addEventListener("keydown", (event) => {
   if (event.key === "ArrowDown") { event.preventDefault(); results.querySelector(".bw-chip[tabindex='0']")?.focus(); }
+});
+
+// ---------- double-click to open ----------
+
+const dblclickOn = document.getElementById("dblclick-on");
+isDoubleClickOn().then((on) => (dblclickOn.checked = on));
+// Asking for site access must happen straight from the click. Chrome's
+// prompt may close this popup; the service worker finishes the setup.
+dblclickOn.addEventListener("change", () => {
+  setDoubleClick(dblclickOn.checked).then((on) => (dblclickOn.checked = on), () => (dblclickOn.checked = !dblclickOn.checked));
 });
 
 // ---------- sentence model ----------

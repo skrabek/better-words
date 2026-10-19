@@ -1,15 +1,24 @@
 // End-to-end check of the unpacked extension in a real (headless) Chrome
-// with a throwaway profile: loads it, asks the service worker for a few
-// lookups the way the popover does, and reports whether the sentence model
-// answered and how long each lookup took.
+// with a throwaway profile:
+//
+// 1. Loads it, checks the toolbar popup's defaults, and asks the service
+//    worker for a few lookups the way the popover does: whether the
+//    sentence model answered, and how long each lookup took.
+// 2. The double-click trigger: loads a copy whose manifest grants access to
+//    all sites (headless Chrome can't click Allow on the permission prompt;
+//    everything else is the real code), double-clicks words on a web page
+//    with the mouse, and times how long the popover takes to appear. Also
+//    checks that a triple-click (selecting a paragraph) doesn't open it.
 //
 // Usage: node scripts/smoke-extension.mjs [path to chrome.exe]
 import { spawn } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { copyFileSync, cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { launchChrome, DEFAULT_CHROME } from "./lib/chrome.mjs";
 
-const CHROME = process.argv[2] || process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const CHROME = process.argv[2] || DEFAULT_CHROME;
+const PORT = 8797;
 const CASES = [
   ["The kitchen was ", "bright", " with morning sunlight."],
   ["The kitchen was ", "bright", " with morning sunlight."],
@@ -17,61 +26,109 @@ const CASES = [
   ["What is the ", "point", " of arguing about it now?"],
   ["She decided to ", "run", " for mayor next year."]
 ];
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const profile = mkdtempSync(join(tmpdir(), "bw-smoke-"));
-const chrome = spawn(CHROME, ["--headless=new", `--user-data-dir=${profile}`, "--remote-debugging-pipe", "--enable-unsafe-extension-debugging", "--no-first-run", "--no-default-browser-check", "about:blank"], { stdio: ["ignore", "ignore", "ignore", "pipe", "pipe"] });
-const [, , , toChrome, fromChrome] = chrome.stdio;
-
-// DevTools protocol over the pipe: JSON messages separated by NUL.
-let nextId = 1, buffer = "";
-const pending = new Map();
-fromChrome.on("data", (chunk) => {
-  buffer += chunk.toString();
-  let end;
-  while ((end = buffer.indexOf("\0")) >= 0) {
-    const message = JSON.parse(buffer.slice(0, end));
-    buffer = buffer.slice(end + 1);
-    const waiter = pending.get(message.id);
-    if (!waiter) continue;
-    pending.delete(message.id);
-    message.error ? waiter.reject(new Error(`${message.error.message} ${message.error.data || ""}`)) : waiter.resolve(message.result);
+async function lookups() {
+  const browser = await launchChrome({ chrome: CHROME, extensions: true });
+  try {
+    const { id } = await browser.send("Extensions.loadUnpacked", { path: resolve(".") });
+    const { targetId } = await browser.send("Target.createTarget", { url: `chrome-extension://${id}/src/popup/popup.html` });
+    const { sessionId } = await browser.send("Target.attachToTarget", { targetId, flatten: true });
+    await wait(1000);
+    const settings = await browser.evaluate(sessionId, `({ doubleClick: document.getElementById("dblclick-on").checked, model: document.getElementById("lm-on").checked })`);
+    console.log(`Popup: double-click ${settings.doubleClick ? "on" : "off"} (off by default), sentence model ${settings.model ? "on" : "off"}`);
+    for (const [i, [before, text, after]] of CASES.entries()) {
+      if (i === 1) await wait(2500); // the first lookup starts loading the sentence model
+      const answer = await browser.evaluate(sessionId, `(async () => {
+        const t = performance.now();
+        const r = await chrome.runtime.sendMessage({ type: "better-words:lookup", text: ${JSON.stringify(text)}, before: ${JSON.stringify(before)}, after: ${JSON.stringify(after)} });
+        return { ms: Math.round(performance.now() - t), model: Boolean(r.sentenceModel), error: r.error, words: r.readings?.[0]?.groups.map((g) => g.label + ": " + g.words.join(", ")).join(" | ") };
+      })()`);
+      console.log(`${before}[${text}]${after}\n  ${answer.ms} ms, sentence model ${answer.model ? "used" : "not used"}${answer.error ? `, error: ${answer.error}` : ""}\n  ${answer.words}`);
+    }
+  } finally {
+    await browser.close();
   }
-});
-const send = (method, params = {}, sessionId) => new Promise((resolve, reject) => {
-  const id = nextId++;
-  pending.set(id, { resolve, reject });
-  toChrome.write(JSON.stringify({ id, method, params, ...(sessionId && { sessionId }) }) + "\0");
-});
-const evaluate = async (sessionId, expression) => {
-  const { result, exceptionDetails } = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true }, sessionId);
-  if (exceptionDetails) throw new Error(exceptionDetails.exception?.description || exceptionDetails.text);
-  return result.value;
-};
+}
+
+async function doubleClick() {
+  // A copy of the extension with site access granted up front.
+  const copy = mkdtempSync(join(tmpdir(), "bw-granted-"));
+  const manifest = JSON.parse(readFileSync("manifest.json", "utf8"));
+  manifest.host_permissions = manifest.optional_host_permissions;
+  writeFileSync(join(copy, "manifest.json"), JSON.stringify(manifest));
+  // Real copies: Chrome won't load page scripts through a link that leads
+  // outside the extension's folder. The big model folder is linked; only
+  // the offscreen page reads it.
+  for (const dir of ["src", "data", "icons"]) cpSync(dir, join(copy, dir), { recursive: true });
+  symlinkSync(resolve("lm"), join(copy, "lm"), "junction");
+  for (const file of ["LICENSE", "DATA-LICENSES.md"]) copyFileSync(file, join(copy, file));
+  const server = spawn(process.execPath, ["scripts/demo-server.mjs"], { env: { ...process.env, PORT: String(PORT) }, stdio: "ignore" });
+  const browser = await launchChrome({ chrome: CHROME, extensions: true });
+  try {
+    await browser.send("Extensions.loadUnpacked", { path: copy });
+    await wait(1500); // the service worker registers the page script
+    // The private usage log records whether each lookup used the sentence model.
+    const worker = (await browser.send("Target.getTargets")).targetInfos.find((t) => t.type === "service_worker" && t.url.endsWith("/src/background.js"));
+    const { sessionId: workerSession } = await browser.send("Target.attachToTarget", { targetId: worker.targetId, flatten: true });
+    await browser.evaluate(workerSession, `chrome.storage.local.set({ "usageLog.enabled": true })`);
+    const { targetId } = await browser.send("Target.createTarget", { url: `http://localhost:${PORT}/store/privacy-policy.html` });
+    const { sessionId } = await browser.send("Target.attachToTarget", { targetId, flatten: true });
+    await wait(1500);
+    const at = (word) => browser.evaluate(sessionId, `(() => {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let node; (node = walker.nextNode());) {
+        const i = node.textContent.search(/\\b${word}\\b/);
+        if (i < 0) continue;
+        const range = document.createRange();
+        range.setStart(node, i);
+        range.setEnd(node, i + ${word.length});
+        const r = range.getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      }
+    })()`);
+    const click = async ({ x, y }, count) => {
+      await browser.send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y }, sessionId);
+      for (let n = 1; n <= count; n++) {
+        await browser.send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", clickCount: n }, sessionId);
+        await browser.send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: n }, sessionId);
+      }
+    };
+    const popoverShown = () => browser.evaluate(sessionId, `(() => { const h = document.querySelector("better-words-popover"); return Boolean(h && h.getBoundingClientRect().height > 0); })()`);
+    const dismiss = async () => { await click({ x: 5, y: 5 }, 1); await wait(300); };
+
+    // The first opens before the sentence model has loaded; the last, after.
+    for (const word of ["alternative", "computer", "entirely", "pause", "built"]) {
+      if (word === "pause") { await wait(2500); continue; }
+      const start = Date.now();
+      await click(await at(word), 2);
+      let ms = null;
+      while (Date.now() - start < 4000) {
+        if (await popoverShown()) { ms = Date.now() - start; break; }
+        await wait(15);
+      }
+      const selected = await browser.evaluate(sessionId, "String(getSelection())");
+      await wait(100);
+      const entries = await browser.evaluate(workerSession, `chrome.storage.local.get("usageLog.entries").then((r) => r["usageLog.entries"] || [])`);
+      const model = entries.at(-1)?.text === selected.trim() ? (entries.at(-1).sentenceModel ? ", with the sentence model" : ", without the sentence model") : "";
+      console.log(`Double-click "${word}" (selected "${selected}"): ${ms === null ? "popover did NOT open" : `popover shown after ${ms} ms${model}`}`);
+      await dismiss();
+    }
+
+    await click(await at("suggests"), 3);
+    await wait(1500);
+    console.log(`Triple-click (selects the paragraph): ${(await popoverShown()) ? "popover open (unexpected)" : "no popover, as expected"}`);
+  } finally {
+    await browser.close();
+    server.kill();
+    rmSync(copy, { recursive: true, force: true });
+  }
+}
 
 try {
-  const { id } = await send("Extensions.loadUnpacked", { path: resolve(".") });
-  const { targetId } = await send("Target.createTarget", { url: `chrome-extension://${id}/src/popup/popup.html` });
-  const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
-  await new Promise((r) => setTimeout(r, 1000));
-  for (const [before, text, after] of CASES) {
-    const answer = await evaluate(sessionId, `(async () => {
-      const t = performance.now();
-      const r = await chrome.runtime.sendMessage({ type: "better-words:lookup", text: ${JSON.stringify(text)}, before: ${JSON.stringify(before)}, after: ${JSON.stringify(after)} });
-      return { ms: Math.round(performance.now() - t), model: Boolean(r.sentenceModel), error: r.error, words: r.readings?.[0]?.groups.map((g) => g.label + ": " + g.words.join(", ")).join(" | ") };
-    })()`);
-    console.log(`${before}[${text}]${after}\n  ${answer.ms} ms, sentence model ${answer.model ? "used" : "NOT used"}${answer.error ? `, error: ${answer.error}` : ""}\n  ${answer.words}`);
-  }
-  const { targetInfos } = await send("Target.getTargets");
-  const offscreen = targetInfos.find((t) => t.url.includes("offscreen.html"));
-  if (offscreen) {
-    const { sessionId: s } = await send("Target.attachToTarget", { targetId: offscreen.targetId, flatten: true });
-    console.log(`offscreen document: crossOriginIsolated ${await evaluate(s, "crossOriginIsolated")}`);
-  } else console.log("offscreen document: not open");
+  await lookups();
+  await doubleClick();
 } catch (error) {
   console.error("Smoke test failed:", error.message);
   process.exitCode = 1;
-} finally {
-  chrome.kill();
-  await new Promise((r) => setTimeout(r, 1000));
-  rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
 }

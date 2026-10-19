@@ -15,6 +15,11 @@
   <div id="results"></div>
   <p class="about">Works offline. Select a word on any page and right-click → <strong>Find better words</strong>, or press <kbd id="shortcut">Alt+Shift+W</kbd>.</p>
   <details class="log">
+    <summary>Double-click to open</summary>
+    <label class="log-toggle"><input type="checkbox" id="dblclick-on"> Open when I double-click a word</label>
+    <p class="hint">This needs a small script on every site, so Chrome will ask you to allow “Read and change all your data on all websites”. The script only listens for double-clicks; nothing is read until the panel opens. Turning this off removes the access.</p>
+  </details>
+  <details class="log">
     <summary>Sentence model</summary>
     <label class="log-toggle"><input type="checkbox" id="lm-on"> Check which suggestions fit the sentence</label>
     <p class="hint">A small language model, bundled with Better Words and run on this computer, reads the sentence around the word you select. It picks the right meaning more often and leaves out words that don't fit. It uses about 300 MB of memory while you're looking words up, and frees it after 10 minutes without a lookup.</p>

@@ -24,6 +24,11 @@
   extension reads the word or phrase you selected and the text right around
   it (up to 100 characters before and 60 after), so it can tell which meaning you're using.
   It only does this on the tab where you asked, at the moment you asked.</p>
+  <p>If you turn on the optional "Double-click to open" setting, Chrome asks
+  you to give Better Words access to all sites. A small script then runs on
+  pages and listens for double-clicks. It does nothing else until you
+  double-click a word, and then opens the panel as above. Turning the
+  setting off removes the access.</p>
 
   <h2>What happens to it</h2>
   <p>That text is processed on your computer by the word index and the small
@@ -34,7 +39,8 @@
   <h2>What is stored</h2>
   <ul>
     <li><strong>Settings</strong>: whether the sentence model and the usage
-    log are turned on, kept in your browser's extension storage.</li>
+    log are turned on, kept in your browser's extension storage. (Whether
+    double-click is on is simply whether you've given the site access.)</li>
     <li><strong>The private usage log</strong>, only if you turn it on in the
     toolbar popup (it is off by default): the words you look up, the text
     around them, the suggestions shown and what you chose. It stays in your

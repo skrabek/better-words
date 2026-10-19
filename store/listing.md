@@ -40,6 +40,7 @@ Everything runs on your computer: the word index and a small language model are 
 ALSO
 • Look up words and short phrases ("give up", "point of view")
 • A search box in the toolbar button for any word
+• Optional: double-click a word to open it instantly
 • Light and dark mode, full keyboard support
 • An optional private usage log you can export to see how it does on your own writing (off by default; it never leaves your browser)
 
@@ -89,6 +90,12 @@ project somewhere.
   because the service worker can't. The model checks which suggestions
   fit the user's sentence. The document closes after 10 minutes without a
   lookup.
+- **Host permission (optional, `<all_urls>`):** Requested only if the user
+  turns on "Double-click to open" in the toolbar popup, and given back when
+  they turn it off; it isn't requested at install. It lets a small script
+  on each page notice a double-clicked word and open the suggestion panel.
+  The script only listens for double-clicks, reads nothing else, and sends
+  nothing anywhere.
 
 **Remote code:** No, I am not using remote code. (All JavaScript and
 WebAssembly ship in the package. The extension's content security policy

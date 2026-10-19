@@ -1,10 +1,12 @@
-// Service worker: the context menu, the keyboard shortcut, and lookups.
+// Service worker: the context menu, the keyboard shortcut, the opt-in
+// double-click trigger, and lookups.
 // Everything is answered from the bundled index and model — no network,
 // nothing about the page or selection leaves the browser.
 import { lookup } from "./lookup.js";
 import { makeSpace } from "./senses.js";
 import { logLookup, logOutcome } from "./usage-log.js";
 import { isSentenceModelOn } from "./lm/settings.js";
+import { isDoubleClickOn, syncDoubleClick } from "./double-click.js";
 
 const MENU_ID = "better-words";
 const CONTENT_FILES = ["src/ui/results.js", "src/content/popover.js"];
@@ -45,11 +47,11 @@ function loadSpace() {
 }
 
 // The sentence model (src/lm/) runs in an offscreen document, since a
-// service worker can't. A lookup waits at most FIT_WAIT_MS for it — the
-// first one also loads it, about a second — and otherwise goes ahead
-// without it.
+// service worker can't. Once loaded it answers in about 100–200 ms; a
+// lookup waits at most FIT_WAIT_MS for it and otherwise goes ahead without
+// it, so the panel never hangs while the model loads (about a second).
 const OFFSCREEN_URL = "src/lm/offscreen.html";
-const FIT_WAIT_MS = 2500;
+const FIT_WAIT_MS = 350;
 let opening = null;
 async function openOffscreen() {
   if (await chrome.offscreen.hasDocument()) return;
@@ -61,27 +63,40 @@ async function openOffscreen() {
 
 async function scoreFit(request) {
   if (!(await isSentenceModelOn())) return null;
-  try {
-    await openOffscreen();
-    const answer = await Promise.race([
-      chrome.runtime.sendMessage({ type: "better-words:fit", request }),
-      new Promise((resolve) => setTimeout(resolve, FIT_WAIT_MS, null))
-    ]);
-    return answer && !answer.error ? answer : null;
-  } catch (error) {
-    console.info("Better Words: sentence model unavailable:", error.message);
-    return null;
-  }
+  const answer = openOffscreen()
+    .then(() => chrome.runtime.sendMessage({ type: "better-words:fit", request }))
+    .catch((error) => console.info("Better Words: sentence model unavailable:", error.message));
+  const result = await Promise.race([answer, new Promise((resolve) => setTimeout(resolve, FIT_WAIT_MS, null))]);
+  return result && !result.error && !result.loading ? result : null;
 }
 
-async function openPopover(tabId, frameIds) {
+// Starts loading what a lookup needs while the popover is being injected.
+async function warmUp() {
+  loadTagger().catch(() => {});
+  loadSpace().catch(() => {});
+  if (!(await isSentenceModelOn())) return;
+  await openOffscreen();
+  chrome.runtime.sendMessage({ type: "better-words:fit", request: { word: "", candidates: [] } }).catch(() => {});
+}
+
+/** @param {string} [trigger] how it was opened, for the popover ("double-click") */
+async function openPopover(tabId, frameIds, trigger = null) {
+  warmUp().catch(() => {});
+  const target = frameIds ? { tabId, frameIds } : { tabId };
   try {
-    await chrome.scripting.executeScript({ target: frameIds ? { tabId, frameIds } : { tabId }, files: CONTENT_FILES });
+    await chrome.scripting.executeScript({ target, func: (how) => { window.__betterWordsTrigger = how; }, args: [trigger] });
+    await chrome.scripting.executeScript({ target, files: CONTENT_FILES });
   } catch (error) {
     // Browser pages (chrome://, the Web Store, PDFs) don't allow scripts.
     console.info("Better Words can't run on this page:", error.message);
   }
 }
+
+// The double-click trigger's page script follows the site access the user
+// grants or takes back (src/double-click.js).
+syncDoubleClick().catch((error) => console.info("Better Words: double-click trigger:", error.message));
+chrome.permissions.onAdded.addListener(() => syncDoubleClick({ addToOpenTabs: true }).catch(() => {}));
+chrome.permissions.onRemoved.addListener(() => syncDoubleClick().catch(() => {}));
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (info.menuItemId === MENU_ID && tab?.id !== undefined) openPopover(tab.id, [info.frameId ?? 0]);
@@ -95,7 +110,12 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
   if (tab?.id !== undefined) openPopover(tab.id, [0]);
 });
 
-chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message?.type === "better-words:open") {
+    // From the double-click trigger: open in the frame the word is in.
+    if (sender.tab?.id !== undefined) isDoubleClickOn().then((on) => on && openPopover(sender.tab.id, [sender.frameId ?? 0], "double-click"));
+    return false;
+  }
   if (message?.type === "better-words:outcome") {
     logOutcome(message.id, message.outcome);
     return false;

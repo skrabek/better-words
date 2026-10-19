@@ -1,5 +1,5 @@
-// In-page popover. Injected on demand (context menu or keyboard shortcut)
-// into the page that was active — never runs on its own. Reads the
+// In-page popover. Injected on demand (context menu, keyboard shortcut, or
+// the opt-in double-click trigger) into the page that was active. Reads the
 // selection, asks the service worker for suggestions, and shows them in a
 // closed shadow root so page styles can't reach in (and ours can't leak
 // out). Re-injecting simply reopens it.
@@ -20,6 +20,13 @@
       while (start > 0 && /[\p{L}'’-]/u.test(value[start - 1])) start--;
       while (end < value.length && /[\p{L}'’-]/u.test(value[end])) end++;
       return { start, end };
+    }
+
+    // A single word selected in a text field (the page selection doesn't see those).
+    function isFieldWord() {
+      const el = document.activeElement;
+      if (!el || typeof el.selectionStart !== "number" || !(el.tagName === "TEXTAREA" || el.tagName === "INPUT")) return false;
+      return /^\p{L}[\p{L}'’-]*$/u.test(el.value.slice(el.selectionStart, el.selectionEnd).trim());
     }
 
     function captureTarget() {
@@ -175,7 +182,13 @@
     }
 
     async function open() {
+      // Set by the service worker just before injecting us.
+      const trigger = window.__betterWordsTrigger;
+      window.__betterWordsTrigger = null;
       close({ restoreFocus: false });
+      // A double-click that became a triple-click (a whole paragraph) before
+      // we got here isn't a request for alternatives.
+      if (trigger === "double-click" && !/^\p{L}[\p{L}'’-]*$/u.test(String(window.getSelection() || "").trim()) && !isFieldWord()) return;
       const target = captureTarget();
       window.__betterWords.lastTarget = target;
       const rect = target ? anchorRect(target) : { top: 40, bottom: 40, left: innerWidth / 2 - 170 };

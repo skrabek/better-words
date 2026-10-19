@@ -1,6 +1,7 @@
 // Stand-in for the extension runtime on plain pages (the demo and the store
 // screenshot scenes): answers the popover's lookups from the real index,
 // and the sentence model (lm/, npm run fetch-lm) unless the URL has ?lm=0.
+// Double-clicking a word opens it too, like the extension's opt-in trigger.
 import { lookup } from "../src/lookup.js";
 import { makeSpace } from "../src/senses.js";
 import { loadEngine } from "../src/lm/engine.js";
@@ -20,7 +21,14 @@ const loaders = {
 /** The latest lookup's promise, for pages that wait for the popover (window.betterWordsLookup). */
 window.chrome = {
   runtime: {
-    sendMessage: (m) => (m.type === "better-words:lookup" ? (window.betterWordsLookup = lookup(m.text, { before: m.before, after: m.after }, loaders)) : Promise.resolve())
+    sendMessage(m) {
+      if (m.type === "better-words:lookup") return (window.betterWordsLookup = lookup(m.text, { before: m.before, after: m.after }, loaders));
+      if (m.type === "better-words:open") {
+        window.__betterWordsTrigger = "double-click";
+        window.openBetterWords();
+      }
+      return Promise.resolve();
+    }
   }
 };
 
@@ -41,3 +49,8 @@ document.addEventListener("keydown", (e) => {
     window.openBetterWords();
   }
 });
+
+// The double-click trigger, as a page script.
+const trigger = document.createElement("script");
+trigger.src = new URL("src/content/double-click.js", ROOT).href;
+document.head.append(trigger);

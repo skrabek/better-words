@@ -41,14 +41,19 @@ the browser. The extension asks for the fewest permissions it needs:
 
 - `contextMenus` adds the right-click item.
 - `activeTab` + `scripting` let the popover open on the page you clicked, and
-  only when you ask. No host permissions, and nothing runs on pages in the
-  background.
+  only when you ask. By default there are no host permissions and nothing
+  runs on pages in the background.
 - `offscreen` runs the sentence model in a hidden extension page, because the
   service worker can't run it. That page loads the model on your first
   lookup and closes after 10 minutes without one. It uses about 300 MB of
   memory while it's open. You can turn the model off in the toolbar popup.
 - `storage` keeps your settings, and the private usage log if you turn it on
   (off by default). The log stays in this browser unless you export it.
+- Access to all sites is optional, requested only if you turn on
+  **Double-click to open** in the toolbar popup. A small script
+  (`src/content/double-click.js`) then runs on pages. It only listens for
+  double-clicks and reads nothing until the panel opens. Turning the option
+  off gives the access back.
 
 ## Install
 
@@ -77,7 +82,9 @@ its built-in PDF viewer.
 | Close | Esc (focus goes back where it was) or click outside |
 
 The toolbar button opens a search box for looking up any word. It also
-has the sentence model switch, the private usage log, and the credits.
+has **Double-click to open** (off by default: double-click a word on any
+page and the panel opens right away), the sentence model switch, the
+private usage log, and the credits.
 
 The popover follows your system's light or dark mode, respects reduced
 motion, and is a labelled dialog with a single tab stop for the word list.
@@ -122,9 +129,12 @@ selection + sentence ─▶ src/lookup.js: tag, lemma + form ─▶ one shard �
   readings, and the scores count toward which one opens first. They also
   help pick the meaning, and suggestions that score below a cutoff are
   dropped (always keeping the best one, so a reading never empties).
-  Measured in Chrome:
-  about 1.5 s for the first lookup (loading the model), then 90 to 170 ms. A
-  lookup waits at most 2.5 s for the model, then goes ahead without it.
+  The model loads in about a second on first use, running ONNX Runtime in
+  a worker so nothing waits on it; until then, and whenever it takes more
+  than 350 ms, a lookup goes ahead without it. Measured in Chrome from a
+  double-click to the panel showing: 30 to 100 ms without the model, about
+  150 to 400 ms with it. Turning the model off in the popup keeps every
+  lookup at the fast end.
 
 ```
 manifest.json
@@ -269,7 +279,10 @@ browser (`?device=webgpu`, `?threads=1` and `?dtype=q8` try other setups).
 
 Check the real extension end to end. This loads it into a headless Chrome
 with a throwaway profile, runs a few lookups through the service worker,
-and reports whether the sentence model answered and how fast:
+and reports whether the sentence model answered and how fast. It then
+loads a copy with site access granted (headless Chrome can't click Allow),
+double-clicks words on a web page with the mouse, times how long the panel
+takes to appear, and checks that a triple-click doesn't open it:
 
 ```bash
 npm run smoke

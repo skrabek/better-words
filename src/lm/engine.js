@@ -9,10 +9,11 @@ import { fitScores, MODEL_ID } from "./fit.js";
 export const DTYPE = "fp32";
 
 /**
- * @param {{ device?: string, dtype?: string, threads?: number }} [options] for benchmarking
+ * @param {{ device?: string, dtype?: string, threads?: number, proxy?: boolean }} [options]
+ *   proxy: run ONNX Runtime in a worker, so loading the model doesn't block the page
  * @returns {Promise<{ fit: (request: object) => Promise<Record<string, number>>, device: string, threads: number }>}
  */
-export async function loadEngine({ device = "wasm", dtype = DTYPE, threads: maxThreads = 4 } = {}) {
+export async function loadEngine({ device = "wasm", dtype = DTYPE, threads: maxThreads = 4, proxy = false } = {}) {
   const { env, AutoTokenizer, AutoModelForMaskedLM } = await import("../../lm/runtime/transformers.min.js");
   env.allowRemoteModels = false;
   env.allowLocalModels = true;
@@ -22,6 +23,7 @@ export async function loadEngine({ device = "wasm", dtype = DTYPE, threads: maxT
   // Threads need a cross-origin isolated page (see manifest.json).
   const threads = globalThis.crossOriginIsolated ? Math.max(1, Math.min(maxThreads, (navigator.hardwareConcurrency || 2) - 1)) : 1;
   env.backends.onnx.wasm.numThreads = threads;
+  env.backends.onnx.wasm.proxy = proxy;
   const [tokenizer, model] = await Promise.all([
     AutoTokenizer.from_pretrained(MODEL_ID),
     AutoModelForMaskedLM.from_pretrained(MODEL_ID, { dtype, device })
