@@ -61,10 +61,11 @@ English only. Works in Chrome 116 and later.
 | Screenshots (1280×800) | `store/screenshot-1.png` to `store/screenshot-4.png`, in order |
 | Small promo tile (440×280) | `store/promo-small.png` |
 
-**Official URL / homepage:** optional; leave blank unless you host the
-project somewhere.
+**Official URL / homepage:** the website's address (`siteUrl` in
+`site/site.json`). The site is in `site/`; see store/LAUNCH.md.
 
-**Support URL or email:** your contact address.
+**Support URL:** the website's FAQ, `<siteUrl>/#support`, which has the
+contact email and how to report a bad suggestion.
 
 ## Privacy tab
 
@@ -111,9 +112,7 @@ exported when the user clicks Export.
 Then tick all three certifications (not sold to third parties, not used
 for unrelated purposes, not used for creditworthiness or lending).
 
-**Privacy policy URL:** host `store/privacy-policy.html` somewhere public
-(GitHub Pages works) and paste its address. Fill in the contact line
-first.
+**Privacy policy URL:** `<siteUrl>/privacy.html` on the website.
 
 ## Distribution tab
 

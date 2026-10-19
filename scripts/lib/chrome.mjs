@@ -49,9 +49,16 @@ export async function launchChrome({ chrome: path = DEFAULT_CHROME, extensions =
     return result.value;
   };
   const close = async () => {
-    chrome.kill();
-    await new Promise((r) => setTimeout(r, 1000));
-    rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
+    if (chrome.exitCode === null) {
+      const exited = new Promise((r) => chrome.once("exit", r));
+      chrome.kill();
+      await exited;
+    }
+    // Windows can hold the profile's files a moment longer; a leftover
+    // temporary folder is harmless, so don't fail over it.
+    try {
+      rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+    } catch {}
   };
   return { send, evaluate, close, events };
 }

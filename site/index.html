@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Better Words: a private, offline thesaurus for Chrome</title>
+  <meta name="description" content="Select a word on any page, right-click, and get alternatives that fit your sentence: stronger, softer, simpler or more formal. Free, private, and it works offline.">
+  <link rel="canonical" href="{{SITE_URL}}/">
+  <link rel="icon" href="img/icon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="img/icon-128.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Better Words: find a better word, right where you write">
+  <meta property="og:description" content="A free Chrome extension that suggests better words for the one you selected, grouped by what you're trying to do. Private and offline.">
+  <meta property="og:url" content="{{SITE_URL}}/">
+  <meta property="og:image" content="{{SITE_URL}}/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./"><img src="img/icon-128.png" alt="" width="32" height="32">Better Words</a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a class="button small" href="{{STORE_URL}}">Add to Chrome</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="hero">
+      <div class="wrap">
+        <h1>Find a better word, right where you write.</h1>
+        <p class="lede">Select a word on any page, right-click, and get a short list of alternatives that fit your sentence: stronger, softer, simpler or more formal. Free, private, and it works offline.</p>
+        <div class="actions">
+          <a class="button" href="{{STORE_URL}}">Add to Chrome — it's free</a>
+          <a class="button quiet" href="#how">See how it works</a>
+        </div>
+        <p class="note">For Chrome on Windows, Mac, Linux and ChromeOS · English</p>
+        <div class="shot">
+          <picture>
+            <source media="(max-width: 700px)" srcset="img/zoom-email.png" width="605" height="634">
+            <img src="img/shot-email.png" width="1280" height="640" alt="An email draft with the word “good” selected. The Better Words panel lists Closest: solid; Stronger: great, excellent, outstanding, exceptional; Softer: fine, decent, okay, acceptable; More formal: favorable, satisfactory; More casual: not bad; More precise: good enough; Another angle: honest, fair.">
+          </picture>
+        </div>
+      </div>
+    </div>
+
+    <section id="features" aria-labelledby="groups-title">
+      <div class="wrap">
+        <div class="intro">
+          <p class="eyebrow">Not a synonym dump</p>
+          <h2 id="groups-title">Grouped by what you're trying to do</h2>
+          <p>A thesaurus gives you forty words and leaves you to sort them out. Better Words gives you a handful, sorted by intent, each in the group where it fits best.</p>
+        </div>
+        <div class="groups">
+          <div class="group">
+            <h3>Closest</h3>
+            <p>The same meaning, best match first.</p>
+            <ul class="chips" aria-label="For “good”"><li class="from" aria-hidden="true">good →</li><li>solid</li></ul>
+          </div>
+          <div class="group">
+            <h3>Simpler</h3>
+            <p>More common, shorter words.</p>
+            <ul class="chips" aria-label="For “utilize”"><li class="from" aria-hidden="true">utilize →</li><li>use</li><li>employ</li><li>apply</li></ul>
+          </div>
+          <div class="group">
+            <h3>Stronger and softer</h3>
+            <p>Turn the intensity up or down.</p>
+            <ul class="chips" aria-label="For “good”"><li class="from" aria-hidden="true">good →</li><li>excellent</li><li>outstanding</li><li>decent</li><li>okay</li></ul>
+          </div>
+          <div class="group">
+            <h3>More formal and more casual</h3>
+            <p>The same idea in a different register.</p>
+            <ul class="chips" aria-label="For “good”"><li class="from" aria-hidden="true">good →</li><li>favorable</li><li>satisfactory</li><li>not bad</li></ul>
+          </div>
+          <div class="group">
+            <h3>More precise</h3>
+            <p>A more specific word for the same idea.</p>
+            <ul class="chips" aria-label="For “commence”"><li class="from" aria-hidden="true">commence →</li><li>embark</li><li>inaugurate</li></ul>
+          </div>
+          <div class="group">
+            <h3>Another angle</h3>
+            <p>Related ways to put it.</p>
+            <ul class="chips" aria-label="For “good”"><li class="from" aria-hidden="true">good →</li><li>honest</li><li>fair</li></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="What it does">
+      <div class="wrap">
+        <div class="feature">
+          <div class="text">
+            <p class="eyebrow">Reads your sentence</p>
+            <h2>Suggestions that fit</h2>
+            <p>Better Words looks at the words around your selection. A small language model, bundled with the extension, checks each suggestion in your sentence and leaves out the ones that don't fit.</p>
+            <ul>
+              <li>Picks the right part of speech: noun, verb, adjective or adverb.</li>
+              <li>Follows the meaning you're using. A bright kitchen gets <em>radiant</em>; a bright student gets <em>smart</em>.</li>
+              <li>Matches your word's form and capitals: <em>walking</em> becomes <em>strolling</em>.</li>
+              <li>Works for short phrases too, like <em>give up</em> or <em>point of view</em>.</li>
+            </ul>
+          </div>
+          <div class="shot zoom"><img src="img/zoom-article.png" width="564" height="518" loading="lazy" alt="An article with “bright” selected in “Her kitchen was bright with morning sunlight.” The panel suggests shiny, shining, radiant; stronger: brilliant, dazzling, blinding; more formal: luminous; another angle: sunny, glowing, fresh."></div>
+        </div>
+
+        <div class="feature flip">
+          <div class="text">
+            <p class="eyebrow">Turn it up or down</p>
+            <h2>Find the right strength</h2>
+            <p>Stronger and Softer come from hand-made scales, so <em>happy</em> gets <em>delighted</em>, <em>thrilled</em> and <em>overjoyed</em> going up, and <em>pleased</em> going down. No guesswork from a word list.</p>
+          </div>
+          <div class="shot zoom"><img src="img/zoom-message.png" width="544" height="486" loading="lazy" alt="A message with “happy” selected. The panel suggests glad, blessed; stronger: delighted, thrilled, elated, overjoyed, ecstatic; softer: pleased; another angle: pleasant."></div>
+        </div>
+
+        <div class="feature">
+          <div class="text">
+            <p class="eyebrow">One keystroke</p>
+            <h2>Swap it in without retyping</h2>
+            <p>In a text box or editor, press <kbd>Enter</kbd> and the new word replaces yours. <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes it. On ordinary page text, <kbd>Enter</kbd> copies the word instead.</p>
+            <ul>
+              <li>Arrow keys move through the list; <kbd>Esc</kbd> closes it.</li>
+              <li>Follows your light or dark mode.</li>
+            </ul>
+          </div>
+          <div class="shot zoom"><img src="img/zoom-feedback.png" width="701" height="527" loading="lazy" alt="A dark-mode feedback form with “big” selected in a text box. The panel suggests large, great; stronger: huge, enormous, massive, gigantic, colossal; softer: sizable; more formal: grand, giant; another angle: mighty, considerable, important."></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <div class="intro">
+          <p class="eyebrow">How it works</p>
+          <h2 id="how-title">Three steps, no new tab</h2>
+        </div>
+        <ol class="steps">
+          <li>
+            <h3>Select a word</h3>
+            <p>In an email, a document, a form, or any page you're reading.</p>
+          </li>
+          <li>
+            <h3>Open Better Words</h3>
+            <p>Right-click and choose <strong>Find better words</strong>, or press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd>. You can also turn on double-click to open.</p>
+          </li>
+          <li>
+            <h3>Pick one</h3>
+            <p>Click a word or press <kbd>Enter</kbd> to use it. The toolbar button also has a search box for any word.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="privacy" class="privacy" aria-labelledby="privacy-title">
+      <div class="wrap">
+        <div class="intro">
+          <p class="eyebrow">Private by design</p>
+          <h2 id="privacy-title">Nothing you select leaves your computer</h2>
+          <p>The word index and the language model ship inside the extension and run on your computer. There's nothing to send, so nothing is sent.</p>
+        </div>
+        <ul class="promises">
+          <li><strong>No network requests</strong><span>It works offline, and never contacts a server: ours or anyone else's.</span></li>
+          <li><strong>No account, ads or analytics</strong><span>Nothing to sign up for, and nothing tracking you.</span></li>
+          <li><strong>Reads only when you ask</strong><span>Just the word you chose and the sentence around it, at the moment you open the panel.</span></li>
+          <li><strong>An optional log that stays with you</strong><span>Turn on the private usage log to see how it does on your writing. It stays in your browser unless you export it.</span></li>
+        </ul>
+        <div class="permissions">
+          <h3>The permissions it asks for, in plain words</h3>
+          <dl>
+            <dt>Context menus</dt><dd>Adds “Find better words” to the right-click menu.</dd>
+            <dt>Active tab, scripting</dt><dd>Opens the panel on the page you're on, only when you ask.</dd>
+            <dt>Offscreen</dt><dd>Runs the bundled language model in a hidden page. It closes after 10 minutes without a lookup.</dd>
+            <dt>Storage</dt><dd>Keeps your settings, and the usage log if you turn it on.</dd>
+            <dt>All sites (optional)</dt><dd>Only if you turn on double-click to open. It lets a small script listen for double-clicks. Turning the option off gives the access back.</dd>
+          </dl>
+        </div>
+        <p><a href="privacy.html">Read the full privacy policy</a></p>
+      </div>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-title">
+      <div class="wrap">
+        <div class="intro">
+          <p class="eyebrow">Questions</p>
+          <h2 id="faq-title">Frequently asked</h2>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>Is it really free?</summary>
+            <p>Yes. No trial, no account, no upgrade. It runs entirely on your computer, so there's no server to pay for.</p>
+          </details>
+          <details>
+            <summary>Which browsers does it work in?</summary>
+            <p>Chrome 116 or later on Windows, Mac, Linux and ChromeOS. Chrome doesn't allow extensions on its own pages (like settings or the Web Store) or in its built-in PDF viewer.</p>
+          </details>
+          <details>
+            <summary>Does it work in Google Docs?</summary>
+            <p>Not yet. Google Docs draws its text itself instead of using the page's text, so an extension can't read what you've selected there. It works in most other editors and text boxes, including email.</p>
+          </details>
+          <details>
+            <summary>Why is the download so big?</summary>
+            <p>About 90 MB, because everything it needs comes with it: a word index of more than 23,000 words and phrases, and a small language model for checking suggestions in your sentence. That's what lets it work offline without sending your text anywhere.</p>
+          </details>
+          <details>
+            <summary>Will it slow my computer down?</summary>
+            <p>Lookups take a fraction of a second. The language model uses about 300 MB of memory while you're looking words up, and frees it after 10 minutes without a lookup. You can turn the model off in the toolbar popup.</p>
+          </details>
+          <details>
+            <summary>What languages does it support?</summary>
+            <p>English only, for now.</p>
+          </details>
+          <details>
+            <summary>How do I change the keyboard shortcut?</summary>
+            <p>Go to <kbd>chrome://extensions/shortcuts</kbd> and set a new one for Better Words.</p>
+          </details>
+          <details id="support">
+            <summary>A suggestion was wrong. How do I report it?</summary>
+            <p>Email <a href="mailto:{{CONTACT_EMAIL}}?subject=Better%20Words">{{CONTACT_EMAIL}}</a> with the word and the sentence it was in. If you'd like to send more, turn on the private usage log in the toolbar popup, use Better Words for a while, then export the log and attach it. Nothing is sent unless you do.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing" aria-labelledby="closing-title">
+      <div class="wrap">
+        <h2 id="closing-title">Write it the way you mean it</h2>
+        <p>Free for Chrome. Private, offline, and quick.</p>
+        <a class="button" href="{{STORE_URL}}">Add to Chrome — it's free</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <nav aria-label="Footer">
+        <a href="privacy.html">Privacy policy</a>
+        <a href="#support">Support</a>
+        <a href="mailto:{{CONTACT_EMAIL}}?subject=Better%20Words">Contact</a>
+        <a href="{{STORE_URL}}">Chrome Web Store</a>
+      </nav>
+      <p>Word data from WordNet (Princeton University), Moby Thesaurus II, OpenSubtitles and English Wikipedia word frequencies, GloVe (Stanford NLP), SemCor and the Universal Dependencies English Web Treebank, shared under CC BY-SA 4.0. Sentence model: ALBERT (Google Research), run with Transformers.js (Hugging Face) and ONNX Runtime (Microsoft). Full credits and licenses are in the extension.</p>
+      <p>This site uses no cookies, analytics or third-party resources.</p>
+      <p>© 2026 Better Words</p>
+    </div>
+  </footer>
+</body>
+</html>

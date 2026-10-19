@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy policy · Better Words</title>
+  <meta name="description" content="Better Words works entirely on your computer. It makes no network requests and collects no data.">
+  <link rel="canonical" href="{{SITE_URL}}/privacy.html">
+  <link rel="icon" href="img/icon-32.png" sizes="32x32">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./"><img src="img/icon-128.png" alt="" width="32" height="32">Better Words</a>
+      <a class="button small" href="{{STORE_URL}}">Add to Chrome</a>
+    </div>
+  </header>
+
+  <main id="main" class="wrap page">
+    <h1>Privacy policy</h1>
+    <p class="updated">Last updated: 19 October 2026</p>
+
+    <p>Better Words is a Chrome extension that suggests alternative words for a
+    word you select. It is built to work entirely on your computer.</p>
+
+    <h2>What the extension reads</h2>
+    <p>When you choose “Find better words” (or press its shortcut), the
+    extension reads the word or phrase you selected and the text right around
+    it (up to 100 characters before and 60 after), so it can tell which
+    meaning you're using. It only does this on the tab where you asked, at the
+    moment you asked.</p>
+    <p>If you turn on the optional “Double-click to open” setting, Chrome asks
+    you to give Better Words access to all sites. A small script then runs on
+    pages and listens for double-clicks. It does nothing else until you
+    double-click a word, and then opens the panel as above. Turning the
+    setting off removes the access.</p>
+
+    <h2>What happens to it</h2>
+    <p>That text is processed on your computer by the word index and the small
+    language model that come bundled with the extension. It is never sent to
+    the developer or to anyone else. The extension makes no network requests:
+    it has no servers, accounts, analytics, advertising or tracking.</p>
+
+    <h2>What is stored</h2>
+    <ul>
+      <li><strong>Settings</strong>: whether the sentence model and the usage
+      log are turned on, kept in your browser's extension storage. (Whether
+      double-click is on is simply whether you've given the site access.)</li>
+      <li><strong>The private usage log</strong>, only if you turn it on in the
+      toolbar popup (it is off by default): the words you look up, the text
+      around them, the suggestions shown and what you chose. It stays in your
+      browser, holds at most 5,000 lookups, and leaves it only if you click
+      Export, which saves a file on your computer. Clear deletes it, and so
+      does removing the extension.</li>
+    </ul>
+
+    <h2>Sharing</h2>
+    <p>No data is sold, shared, or transferred to anyone, because none is
+    collected.</p>
+
+    <h2>This website</h2>
+    <p>This website uses no cookies, analytics or third-party resources. Your
+    browser fetches its pages and images from this site only.</p>
+
+    <h2>Changes</h2>
+    <p>If this policy changes, the new version will be posted here with a new
+    date.</p>
+
+    <h2>Contact</h2>
+    <p>Questions about privacy: <a href="mailto:{{CONTACT_EMAIL}}?subject=Better%20Words%20privacy">{{CONTACT_EMAIL}}</a>.</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <nav aria-label="Footer">
+        <a href="./">Home</a>
+        <a href="./#support">Support</a>
+        <a href="{{STORE_URL}}">Chrome Web Store</a>
+      </nav>
+      <p>© 2026 Better Words</p>
+    </div>
+  </footer>
+</body>
+</html>

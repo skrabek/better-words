@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8">
   <title>Better Words store screenshot</title>
-  <!-- A 1280×800 Chrome Web Store screenshot: ?s=1…4 picks the scene.
+  <!-- A 1280×800 Chrome Web Store screenshot: ?s=1…4 picks the scene, and
+       &bare=1 leaves out the caption (product shots for the website), and
+       &narrow=1 also makes the window narrow, sized to fit the panel (close-ups).
        scripts/store-assets.mjs captures them; open one at
        http://localhost:8792/store/scene.html?s=1 (npm run demo) to adjust. -->
   <style>
@@ -40,6 +42,11 @@
     textarea { width: 100%; height: 150px; padding: 14px 16px; font: 19px/1.6 system-ui, "Segoe UI", sans-serif; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 10px; resize: none; }
     .button { display: inline-block; margin-top: 18px; padding: 10px 20px; border-radius: 8px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 600; }
     :root[data-theme="dark"] .button { color: #10131b; }
+    /* Without the caption, the window starts near the top. */
+    :root[data-bare] header { display: none; }
+    :root[data-bare] .window { top: 48px; }
+    :root[data-narrow] .window { top: 32px; left: 32px; width: 480px; }
+    :root[data-narrow] .content { padding: 24px 32px 32px; }
     ::selection { background: #b9ccff; }
     :root[data-theme="dark"] ::selection { background: #3d4f8f; }
   </style>
@@ -86,6 +93,9 @@
     };
     const scene = SCENES[new URLSearchParams(location.search).get("s") || 1];
     if (scene.theme) document.documentElement.dataset.theme = scene.theme;
+    const params = new URLSearchParams(location.search);
+    if (params.get("bare")) document.documentElement.dataset.bare = "";
+    if (params.get("narrow")) document.documentElement.dataset.narrow = "";
     document.getElementById("headline").textContent = scene.headline;
     document.getElementById("subline").textContent = scene.subline;
     document.getElementById("window-title").textContent = scene.title;
@@ -108,6 +118,12 @@
     await waitFor(() => window.betterWordsLookup);
     await window.betterWordsLookup;
     await new Promise((r) => setTimeout(r, 500));
+    // A narrow window grows to hold the panel, so a close-up shows all of it.
+    if (params.get("narrow")) {
+      const win = document.querySelector(".window"), panel = document.querySelector("better-words-popover").getBoundingClientRect();
+      win.style.height = `${panel.bottom - win.getBoundingClientRect().top + 28}px`;
+      win.style.borderRadius = "14px";
+    }
     document.body.dataset.ready = "1";
   </script>
 </body>

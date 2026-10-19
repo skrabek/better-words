@@ -10,14 +10,18 @@
 //    with the mouse, and times how long the popover takes to appear. Also
 //    checks that a triple-click (selecting a paragraph) doesn't open it.
 //
-// Usage: node scripts/smoke-extension.mjs [path to chrome.exe]
+// Usage: node scripts/smoke-extension.mjs [--package] [path to chrome.exe]
+//        --package tests the Web Store upload (dist/better-words-<version>.zip,
+//        from npm run package) instead of this folder
 import { spawn } from "node:child_process";
-import { copyFileSync, cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { inflateRawSync } from "node:zlib";
 import { launchChrome, DEFAULT_CHROME } from "./lib/chrome.mjs";
 
-const CHROME = process.argv[2] || DEFAULT_CHROME;
+const args = process.argv.slice(2);
+const CHROME = args.find((a) => !a.startsWith("--")) || DEFAULT_CHROME;
 const PORT = 8797;
 const CASES = [
   ["The kitchen was ", "bright", " with morning sunlight."],
@@ -28,10 +32,38 @@ const CASES = [
 ];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** Extracts a zip (stored or deflated entries, as scripts/package.mjs writes them). */
+function unzip(file, dir) {
+  const zip = readFileSync(file);
+  let end = zip.length - 22;
+  while (end >= 0 && zip.readUInt32LE(end) !== 0x06054b50) end--;
+  let at = zip.readUInt32LE(end + 16);
+  const count = zip.readUInt16LE(end + 10);
+  for (let i = 0; i < count; i++) {
+    const method = zip.readUInt16LE(at + 10), size = zip.readUInt32LE(at + 20), nameLength = zip.readUInt16LE(at + 28);
+    const name = zip.toString("utf8", at + 46, at + 46 + nameLength);
+    const local = zip.readUInt32LE(at + 42);
+    const start = local + 30 + zip.readUInt16LE(local + 26) + zip.readUInt16LE(local + 28);
+    const body = zip.subarray(start, start + size);
+    mkdirSync(dirname(join(dir, name)), { recursive: true });
+    writeFileSync(join(dir, name), method === 8 ? inflateRawSync(body) : body);
+    at += 46 + nameLength + zip.readUInt16LE(at + 30) + zip.readUInt16LE(at + 32);
+  }
+  return count;
+}
+
+// What to test: this folder, or the packaged upload unpacked into a temporary one.
+let ROOT = resolve(".");
+if (args.includes("--package")) {
+  const zip = `dist/better-words-${JSON.parse(readFileSync("manifest.json", "utf8")).version}.zip`;
+  ROOT = mkdtempSync(join(tmpdir(), "bw-package-"));
+  console.log(`Testing the package ${zip} (${unzip(zip, ROOT)} files)`);
+}
+
 async function lookups() {
   const browser = await launchChrome({ chrome: CHROME, extensions: true });
   try {
-    const { id } = await browser.send("Extensions.loadUnpacked", { path: resolve(".") });
+    const { id } = await browser.send("Extensions.loadUnpacked", { path: ROOT });
     const { targetId } = await browser.send("Target.createTarget", { url: `chrome-extension://${id}/src/popup/popup.html` });
     const { sessionId } = await browser.send("Target.attachToTarget", { targetId, flatten: true });
     await wait(1000);
@@ -54,15 +86,15 @@ async function lookups() {
 async function doubleClick() {
   // A copy of the extension with site access granted up front.
   const copy = mkdtempSync(join(tmpdir(), "bw-granted-"));
-  const manifest = JSON.parse(readFileSync("manifest.json", "utf8"));
+  const manifest = JSON.parse(readFileSync(join(ROOT, "manifest.json"), "utf8"));
   manifest.host_permissions = manifest.optional_host_permissions;
   writeFileSync(join(copy, "manifest.json"), JSON.stringify(manifest));
   // Real copies: Chrome won't load page scripts through a link that leads
   // outside the extension's folder. The big model folder is linked; only
   // the offscreen page reads it.
-  for (const dir of ["src", "data", "icons"]) cpSync(dir, join(copy, dir), { recursive: true });
-  symlinkSync(resolve("lm"), join(copy, "lm"), "junction");
-  for (const file of ["LICENSE", "DATA-LICENSES.md"]) copyFileSync(file, join(copy, file));
+  for (const dir of ["src", "data", "icons"]) cpSync(join(ROOT, dir), join(copy, dir), { recursive: true });
+  symlinkSync(join(ROOT, "lm"), join(copy, "lm"), "junction");
+  for (const file of ["LICENSE", "DATA-LICENSES.md"]) copyFileSync(join(ROOT, file), join(copy, file));
   const server = spawn(process.execPath, ["scripts/demo-server.mjs"], { env: { ...process.env, PORT: String(PORT) }, stdio: "ignore" });
   const browser = await launchChrome({ chrome: CHROME, extensions: true });
   try {
@@ -72,7 +104,7 @@ async function doubleClick() {
     const worker = (await browser.send("Target.getTargets")).targetInfos.find((t) => t.type === "service_worker" && t.url.endsWith("/src/background.js"));
     const { sessionId: workerSession } = await browser.send("Target.attachToTarget", { targetId: worker.targetId, flatten: true });
     await browser.evaluate(workerSession, `chrome.storage.local.set({ "usageLog.enabled": true })`);
-    const { targetId } = await browser.send("Target.createTarget", { url: `http://localhost:${PORT}/store/privacy-policy.html` });
+    const { targetId } = await browser.send("Target.createTarget", { url: `http://localhost:${PORT}/site/privacy.html` });
     const { sessionId } = await browser.send("Target.attachToTarget", { targetId, flatten: true });
     await wait(1500);
     const at = (word) => browser.evaluate(sessionId, `(() => {
@@ -131,4 +163,6 @@ try {
 } catch (error) {
   console.error("Smoke test failed:", error.message);
   process.exitCode = 1;
+} finally {
+  if (ROOT !== resolve(".")) rmSync(ROOT, { recursive: true, force: true });
 }

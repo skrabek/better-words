@@ -156,6 +156,8 @@ data/                 built index, tagger and context vectors (generated; CC BY-
 lm/                   the sentence model and its runtime (npm run fetch-lm; not in git)
 scripts/              data build, evaluation, icons, demo server
 tests/                node:test suites
+site/                 the website: landing page, privacy policy (npm run build-site)
+store/                Web Store listing, images and launch checklist
 demo/                 test pages for the popover and the sentence model outside the extension
 ```
 
@@ -296,12 +298,27 @@ included:
 npm run package
 ```
 
-The store listing text, dashboard answers and privacy policy are in
-`store/`. Re-render its screenshots and promo tile (real popover, index and
-sentence model, in headless Chrome) after changing the panel:
+Add `-- --package` to test the Web Store upload itself: it unpacks the zip
+into a clean Chrome instead of loading this folder.
+
+The launch steps are in `store/LAUNCH.md`, and the store listing text and
+dashboard answers in `store/listing.md`. Re-render the store screenshots,
+the promo tile, and the website's images (real popover, index and sentence
+model, in headless Chrome) after changing the panel:
 
 ```bash
 node scripts/store-assets.mjs
+```
+
+The website (landing page, privacy policy, support) is in `site/`. Set its
+address, the store listing's address and the contact email in
+`site/site.json`, then build it into `dist/site/` for any static host.
+Without `--release` it builds a preview with stand-ins for missing values;
+with it, it refuses until they're set. Either way it checks every link and
+image, and that nothing loads from another site:
+
+```bash
+npm run build-site -- --release
 ```
 
 Tuning tips: strength scales live in `scripts/data/intensity-scales.txt`
