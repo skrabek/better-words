@@ -21,11 +21,10 @@
 
 ## Left to do, in order
 
-1. ~~**Choose the website's address**~~ Done: `https://betterwords.skrabek.com` is in `siteUrl` in
-   `site/site.json`: a folder on your site, like
-   `https://skrabek.com/better-words`, or a subdomain you create in Bluehost,
-   like `https://betterwords.skrabek.com`. (`contactEmail` is set to
-   hello@skrabek.com; `storeUrl` comes in step 4.)
+1. **Website address:** done. `siteUrl` is `https://betterwords.skrabek.com`
+   and `contactEmail` is hello@skrabek.com (`site/site.json`). In Bluehost,
+   create the `betterwords` subdomain and turn on SSL for it. `storeUrl`
+   comes in step 4.
 2. **Developer account.** Register at the
    [Chrome Web Store developer dashboard](https://chrome.google.com/webstore/devconsole)
    (a one-time registration fee) and verify your contact email there.
@@ -43,8 +42,7 @@
    `storeUrl` in `site/site.json`.
 5. **Publish the website on Bluehost.** Run `npm run build-site -- --release`
    (it refuses to build until all three values are set). Then upload
-   everything in `dist/site/` to the matching folder: `public_html/better-words/`
-   for a folder address, or the subdomain's own folder. Use Bluehost's File
+   everything in `dist/site/` to the subdomain's folder. Use Bluehost's File
    Manager or FTP. Include the hidden `.htaccess` file (in File Manager, turn
    on "Show hidden files"); it sets the security and caching headers. Then
    open `<siteUrl>/privacy.html` in a private window to check it's public,
