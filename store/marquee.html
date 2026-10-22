@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Better Words marquee promo tile</title>
+  <!-- The 1400×560 Chrome Web Store marquee promo tile (store/promo-marquee.png,
+       by scripts/store-assets.mjs). Uses the website's email close-up, so run
+       after it's rendered (the script renders it first). -->
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 1400px; height: 560px; overflow: hidden; }
+    body { position: relative; background: linear-gradient(150deg, #2b6ef2 0%, #1747b8 100%); color: #fff; font-family: system-ui, "Segoe UI", sans-serif; }
+    .copy { position: absolute; top: 88px; left: 88px; width: 600px; }
+    .brand { display: flex; align-items: center; gap: 18px; }
+    .brand img { width: 76px; height: 76px; border-radius: 18px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); }
+    .brand span { font-size: 40px; font-weight: 700; letter-spacing: -0.02em; }
+    h1 { margin: 40px 0 0; font-size: 52px; line-height: 1.08; letter-spacing: -0.025em; font-weight: 700; }
+    p { margin: 20px 0 0; font-size: 23px; line-height: 1.4; color: #dfe8ff; }
+    .chips { display: flex; gap: 10px; margin-top: 28px; }
+    .chips span { padding: 6px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); font-size: 17px; font-weight: 500; }
+    /* The email close-up (a 2× image of a 605×634 window), shown at true size. */
+    .shot { position: absolute; top: 56px; left: 748px; width: 605px; height: 600px; overflow: hidden; border-radius: 22px; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.32); }
+    .shot img { width: 605px; height: 634px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="copy">
+    <div class="brand"><img src="../icons/icon-128.png" alt=""><span>Better Words</span></div>
+    <h1>Find a better word, right where you write.</h1>
+    <p>Suggestions that fit your sentence. Free, private and offline.</p>
+    <div class="chips"><span>Stronger</span><span>Softer</span><span>Simpler</span><span>More formal</span></div>
+  </div>
+  <div class="shot"><img src="../site/img/zoom-email.png" alt=""></div>
+  <script>
+    const img = document.querySelector(".shot img");
+    (img.complete ? Promise.resolve() : new Promise((r) => (img.onload = img.onerror = r))).then(() => (document.body.dataset.ready = "1"));
+  </script>
+</body>
+</html>

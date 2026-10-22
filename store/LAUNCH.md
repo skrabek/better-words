@@ -14,7 +14,8 @@
 - **Store listing.** Text, category, permission justifications, data-use
   answers and the remote-code answer are in `store/listing.md`, in the order
   the dashboard asks for them.
-- **Images.** Four 1280×800 screenshots and the 440×280 promo tile in
+- **Images.** Four 1280×800 screenshots, the 440×280 small promo tile and
+  the 1400×560 marquee tile (all 24-bit PNG, no alpha) in
   `store/`, rendered from the real panel by `node scripts/store-assets.mjs`.
 - **Website.** `site/`: a landing page, the privacy policy, and support in
   the FAQ. No cookies, analytics or third-party requests. `npm run
