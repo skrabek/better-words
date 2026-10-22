@@ -52,8 +52,10 @@ the browser. The extension asks for the fewest permissions it needs:
 - Access to all sites is optional, requested only if you turn on
   **Double-click button** in the toolbar popup. A small script
   (`src/content/double-click.js`) then runs on pages. It only listens for
-  double-clicks and reads nothing until you click its button. Turning the
-  option off gives the access back.
+  double-clicks. For a double-clicked word it checks the bundled index (on
+  your computer) and shows its button only if there are suggestions; the
+  sentence around the word is read only when you click the button. Turning
+  the option off gives the access back.
 
 ## Install
 

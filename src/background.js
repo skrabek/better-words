@@ -111,6 +111,12 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
 });
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message?.type === "better-words:has-suggestions") {
+    // From the double-click trigger, before it shows its button: just the
+    // word, checked against the index (no sentence, no model).
+    lookup(message.text, {}, { loadShard }).then((result) => sendResponse(!result.error), () => sendResponse(false));
+    return true;
+  }
   if (message?.type === "better-words:open") {
     // From the double-click trigger: open in the frame the word is in.
     if (sender.tab?.id !== undefined) isDoubleClickOn().then((on) => on && openPopover(sender.tab.id, [sender.frameId ?? 0], "double-click"));

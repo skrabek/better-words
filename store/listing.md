@@ -95,8 +95,10 @@ contact email and how to report a bad suggestion.
   turns on "Double-click button" in the toolbar popup, and given back when
   they turn it off; it isn't requested at install. It lets a small script
   on each page notice a double-clicked word and show a button that opens
-  the suggestion panel. The script only listens for double-clicks, reads
-  nothing else, and sends nothing anywhere.
+  the suggestion panel (only for words the bundled index has suggestions
+  for, checked on the device). The script only listens for double-clicks,
+  reads nothing beyond the double-clicked word until the button is clicked,
+  and sends nothing anywhere.
 
 **Remote code:** No, I am not using remote code. (All JavaScript and
 WebAssembly ship in the package. The extension's content security policy

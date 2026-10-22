@@ -23,6 +23,7 @@ window.chrome = {
   runtime: {
     sendMessage(m) {
       if (m.type === "better-words:lookup") return (window.betterWordsLookup = lookup(m.text, { before: m.before, after: m.after }, loaders));
+      if (m.type === "better-words:has-suggestions") return lookup(m.text, {}, loaders).then((r) => !r.error);
       if (m.type === "better-words:open") {
         window.__betterWordsTrigger = "double-click";
         window.openBetterWords();

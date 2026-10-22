@@ -9,8 +9,9 @@
 //    everything else is the real code), double-clicks words on a web page
 //    with the mouse, checks the "Better words" button appears (and the panel
 //    doesn't open by itself), clicks it, and times how long the panel takes.
-//    Also checks that clicking elsewhere dismisses the button, and that a
-//    triple-click (selecting a paragraph) shows nothing.
+//    Also checks that a word with no suggestions gets no button, that
+//    clicking elsewhere dismisses it, and that a triple-click (selecting a
+//    paragraph) shows nothing.
 //
 // Usage: node scripts/smoke-extension.mjs [--package] [path to chrome.exe]
 //        --package tests the Web Store upload (dist/better-words-<version>.zip,
@@ -110,7 +111,7 @@ async function doubleClick() {
     const { sessionId } = await browser.send("Target.attachToTarget", { targetId, flatten: true });
     await wait(1500);
     const at = (word) => browser.evaluate(sessionId, `(() => {
-      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      const walker = document.createTreeWalker(document.querySelector("main") || document.body, NodeFilter.SHOW_TEXT);
       for (let node; (node = walker.nextNode());) {
         const i = node.textContent.search(/\\b${word}\\b/);
         if (i < 0) continue;
@@ -159,6 +160,12 @@ async function doubleClick() {
       console.log(`Double-click "${word}" shows the button; clicking it ${ms === null ? "did NOT open the panel" : `opened the panel on "${selected}" after ${ms} ms${model}`}`);
       await dismiss();
     }
+
+    // A word with no suggestions gets no button.
+    await click(await at("Chrome"), 2);
+    await wait(300);
+    console.log(`Double-click "Chrome" (no suggestions): ${(await chipAt()) ? "button shown (unexpected)" : "no button, as expected"}`);
+    await dismiss();
 
     // Ignoring the button: clicking elsewhere removes it, and nothing opens.
     await click(await at("computer"), 2);

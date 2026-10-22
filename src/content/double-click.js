@@ -1,10 +1,12 @@
 // The opt-in double-click trigger (switched on in the toolbar popup; see
 // src/double-click.js). Runs on every page while it's on, but only listens
-// for double-clicks. When one selects a single word, a small "Better words"
-// button appears by the cursor; clicking it opens the panel. Ignoring it is
-// free: any other click, key press or scroll, or a few seconds, and it's
-// gone, so ordinary double-clicks (to select or copy a word) aren't
-// interrupted. Nothing is read or sent until the button is clicked.
+// for double-clicks. When one selects a single word that Better Words has
+// suggestions for, a small "Better words" button appears by the cursor;
+// clicking it opens the panel. Ignoring it is free: any other click, key
+// press or scroll, or a few seconds, and it's gone, so ordinary
+// double-clicks (to select or copy a word) aren't interrupted. Only the
+// double-clicked word is checked (against the bundled index, on this
+// computer); the sentence is read only when the button is clicked.
 (() => {
   if (window.__betterWordsDoubleClick) return;
   window.__betterWordsDoubleClick = true;
@@ -80,15 +82,29 @@ svg { width: 18px; height: 18px; flex: none; }
 
   const fromChip = (event) => event.composedPath().some((node) => node === chip);
 
-  document.addEventListener("dblclick", (event) => {
+  // Bumped by anything the user does, so an answer that arrives after they've
+  // moved on doesn't show a stale button.
+  let moves = 0;
+
+  document.addEventListener("dblclick", async (event) => {
     if (!event.isTrusted || event.button !== 0 || fromChip(event) || event.composedPath().some((node) => node.localName === "better-words-popover")) return;
-    if (WORD.test(selectedText().trim())) show(event.clientX, event.clientY);
-    else hide();
+    hide();
+    const word = selectedText().trim();
+    if (!WORD.test(word)) return;
+    // Only offer the button when there's something to show: the service
+    // worker checks the word against the bundled index (a few milliseconds).
+    const asked = moves;
+    let has = false;
+    try {
+      has = await chrome.runtime.sendMessage({ type: "better-words:has-suggestions", text: word });
+    } catch {} // the extension was updated or removed since this page loaded
+    if (has && asked === moves && selectedText().trim() === word) show(event.clientX, event.clientY);
   }, true);
 
   // Anything else the user does means they've moved on.
-  document.addEventListener("pointerdown", (event) => { if (chip && !fromChip(event)) hide(); }, true);
-  document.addEventListener("keydown", () => chip && hide(), true);
-  addEventListener("scroll", () => chip && hide(), { capture: true, passive: true });
-  addEventListener("blur", () => chip && hide());
+  const movedOn = () => { moves++; if (chip) hide(); };
+  document.addEventListener("pointerdown", (event) => { if (!fromChip(event)) movedOn(); }, true);
+  document.addEventListener("keydown", movedOn, true);
+  addEventListener("scroll", movedOn, { capture: true, passive: true });
+  addEventListener("blur", movedOn);
 })();
