@@ -30,8 +30,9 @@ svg { width: 18px; height: 18px; flex: none; }
 @media (prefers-reduced-motion: no-preference) { button { animation: in 120ms ease-out; } }
 @keyframes in { from { opacity: 0; transform: translateY(-3px); } }
 `;
-  // The extension's icon, drawn small.
-  const ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#1f5fe0"/><path d="M6 8h9M6 12h7M6 16h9" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M16 9l3 3-3 3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  // The extension's icon (icons/icon.svg, written here by scripts/make-icons.mjs).
+  // icon:start (npm run icons)
+  const ICON = `<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="bw-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b6ef2"/><stop offset="1" stop-color="#1747b8"/></linearGradient></defs><rect width="128" height="128" rx="28" fill="url(#bw-bg)"/><rect x="20" y="50" width="70" height="30" rx="10" fill="#fff"/><rect x="20" y="92" width="88" height="11" rx="5.5" fill="#fff" opacity=".5"/><path d="M95 15C98.5 33.5 98.5 33.5 117 37C98.5 40.5 98.5 40.5 95 59C91.5 40.5 91.5 40.5 73 37C91.5 33.5 91.5 33.5 95 15Z" fill="#fff"/></svg>`;
 
   let chip = null;
   let timer = null;

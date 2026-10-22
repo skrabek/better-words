@@ -53,5 +53,5 @@ document.addEventListener("keydown", (e) => {
 
 // The double-click trigger, as a page script.
 const trigger = document.createElement("script");
-trigger.src = new URL("src/content/double-click.js", ROOT).href;
+trigger.src = `${new URL("src/content/double-click.js", ROOT).href}?${Date.now()}`;
 document.head.append(trigger);

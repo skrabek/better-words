@@ -326,6 +326,14 @@ image, and that nothing loads from another site:
 npm run build-site -- --release
 ```
 
+The icon has one master file, `icons/icon.svg`. After changing it, regenerate
+the toolbar PNGs and the copy inside the double-click button, then the
+store and website images (`node scripts/store-assets.mjs`):
+
+```bash
+npm run icons
+```
+
 Tuning tips: strength scales live in `scripts/data/intensity-scales.txt`
 (one scale per line, softest to strongest). Most other behaviour is in
 `scripts/lib/ranking.mjs`, where each group has a short, commented rule.

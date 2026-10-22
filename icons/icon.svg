@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Better Words: a highlighted word on a line of text, made better (the sparkle).
+       The one master icon: scripts/make-icons.mjs renders the PNGs from it. -->
+  <defs>
+    <linearGradient id="bw-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2b6ef2"/>
+      <stop offset="1" stop-color="#1747b8"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bw-bg)"/>
+  <rect x="20" y="50" width="70" height="30" rx="10" fill="#fff"/>
+  <rect x="20" y="92" width="88" height="11" rx="5.5" fill="#fff" opacity=".5"/>
+  <path d="M95 15C98.5 33.5 98.5 33.5 117 37C98.5 40.5 98.5 40.5 95 59C91.5 40.5 91.5 40.5 73 37C91.5 33.5 91.5 33.5 95 15Z" fill="#fff"/>
+</svg>
