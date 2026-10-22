@@ -51,7 +51,8 @@ cpSync(join("icons", "icon-128.png"), join(OUT, "img", "icon-128.png"));
 
 // ---------- checks ----------
 
-const allowedExternal = [values.storeUrl, values.siteUrl].filter((u) => u.startsWith("https://"));
+// The footer credits the designer at skrabek.com.
+const allowedExternal = [values.storeUrl, values.siteUrl, "https://skrabek.com"].filter((u) => u.startsWith("https://"));
 for (const name of readdirSync(OUT).filter((n) => n.endsWith(".html") || n.endsWith(".css"))) {
   const text = readFileSync(join(OUT, name), "utf8");
   if (text.includes("{{")) problems.push(`${name}: a {{placeholder}} wasn't filled in`);
