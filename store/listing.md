@@ -16,7 +16,10 @@ Upload `dist/better-words-<version>.zip` from `npm run package` (run
 
 > Select a word, right-click, and get better words that fit your sentence: stronger, softer, simpler or more formal. Works offline.
 
-**Description** (plain text; paste as is):
+**Description** (plain text; paste as is). Don't list data sources, libraries
+or model names here: the first submission was rejected as keyword spam for
+exactly that ("Yellow Argon"). Credits live in the extension's credits page
+and on the website.
 
 ```
 Better Words is a thesaurus that works where you write. Select a word on any page, right-click, and choose "Find better words" (or press Alt+Shift+W). A small panel opens next to the word with a short list of useful alternatives, grouped by what you're trying to do:
@@ -44,7 +47,7 @@ ALSO
 • Light and dark mode, full keyboard support
 • An optional private usage log you can export to see how it does on your own writing (off by default; it never leaves your browser)
 
-Built from open language data: WordNet, Moby Thesaurus, OpenSubtitles and Wikipedia word frequencies, GloVe, SemCor and the Universal Dependencies English Web Treebank. The sentence model is ALBERT, run with Transformers.js and ONNX Runtime. Full credits and licenses are in the extension.
+Built from open language data. Full credits and licenses are in the extension.
 
 English only. Works in Chrome 116 and later.
 ```

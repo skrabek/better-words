@@ -23,40 +23,31 @@
 
 ## Left to do, in order
 
-1. **Website address:** done. `siteUrl` is `https://betterwords.skrabek.com`
-   and `contactEmail` is hello@skrabek.com (`site/site.json`). In Bluehost,
-   create the `betterwords` subdomain and turn on SSL for it. `storeUrl`
-   comes in step 4.
-2. **Developer account.** Register at the
-   [Chrome Web Store developer dashboard](https://chrome.google.com/webstore/devconsole)
-   (a one-time registration fee) and verify your contact email there.
-3. **Build and check:**
-   ```
-   npm install
-   npm run fetch-lm
-   npm test
-   npm run package
-   npm run smoke -- --package
-   ```
-4. **Create the item.** In the dashboard, add a new item and upload
-   `dist/better-words-1.0.0.zip`. The draft gets its ID straight away: copy
-   the listing address (`https://chromewebstore.google.com/detail/…`) into
-   `storeUrl` in `site/site.json`.
-5. **Publish the website on Bluehost.** Run `npm run build-site -- --release`
-   (it refuses to build until all three values are set). Then upload
-   everything in `dist/site/` to the subdomain's folder. Use Bluehost's File
-   Manager or FTP. Include the hidden `.htaccess` file (in File Manager, turn
-   on "Show hidden files"); it sets the security and caching headers. Then
-   open `<siteUrl>/privacy.html` in a private window to check it's public,
-   and make sure the address uses https (Bluehost's free SSL).
-6. **Fill in the dashboard** from `store/listing.md`: Store listing, Privacy
-   (privacy policy URL: `<siteUrl>/privacy.html`; support URL:
-   `<siteUrl>/support.html`), and Distribution (free, public).
-7. **Submit for review.** First reviews can take several days. The optional
-   access to all sites and the bundled WebAssembly model may lead to a closer
-   look; the justifications in `store/listing.md` explain both.
-8. **After approval:** install from the store in a fresh Chrome profile and
-   try the right-click menu, the shortcut, and the double-click button.
+The first submission (item `gfjpfjcokakiohfpeaomgdmhbgkiidak`) was rejected
+for keyword spam ("Yellow Argon"): the description listed the data sources
+and model by name. That paragraph is now a one-line credits pointer.
+
+1. **Fix the listing.** In the dashboard's Store listing tab, replace the
+   description with the one in `store/listing.md` (the only change is the
+   second-to-last paragraph, now "Built from open language data. Full
+   credits and licenses are in the extension.").
+2. **Publish the website.** It lives at
+   `https://projects.skrabek.com/better-words` as part of the projects site
+   (`C:UsersskrabDocumentsprojects-site`): run `node build.mjs` there
+   and upload its `dist/` (with the `.htaccess` files) to the
+   `projects.skrabek.com` document root on Bluehost. Then open
+   `https://projects.skrabek.com/better-words/privacy.html` in a private
+   window to check it's public over https.
+3. **Check the dashboard URLs:** homepage
+   `https://projects.skrabek.com/better-words/`, privacy policy
+   `…/better-words/privacy.html`, support `…/better-words/support.html`.
+4. **Resubmit for review.** The optional access to all sites and the
+   bundled WebAssembly model may still get a closer look; the
+   justifications in `store/listing.md` explain both.
+5. **After approval:** install from the store in a fresh Chrome profile and
+   try the right-click menu, the shortcut, and the double-click button. The
+   site's Add to Chrome buttons already point at the listing
+   (`storeUrl` in `site/site.json`).
 
 ## Every update after launch
 
