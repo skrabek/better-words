@@ -8,8 +8,9 @@
   limits.
 - **Tested as shipped.** `npm run smoke -- --package` unpacks that zip into a
   clean Chrome and runs it end to end: popup defaults, lookups with and
-  without the sentence model, double-click to open (30–90 ms to the panel),
-  and no panel on a triple-click.
+  without the sentence model, and the double-click button (the panel never
+  opens by itself; clicking the button opens it in well under half a second;
+  nothing shows on a triple-click).
 - **Store listing.** Text, category, permission justifications, data-use
   answers and the remote-code answer are in `store/listing.md`, in the order
   the dashboard asks for them.
@@ -54,7 +55,7 @@
    access to all sites and the bundled WebAssembly model may lead to a closer
    look; the justifications in `store/listing.md` explain both.
 8. **After approval:** install from the store in a fresh Chrome profile and
-   try the right-click menu, the shortcut, and double-click to open.
+   try the right-click menu, the shortcut, and the double-click button.
 
 ## Every update after launch
 

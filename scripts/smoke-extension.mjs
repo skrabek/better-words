@@ -7,8 +7,10 @@
 // 2. The double-click trigger: loads a copy whose manifest grants access to
 //    all sites (headless Chrome can't click Allow on the permission prompt;
 //    everything else is the real code), double-clicks words on a web page
-//    with the mouse, and times how long the popover takes to appear. Also
-//    checks that a triple-click (selecting a paragraph) doesn't open it.
+//    with the mouse, checks the "Better words" button appears (and the panel
+//    doesn't open by itself), clicks it, and times how long the panel takes.
+//    Also checks that clicking elsewhere dismisses the button, and that a
+//    triple-click (selecting a paragraph) shows nothing.
 //
 // Usage: node scripts/smoke-extension.mjs [--package] [path to chrome.exe]
 //        --package tests the Web Store upload (dist/better-words-<version>.zip,
@@ -128,12 +130,23 @@ async function doubleClick() {
     };
     const popoverShown = () => browser.evaluate(sessionId, `(() => { const h = document.querySelector("better-words-popover"); return Boolean(h && h.getBoundingClientRect().height > 0); })()`);
     const dismiss = async () => { await click({ x: 5, y: 5 }, 1); await wait(300); };
+    // The "Better words" button a double-click shows; null when there isn't one.
+    const chipAt = () => browser.evaluate(sessionId, `(() => { const c = document.querySelector("better-words-chip"); if (!c) return null; const r = c.getBoundingClientRect(); return r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; })()`);
 
     // The first opens before the sentence model has loaded; the last, after.
     for (const word of ["alternative", "computer", "entirely", "pause", "built"]) {
       if (word === "pause") { await wait(2500); continue; }
-      const start = Date.now();
       await click(await at(word), 2);
+      await wait(150);
+      const chip = await chipAt();
+      const opened = await popoverShown();
+      if (!chip || opened) {
+        console.log(`Double-click "${word}": ${!chip ? "no button appeared" : "the panel opened by itself (it shouldn't)"}`);
+        await dismiss();
+        continue;
+      }
+      const start = Date.now();
+      await click(chip, 1);
       let ms = null;
       while (Date.now() - start < 4000) {
         if (await popoverShown()) { ms = Date.now() - start; break; }
@@ -143,13 +156,21 @@ async function doubleClick() {
       await wait(100);
       const entries = await browser.evaluate(workerSession, `chrome.storage.local.get("usageLog.entries").then((r) => r["usageLog.entries"] || [])`);
       const model = entries.at(-1)?.text === selected.trim() ? (entries.at(-1).sentenceModel ? ", with the sentence model" : ", without the sentence model") : "";
-      console.log(`Double-click "${word}" (selected "${selected}"): ${ms === null ? "popover did NOT open" : `popover shown after ${ms} ms${model}`}`);
+      console.log(`Double-click "${word}" shows the button; clicking it ${ms === null ? "did NOT open the panel" : `opened the panel on "${selected}" after ${ms} ms${model}`}`);
       await dismiss();
     }
 
+    // Ignoring the button: clicking elsewhere removes it, and nothing opens.
+    await click(await at("computer"), 2);
+    await wait(150);
+    const shown = Boolean(await chipAt());
+    await click({ x: 5, y: 5 }, 1);
+    await wait(300);
+    console.log(`Double-click then click elsewhere: button ${shown ? "appeared, then" : "never appeared, and"} ${(await chipAt()) ? "stayed (unexpected)" : "went away"}; panel ${(await popoverShown()) ? "opened (unexpected)" : "didn't open"}`);
+
     await click(await at("suggests"), 3);
-    await wait(1500);
-    console.log(`Triple-click (selects the paragraph): ${(await popoverShown()) ? "popover open (unexpected)" : "no popover, as expected"}`);
+    await wait(500);
+    console.log(`Triple-click (selects the paragraph): ${(await chipAt()) || (await popoverShown()) ? "button or panel showing (unexpected)" : "no button, no panel, as expected"}`);
   } finally {
     await browser.close();
     server.kill();

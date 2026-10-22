@@ -50,10 +50,10 @@ the browser. The extension asks for the fewest permissions it needs:
 - `storage` keeps your settings, and the private usage log if you turn it on
   (off by default). The log stays in this browser unless you export it.
 - Access to all sites is optional, requested only if you turn on
-  **Double-click to open** in the toolbar popup. A small script
+  **Double-click button** in the toolbar popup. A small script
   (`src/content/double-click.js`) then runs on pages. It only listens for
-  double-clicks and reads nothing until the panel opens. Turning the option
-  off gives the access back.
+  double-clicks and reads nothing until you click its button. Turning the
+  option off gives the access back.
 
 ## Install
 
@@ -82,9 +82,10 @@ its built-in PDF viewer.
 | Close | Esc (focus goes back where it was) or click outside |
 
 The toolbar button opens a search box for looking up any word. It also
-has **Double-click to open** (off by default: double-click a word on any
-page and the panel opens right away), the sentence model switch, the
-private usage log, and the credits.
+has the **Double-click button** (off by default: double-click a word on any
+page and a small "Better words" button appears by the cursor; click it to
+open the panel, or ignore it and it goes away), the sentence model switch,
+the private usage log, and the credits.
 
 The popover follows your system's light or dark mode, respects reduced
 motion, and is a labelled dialog with a single tab stop for the word list.
@@ -132,8 +133,8 @@ selection + sentence ─▶ src/lookup.js: tag, lemma + form ─▶ one shard �
   The model loads in about a second on first use, running ONNX Runtime in
   a worker so nothing waits on it; until then, and whenever it takes more
   than 350 ms, a lookup goes ahead without it. Measured in Chrome from a
-  double-click to the panel showing: 30 to 100 ms without the model, about
-  150 to 400 ms with it. Turning the model off in the popup keeps every
+  click to the panel showing: 30 to 100 ms without the model, about 150 to
+  400 ms with it. Turning the model off in the popup keeps every
   lookup at the fast end.
 
 ```
@@ -283,8 +284,10 @@ Check the real extension end to end. This loads it into a headless Chrome
 with a throwaway profile, runs a few lookups through the service worker,
 and reports whether the sentence model answered and how fast. It then
 loads a copy with site access granted (headless Chrome can't click Allow),
-double-clicks words on a web page with the mouse, times how long the panel
-takes to appear, and checks that a triple-click doesn't open it:
+double-clicks words on a web page with the mouse, clicks the button that
+appears, and times how long the panel takes. It also checks that the panel
+never opens by itself, that clicking elsewhere dismisses the button, and
+that a triple-click shows nothing:
 
 ```bash
 npm run smoke

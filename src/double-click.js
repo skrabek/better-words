@@ -1,5 +1,5 @@
-// The opt-in double-click trigger: double-click a word on any page and the
-// popover opens. That needs a small script on every page
+// The opt-in double-click button: double-click a word on any page and a
+// button to open the popover appears. That needs a small script on every page
 // (src/content/double-click.js), so the trigger is on exactly when Better
 // Words has access to all sites, which the toolbar popup asks for when the
 // user switches it on, and gives back when they switch it off.
