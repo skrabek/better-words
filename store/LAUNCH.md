@@ -51,7 +51,7 @@
    and make sure the address uses https (Bluehost's free SSL).
 6. **Fill in the dashboard** from `store/listing.md`: Store listing, Privacy
    (privacy policy URL: `<siteUrl>/privacy.html`; support URL:
-   `<siteUrl>/#support`), and Distribution (free, public).
+   `<siteUrl>/support.html`), and Distribution (free, public).
 7. **Submit for review.** First reviews can take several days. The optional
    access to all sites and the bundled WebAssembly model may lead to a closer
    look; the justifications in `store/listing.md` explain both.

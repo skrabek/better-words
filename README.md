@@ -316,8 +316,8 @@ node scripts/store-assets.mjs
 ```
 
 The website (landing page, privacy policy, support) is in `site/`. Set its
-address, the store listing's address and the contact email in
-`site/site.json`, then build it into `dist/site/` for any static host.
+address, the store listing's address, the Stripe tip link and the contact
+email in `site/site.json`, then build it into `dist/site/` for any static host.
 Without `--release` it builds a preview with stand-ins for missing values;
 with it, it refuses until they're set. Either way it checks every link and
 image, and that nothing loads from another site:

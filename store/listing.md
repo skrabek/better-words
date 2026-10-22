@@ -65,8 +65,9 @@ English only. Works in Chrome 116 and later.
 **Official URL / homepage:** the website's address (`siteUrl` in
 `site/site.json`). The site is in `site/`; see store/LAUNCH.md.
 
-**Support URL:** the website's FAQ, `<siteUrl>/#support`, which has the
-contact email and how to report a bad suggestion.
+**Support URL:** the website's support page, `<siteUrl>/support.html`, which
+has the contact email (hello@skrabek.com), quick fixes and how to report a bad
+suggestion.
 
 ## Privacy tab
 
