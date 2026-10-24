@@ -14,7 +14,12 @@
 // Usage:
 //   node scripts/distill.mjs label [--corpus semcor,ewt,extra] [--cap 250] [--words eval|all]
 //       runs the teacher over the corpus and adds to data-src/distill/sums.json
-//   node scripts/distill.mjs evaluate [--sums file]
+//   node scripts/distill.mjs label-all --shard i/n [--cap 60] [--min-zipf 3]
+//       the full vocabulary, for shipping: fit fingerprints only, in a
+//       64-dimension PCA space, from SemCor, the treebank and all of Tatoeba.
+//       Run n of these at once (one per shard); each checkpoints to
+//       data-src/distill/all-<i>of<n>.json and resumes from there.
+//   node scripts/distill.mjs evaluate [--sums file] [--compact]
 //       measures the student (no model at lookup time) against the baseline and
 //       the teacher on the hand-judged sentences (tuning and held-out halves)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -132,7 +137,7 @@ async function label() {
       for (const w of candidates) {
         const fit = fitOf(w);
         if (fit === undefined) continue;
-        const e = (entry[w] ??= { good: 0, bad: 0, g: new Array(DIMS).fill(0), b: new Array(DIMS).fill(0) });
+        const e = Object.hasOwn(entry, w) ? entry[w] : (entry[w] = { good: 0, bad: 0, g: new Array(DIMS).fill(0), b: new Array(DIMS).fill(0) });
         if (fit >= SENSE_SETTINGS.lmDrop) { e.good++; addInto(e.g, ctx, 1); } else { e.bad++; addInto(e.b, ctx, 1); }
       }
       seen.set(best.lemma, (seen.get(best.lemma) || 0) + 1);
@@ -151,6 +156,104 @@ async function label() {
   mkdirSync(OUT, { recursive: true });
   writeFileSync(SUMS, JSON.stringify(sums));
   console.log(`Labelled ${labelled} examples (${sums.examples} in total) from ${sentences.length} sentences.`);
+}
+
+// ---------- label-all: every common word, compact, resumable ----------
+
+export const FIT_DIMS = 64;
+const BASIS_FILE = `${OUT}/pca${FIT_DIMS}.bin`;
+
+/** The PCA basis the fingerprints live in; computed once, then reused (and shipped). */
+async function fitBasis() {
+  if (existsSync(BASIS_FILE)) return new Float32Array(readFileSync(BASIS_FILE).buffer.slice(0));
+  const { pcaBasis } = await import("./lib/pca.mjs");
+  const basis = pcaBasis(space, FIT_DIMS);
+  mkdirSync(OUT, { recursive: true });
+  writeFileSync(BASIS_FILE, Buffer.from(basis.buffer));
+  return basis;
+}
+
+/** SemCor and the treebank, then all of Tatoeba, minus the hand-judged sentences. */
+async function* allSentences() {
+  const flat = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const gold = new Set(judgedCases().map((c) => flat(`${c.before}${c.word}${c.after}`)));
+  for (const words of await corpus(["semcor", "ewt"])) yield words;
+  for (const line of readFileSync("data-src/tatoeba/eng_sentences.tsv", "utf8").split("\n")) {
+    const text = line.split("\t")[2]?.trim();
+    if (!text || gold.has(flat(text))) continue;
+    yield text.match(/[\p{L}\p{N}'’-]+|[^\s\p{L}\p{N}]/gu) || [];
+  }
+}
+
+async function labelAll() {
+  process.env.LM_NO_CACHE = "1";
+  const { scoreFit } = await import("./lib/node-lm.mjs");
+  const { project } = await import("./lib/pca.mjs");
+  const [shard, shards] = opt("shard", "0/1").split("/").map(Number);
+  const cap = Number(opt("cap", 60)), minZipf = Number(opt("min-zipf", 3));
+  const file = `${OUT}/all-${shard}of${shards}.json`;
+  const state = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : { sentence: 0, examples: 0, counts: {}, fits: {} };
+  if (state.finished) return console.log(`shard ${shard}/${shards} already finished`);
+  const basis = await fitBasis();
+  const hash = (s) => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+  const save = () => writeFileSync(file, JSON.stringify(state));
+  const started = Date.now();
+  let index = -1, sinceSave = 0;
+  for await (const words of allSentences()) {
+    if (++index < state.sentence) continue;
+    for (let i = 0; i < words.length; i++) {
+      const word = words[i].toLowerCase();
+      if (!/^\p{L}/u.test(word)) continue;
+      const cands = lemmaCandidates(word).filter((c) => hash(c.lemma) % shards === shard);
+      if (!cands.length) continue;
+      // Readings still short of examples, and common enough to be worth it.
+      const readings = [];
+      for (const c of cands) {
+        const reading = (await loaders.loadShard(shardOf(c.lemma)))[c.lemma]?.find((r) => r.pos === c.pos);
+        if (reading && reading.zipf >= minZipf && (state.counts[`${c.lemma}|${c.pos}`] || 0) < cap) readings.push({ ...c, reading });
+      }
+      if (!readings.length) continue;
+      const before = words.slice(Math.max(0, i - 30), i).join(" "), after = words.slice(i + 1, i + 25).join(" ");
+      const tokens = sentenceTokens(before, words[i], after);
+      const probs = posProbabilities(tagger, tokens);
+      if (!probs) continue;
+      const best = readings.filter((r) => probs[r.pos] > 0.5).sort((a, b) => probs[b.pos] - probs[a.pos])[0];
+      if (!best) continue;
+      const key = `${best.lemma}|${best.pos}`;
+      const candidates = groupWords(best.reading);
+      if (!candidates.length) continue;
+      const ctx = contextVector(space, tokens.left, tokens.right, word, baseForms, SENSE_SETTINGS);
+      if (!ctx) continue;
+      const fits = await scoreFit({ before, word: words[i], after, candidates: candidates.map((w) => shownForm(w, best.pos, best.form)) });
+      const cp = project(basis, ctx);
+      const entry = (state.fits[key] ??= {});
+      for (const w of candidates) {
+        const fit = fits[shownForm(w, best.pos, best.form)];
+        if (fit === undefined) continue;
+        // Own keys only: a suggestion like "constructor" isn't Object's.
+        const e = Object.hasOwn(entry, w) ? entry[w] : (entry[w] = { good: 0, bad: 0, g: new Array(FIT_DIMS).fill(0), b: new Array(FIT_DIMS).fill(0) });
+        const side = fit >= SENSE_SETTINGS.lmDrop ? (e.good++, e.g) : (e.bad++, e.b);
+        for (let d = 0; d < FIT_DIMS; d++) side[d] = Math.round((side[d] + cp[d]) * 1e4) / 1e4;
+      }
+      state.counts[key] = (state.counts[key] || 0) + 1;
+      state.examples++;
+      if (opt("max") && state.examples >= Number(opt("max"))) { // for timing runs
+        state.sentence = index;
+        save();
+        return console.log(`shard ${shard}/${shards}: stopped at ${state.examples} examples, ${Math.round((Date.now() - started) / 1000)} s`);
+      }
+      if (++sinceSave >= 1000) {
+        state.sentence = index; // resume from this sentence (it may be partly counted again; that's harmless)
+        save();
+        sinceSave = 0;
+        console.log(`shard ${shard}/${shards}: ${state.examples} examples, sentence ${index}, ${Math.round((Date.now() - started) / 1000)} s`);
+      }
+    }
+  }
+  state.sentence = index + 1;
+  state.finished = true;
+  save();
+  console.log(`shard ${shard}/${shards} finished: ${state.examples} examples over ${Object.keys(state.counts).length} readings`);
 }
 
 // ---------- evaluate: the student, with no model at lookup time ----------
@@ -271,8 +374,43 @@ async function evaluate() {
   line("Student: fit only (shipped meanings)", await measure({ fit: studentFit(bestFit.bias, bestFit.minN), settings: { ...SENSE_SETTINGS, lmWeight: 0, lmDrop: bestFit.drop } }));
   // How the cutoff trades right words for wrong ones (shipped meanings).
   for (const drop of [-0.1, -0.05, 0, 0.05, 0.1]) line(`  fit only, drop ${drop}`, await measure({ fit: studentFit(bestFit.bias, bestFit.minN), settings: { ...SENSE_SETTINGS, lmWeight: 0, lmDrop: drop } }));
+
+  // Compact form: one 8-bit direction per suggestion in a PCA-reduced space.
+  if (args.includes("--compact")) {
+    const { pcaBasis, project } = await import("./lib/pca.mjs");
+    const full = pcaBasis(space, 128);
+    for (const dims of [32, 64, 128]) {
+      const basis = full.subarray(0, dims * DIMS);
+      const compact = new Map();
+      for (const [w, list] of prints) compact.set(w, list.map((p) => {
+        const side = (v) => (v ? norm(Array.from(project(basis, v))) : null);
+        const g = side(p.g), b = side(p.b);
+        const d = Array.from({ length: dims }, (_, i) => (g ? g[i] : 0) - (b ? b[i] : 0));
+        const scale = Math.max(...d.map(Math.abs)) / 127 || 1;
+        return { ...p, q: Int8Array.from(d.map((x) => Math.round(x / scale))), scale, c: (g ? 0 : -1) - (b ? 0 : -1) };
+      }));
+      const compactFit = (bias, minN) => async ({ before, word, after, candidates }) => {
+        const tokens = sentenceTokens(before, word, after);
+        const ctx = contextVector(space, tokens.left, tokens.right, word.toLowerCase(), baseForms, SENSE_SETTINGS);
+        if (!ctx) return null;
+        const cp = norm(Array.from(project(basis, ctx)));
+        const lemmas = new Set(lemmaCandidates(word.toLowerCase()).map((c) => c.lemma));
+        const out = {};
+        for (const c of candidates) {
+          const p = [c, ...baseForms(c)].flatMap((w) => compact.get(w) || []).find((x) => lemmas.has(x.key.split("|")[0]));
+          if (!p || p.good + p.bad < minN) continue;
+          let dot = 0;
+          for (let i = 0; i < dims; i++) dot += cp[i] * p.q[i] * p.scale;
+          out[c] = dot + p.c + bias * Math.log((p.good + 1) / (p.bad + 1));
+        }
+        return out;
+      };
+      for (const drop of [0, 0.05]) line(`  compact ${dims} dims, drop ${drop}`, await measure({ fit: compactFit(bestFit.bias, bestFit.minN), settings: { ...SENSE_SETTINGS, lmWeight: 0, lmDrop: drop } }));
+    }
+  }
 }
 
 if (args[0] === "label") await label();
+else if (args[0] === "label-all") await labelAll();
 else if (args[0] === "evaluate") await evaluate();
 else console.log("Usage: node scripts/distill.mjs label|evaluate (see the top of the file)");

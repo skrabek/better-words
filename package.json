@@ -1,6 +1,6 @@
 {
   "name": "better-words",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "private": true,
   "description": "A fast, local-first thesaurus for Chrome: highlight a word, right-click, Find better words.",
   "type": "module",

@@ -25,8 +25,35 @@ export const SENSE_SETTINGS = {
   drop: 0.1, // suggestions whose meanings have less probability than this are dropped
   lmWeight: 1.5, // how much the sentence model's fill-in-the-blank scores count
   lmDrop: -9, // suggestions the sentence model scores below this (log-probability per piece) are dropped
-  lmKeep: 1 // ... except the best-fitting one, so a reading is never emptied (keeping more costs precision)
+  lmKeep: 1, // ... except the best-fitting one, so a reading is never emptied (keeping more costs precision)
+  fitDrop: 0 // suggestions whose fit fingerprint (below) scores under this are dropped (tuned by scripts/distill.mjs)
 };
+
+/**
+ * Fit fingerprints, distilled at build time from a sentence model
+ * (scripts/distill.mjs): for a suggestion, an 8-bit direction in a
+ * 64-dimension projection of the context space, pointing from the contexts
+ * where it doesn't fit toward those where it does, plus a scale and a
+ * constant. The score is positive where the suggestion tends to fit.
+ * @param {Float32Array} basis rows of the projection (data/fit-basis.bin)
+ * @param {Float32Array} ctx a context vector (contextVector)
+ * @returns {Float32Array} the unit-length projection of ctx
+ */
+export function projectContext(basis, ctx) {
+  const D = ctx.length, k = basis.length / D, out = new Float32Array(k);
+  for (let c = 0; c < k; c++) { let s = 0; for (let d = 0; d < D; d++) s += basis[c * D + d] * ctx[d]; out[c] = s; }
+  const n = Math.hypot(...out) || 1;
+  for (let c = 0; c < k; c++) out[c] /= n;
+  return out;
+}
+
+/** @param {[string, number, number]} print [base64 direction, scale, constant] */
+export function fitScore(print, projected) {
+  const q = decodeVector(print[0]);
+  let dot = 0;
+  for (let i = 0; i < q.length; i++) dot += q[i] * projected[i];
+  return print[1] * dot + print[2];
+}
 
 export function decodeVector(base64) {
   const bytes = typeof atob === "function" ? Uint8Array.from(atob(base64), (c) => c.charCodeAt(0)) : new Uint8Array(Buffer.from(base64, "base64"));

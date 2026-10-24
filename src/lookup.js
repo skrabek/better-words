@@ -4,7 +4,7 @@
 import { lemmaCandidates, inflect, matchCase } from "./morph.js";
 import { shardOf, GROUPS, POS_LABELS } from "./shared.js";
 import { posProbabilities, sentenceTokens } from "./tagger.js";
-import { contextVector, senseProbabilities, senseFits, applySenses, SENSE_SETTINGS } from "./senses.js";
+import { contextVector, senseProbabilities, senseFits, applySenses, projectContext, fitScore, SENSE_SETTINGS } from "./senses.js";
 
 // How strongly the tagger's reading of the sentence outweighs how common
 // each reading is. Tuned with scripts/evaluate-pos.mjs.
@@ -91,6 +91,8 @@ function contextBoost(pos, form, { before = "", after = "" } = {}) {
  *   loadShard: (shardId: number) => Promise<Record<string, object[]>>,
  *   loadTagger?: () => Promise<object>,   the part-of-speech model; without it, simple word rules decide
  *   loadSpace?: () => Promise<object>     the context vectors (src/senses.js); without them, no meaning is picked
+ *   loadFitBasis?: () => Promise<Float32Array>  the projection for fit fingerprints (data/fit-basis.bin);
+ *                                         without it, suggestions aren't checked against the sentence
  *   scoreFit?: (request: { before, word, after, candidates: string[] }) => Promise<Record<string, number> | null>
  *                                         a sentence model's fill-in-the-blank scores (scripts/lib/fit.mjs);
  *                                         only the build-time scripts pass one, the extension doesn't
@@ -100,7 +102,7 @@ function contextBoost(pos, form, { before = "", after = "" } = {}) {
  *   groups: Array<{ key: string, keys: string[], label: string, words: string[] }> }> } | { error: string }>}
  */
 export async function lookup(rawSelection, context = {}, loaders, options = {}) {
-  const { loadShard, loadTagger, loadSpace, scoreFit } = loaders;
+  const { loadShard, loadTagger, loadSpace, loadFitBasis, scoreFit } = loaders;
   const { taggerWeight = TAGGER_WEIGHT, lmReadingWeight = LM_READING_WEIGHT, senses: senseSettings = SENSE_SETTINGS } = options;
   const selection = normalizeSelection(rawSelection);
   if (selection.error) return selection;
@@ -112,7 +114,7 @@ export async function lookup(rawSelection, context = {}, loaders, options = {}) 
 
   const hasContext = Boolean(context.before?.trim() || context.after?.trim());
   const tokens = hasContext ? sentenceTokens(context.before || "", original, context.after || "") : null;
-  const [tagger, space] = hasContext ? await Promise.all([loadTagger?.(), senseSettings && loadSpace?.()]) : [];
+  const [tagger, space, fitBasis] = hasContext ? await Promise.all([loadTagger?.(), senseSettings && loadSpace?.(), senseSettings && !scoreFit && loadFitBasis?.()]) : [];
   const probs = tagger && posProbabilities(tagger, tokens);
   // "can" in "I can go" or "the" in "the dog": nothing to suggest.
   // (Phrases are judged as a whole, not by their first word: "of course".)
@@ -157,19 +159,24 @@ export async function lookup(rawSelection, context = {}, loaders, options = {}) 
     }
   }
 
+  // Without a model (the extension), the likeliest reading's fit
+  // fingerprints judge its suggestions instead: the same idea, distilled.
+  const projected = !fits && ctx && fitBasis ? projectContext(fitBasis, ctx) : null;
   const readings = ranked.map(({ lemma, pos, form, reading }, n) => {
-    const fitOf = n === 0 && fits ? (w) => fits[shown(w, pos, form)] : null;
+    const prints = n === 0 && projected && reading.fits;
+    const fitOf = n === 0 && fits ? (w) => fits[shown(w, pos, form)] : prints ? (w) => (Object.hasOwn(prints, w) ? fitScore(prints[w], projected) : undefined) : null;
+    const dropAt = fits ? senseSettings.lmDrop : senseSettings.fitDrop;
     // Follow the meaning the sentence is using, when the word has several.
-    const meaningFits = fitOf && reading.senses ? senseFits(reading, fitOf) : null;
+    const meaningFits = fits && fitOf && reading.senses ? senseFits(reading, fitOf) : null;
     const meaning = (ctx || meaningFits) && reading.senses ? senseProbabilities(reading.senses, ctx, senseSettings, meaningFits) : null;
     const kept = Object.fromEntries(GROUPS.map(([key]) => [key, meaning ? applySenses(reading[key] || [], reading.tags, meaning, senseSettings) : reading[key] || []]));
-    // Drop what the sentence model says can't go in the sentence, but always
+    // Drop what the sentence model (or its fingerprints) says can't go in the sentence, but always
     // keep the best-fitting one (lmKeep), so a reading is never emptied (and replaced
     // by a less likely one). Reordering by fit was measured too; it didn't help.
     let floor = -Infinity;
     if (fitOf) {
       const best = [...new Set(Object.values(kept).flat())].map(fitOf).filter((f) => f !== undefined).sort((a, b) => b - a);
-      floor = senseSettings.lmKeep > 0 ? Math.min(senseSettings.lmDrop, best[senseSettings.lmKeep - 1] ?? -Infinity) : senseSettings.lmDrop;
+      floor = senseSettings.lmKeep > 0 ? Math.min(dropAt, best[senseSettings.lmKeep - 1] ?? -Infinity) : dropAt;
     }
     const lists = {};
     for (const [key] of GROUPS) {

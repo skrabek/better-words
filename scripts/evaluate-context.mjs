@@ -99,9 +99,11 @@ async function shown(c, senses) {
   return reading ? reading.groups.flatMap((g) => g.words.map((w) => w.toLowerCase())) : [];
 }
 
-async function score(senses, verbose = false) {
-  let right = 0, wrong = 0, unjudged = 0, topRight = 0, topJudged = 0;
+async function score(senses, verbose = false, subset = () => true) {
+  let right = 0, wrong = 0, unjudged = 0, topRight = 0, topJudged = 0, n = 0;
   for (const c of judged) {
+    if (!subset(c)) continue;
+    n++;
     const words = await shown(c, senses);
     const r = words.filter((w) => c.right.has(w)).length, x = words.filter((w) => c.wrong.has(w)).length;
     right += r;
@@ -113,10 +115,10 @@ async function score(senses, verbose = false) {
     unjudged += words.length - r - x;
     if (verbose) console.log(`  ${c.sentence}\n    ${words.map((w) => (c.right.has(w) ? w : c.wrong.has(w) ? `✗${w}` : `?${w}`)).join(", ")}`);
   }
-  return { right, wrong, unjudged, precision: right / Math.max(1, right + wrong), score: right - WRONG_COST * wrong, top: topRight / Math.max(1, topJudged), empty: judged.length * TOP - topJudged };
+  return { right, wrong, unjudged, precision: right / Math.max(1, right + wrong), score: right - WRONG_COST * wrong, top: topRight / Math.max(1, topJudged), empty: n * TOP - topJudged };
 }
 
-const line = (label, s) => console.log(`${label.padEnd(22)} ${(100 * s.precision).toFixed(1)}% right   ${s.right} right, ${s.wrong} wrong shown   score ${s.score}   first ${TOP}: ${(100 * s.top).toFixed(1)}% right${s.unjudged ? `   ${s.unjudged} unjudged` : ""}`);
+const line = (label, s) => console.log(`${label.padEnd(34)} ${(100 * s.precision).toFixed(1)}% right   ${s.right} right, ${s.wrong} wrong shown   score ${s.score}   first ${TOP}: ${(100 * s.top).toFixed(1)}% right${s.unjudged ? `   ${s.unjudged} unjudged` : ""}`);
 
 if (process.argv.includes("--pool")) {
   let total = 0;
@@ -153,6 +155,13 @@ if (process.argv.includes("--pool")) {
   for (const drop of [0.05, 0.1, 0.15, 0.2, 0.3]) line(`  current, drop < ${drop}`, await score({ ...SENSE_SETTINGS, drop }));
   if (lm) {
     for (const lmDrop of [-Infinity, -12, -10, -9, -8, -7]) line(`  current, fit < ${lmDrop}`, await score({ ...SENSE_SETTINGS, lmDrop }));
+  } else if (await loaders.loadFitBasis()) {
+    // The fit fingerprints' cutoff: tuned on even sentences, checked on odd ones.
+    const tuneSet = (c) => judged.indexOf(c) % 2 === 0, held = (c) => judged.indexOf(c) % 2 === 1;
+    for (const fitDrop of [-Infinity, -0.1, -0.05, 0, 0.05, 0.1, 0.15, 0.2]) {
+      line(`  fingerprint < ${fitDrop}, tuning`, await score({ ...SENSE_SETTINGS, fitDrop }, false, tuneSet));
+      line(`  fingerprint < ${fitDrop}, held-out`, await score({ ...SENSE_SETTINGS, fitDrop }, false, held));
+    }
   }
 } else {
   const verbose = process.argv.includes("--words");

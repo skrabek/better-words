@@ -86,7 +86,8 @@ motion, and is a labelled dialog with a single tab stop for the word list.
 ## How it works
 
 ```
-data-src/ (raw downloads) ──scripts/build-data.mjs────▶ data/index/00…ff.json, data/context-*
+data-src/ (raw downloads) ──scripts/build-data.mjs────▶ data/index/00…ff.json, data/context-*, data/fit-basis.bin
+example sentences ────────scripts/distill.mjs───────▶ fit fingerprints (data-src/distill/, read by build-data)
 treebank ─────────────────scripts/build-tagger.mjs──▶ data/tagger.json
                                                           │
 selection + sentence ─▶ src/lookup.js: tag, lemma + form ─▶ one shard ─▶ pick meaning, inflect, group ─▶ popover
@@ -111,16 +112,27 @@ selection + sentence ─▶ src/lookup.js: tag, lemma + form ─▶ one shard �
   compares the surrounding words with each meaning (`senses.js`; GloVe
   vectors for the 40,000 most common words, and meaning vectors learned
   partly from the sense-tagged SemCor corpus) to drop suggestions that only
-  fit other meanings, and re-inflects every suggestion to match. Lookups take
-  a few milliseconds.
+  fit other meanings, checks the remaining suggestions against their fit
+  fingerprints (below), and re-inflects every suggestion to match. Lookups
+  take a few milliseconds.
 - **Sentence model, build time only** (`scripts/lib/fit.mjs`,
   `scripts/lib/node-lm.mjs`): ALBERT (large v2) puts each suggestion into a
   sentence as a fill-in-the-blank ("a nice (or ___) distinction") and scores
   how well it fits. The extension doesn't ship it: version 1.0's first
   review was rejected because the model's bundled runtime contained a CDN
   address (Manifest V3 forbids remotely hosted code). It's used to measure
-  quality (`--lm` below) and to learn from many example sentences what the
-  extension can then ship as plain data.
+  quality (`--lm` below) and to teach the extension, as plain data:
+- **Fit fingerprints** (`scripts/distill.mjs label-all`,
+  `scripts/lib/fit-prints.mjs`): the model reads 226,000 example sentences
+  (SemCor, the treebank and Tatoeba) and decides which of the word's
+  suggestions fit each one. For each suggestion with at least 20 examples,
+  the index stores the direction from the sentences where it didn't fit to
+  those where it did, in a 64-number summary of the GloVe context
+  (`data/fit-basis.bin` is the projection). At lookup time, a suggestion
+  whose fingerprint scores below zero is left out (`fitDrop` in
+  `src/senses.js`), but the best-fitting one always stays. 26,900
+  suggestions across 13,100 readings have one, including about 70% of the
+  most common words' readings.
 
 ```
 manifest.json
@@ -136,7 +148,7 @@ src/
   ui/results.js       results panel shared by popover and toolbar popup
   popup/              toolbar popup
   credits/            credits and licenses page
-data/                 built index, tagger and context vectors (generated; CC BY-SA 4.0)
+data/                 built index, tagger, context vectors and fit projection (generated; CC BY-SA 4.0)
 lm/                   the sentence model, for build-time scripts only (npm run fetch-lm; not in git or the package)
 scripts/              data build, evaluation, icons, demo server
 tests/                node:test suites
@@ -163,6 +175,18 @@ first run downloads the raw sources into `data-src/`: about 60 MB, plus
 
 ```bash
 npm run build-data
+```
+
+The fit fingerprints come from the labelled sums in `data-src/distill/`
+(without them, the build warns and leaves them out). To make them again,
+fetch the sentence model (`npm run fetch-lm`), put Tatoeba's English
+sentences (`eng_sentences.tsv`, from
+[downloads.tatoeba.org](https://downloads.tatoeba.org/exports/per_language/eng/))
+in `data-src/tatoeba/`, and run one labeller per shard (each checkpoints and
+resumes; three together take about 3 hours for 226,000 examples):
+
+```bash
+LM_THREADS=6 node scripts/distill.mjs label-all --shard 0/3 --cap 60 --min-zipf 3
 ```
 
 Retrain the part-of-speech tagger (downloads the 17 MB treebank once):
@@ -207,7 +231,8 @@ Check meaning-in-context on hand-judged sentences: 134 with every
 suggestion judged (`scripts/data/context-gold.txt`; `-- --pool` lists
 unjudged suggestions) and 194 more that only say which meaning is meant
 (`scripts/data/sense-gold.txt`). `-- --tune` searches the settings in
-`src/senses.js` on half the sentences and reports the other half:
+`src/senses.js` on half the sentences and reports the other half, along
+with the fit-fingerprint cutoff on each half:
 
 ```bash
 npm run evaluate-context
@@ -323,9 +348,13 @@ Tuning tips: strength scales live in `scripts/data/intensity-scales.txt`
   adjective). The toolbar search has no sentence, so it
   opens on the most common reading.
 - The meaning in use is picked right about 69% of the time on 318 test
-  sentences (49% if it always took the most common meaning), and 41% of
-  shown suggestions fit the sentence (29% with no meaning picked). A
-  sentence model reaches 79% and 55%, but isn't shipped (see How it works).
+  sentences (49% if it always took the most common meaning), and 48% of
+  shown suggestions fit the sentence (41% without the fit fingerprints, 29%
+  with no meaning picked). The sentence model itself reaches 55%, but isn't
+  shipped (see How it works). Less common words mostly have no
+  fingerprints yet, and the model rarely rejects some suggestions it
+  should ("sunny" for "a bright student"), so neither do their
+  fingerprints.
   The toolbar search has no sentence, so it shows every meaning.
 - Before hand fixes, about 92% of shown words are judged right on held-out
   words; hand fixes cover the ~2,000 most common words, so rarer ones can
@@ -336,6 +365,7 @@ Tuning tips: strength scales live in `scripts/data/intensity-scales.txt`
 
 Code: MIT ([LICENSE](LICENSE)). Data (index, tagger, context vectors): CC BY-SA 4.0,
 built from WordNet, Moby Thesaurus, OpenSubtitles and Wikipedia frequency
-lists, GloVe, SemCor and the Universal Dependencies English Web Treebank.
+lists, GloVe, SemCor, the Universal Dependencies English Web Treebank and
+Tatoeba's example sentences.
 See [DATA-LICENSES.md](DATA-LICENSES.md); the extension shows all of these on
 its credits page.

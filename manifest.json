@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Better Words",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Select a word, right-click, and get better words that fit your sentence: stronger, softer, simpler or more formal. Works offline.",
   "minimum_chrome_version": "116",
   "permissions": [

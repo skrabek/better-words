@@ -1,11 +1,15 @@
 {
-  "built": "2026-10-18",
+  "built": "2026-10-24",
   "contextSpace": {
     "words": 40000,
     "dims": 300
   },
   "headwords": 23443,
   "readings": 27039,
+  "fitPrints": {
+    "readings": 13097,
+    "suggestions": 26902
+  },
   "sources": {
     "WordNet 3.1": "npm wordnet-db@3.1.14 — WordNet License (Princeton University)",
     "Moby Thesaurus II": "public domain (Grady Ward) — sha256 7c9742b1ed94435a893c0719b426725edb8a5242f8c526a75461bd6cee2dfd32",

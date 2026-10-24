@@ -2,8 +2,8 @@
 
 ## Ready
 
-- **The package.** `npm run package` builds `dist/better-words-1.0.1.zip`
-  (about 20 MB). It checks that every file the manifest and scripts refer to
+- **The package.** `npm run package` builds `dist/better-words-1.1.0.zip`
+  (about 22 MB). It checks that every file the manifest and scripts refer to
   is included, that the name and description fit the Web Store's limits, and
   that no shipped script contains a remote address.
 - **Tested as shipped.** `npm run smoke -- --package` unpacks that zip into a
@@ -42,7 +42,7 @@ Two rejections so far, both fixed:
    the single purpose, the permission justifications (no `offscreen`), and
    the remote-code answer. Replace the screenshots and promo tiles with the
    re-rendered ones in `store/`.
-3. **Publish the website:** in `C:UsersskrabDocumentsprojects-site`,
+3. **Publish the website:** in `C:\Users\skrab\Documents\projects-site`,
    run `node build.mjs` and upload its `dist/` (with the `.htaccess`
    files) to the `projects.skrabek.com` document root. Check
    `https://projects.skrabek.com/better-words/privacy.html` loads over https.
@@ -52,6 +52,17 @@ Two rejections so far, both fixed:
 5. **Resubmit.**
 6. **After approval:** install from the store in a fresh Chrome profile and
    try the right-click menu, the shortcut, and the double-click button.
+
+## Version 1.1.0 (after 1.0.1 is approved)
+
+A data update: the index gains fit fingerprints, distilled at build time
+from the sentence model, so lookups leave out more suggestions that don't
+fit the sentence (48% of shown suggestions fit, up from 41%). No new
+permissions, no model or runtime in the package, and the listing text and
+images stay as they are.
+
+1. Wait for 1.0.1 to be approved.
+2. Upload `dist/better-words-1.1.0.zip` to the same item and submit.
 
 ## Every update after launch
 

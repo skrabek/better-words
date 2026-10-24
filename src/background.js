@@ -45,10 +45,19 @@ function loadSpace() {
   return space;
 }
 
+// The projection for the fit fingerprints in the index (77 KB, loaded once).
+let fitBasis = null;
+function loadFitBasis() {
+  fitBasis ??= fetch(chrome.runtime.getURL("data/fit-basis.bin")).then((r) => r.arrayBuffer()).then((b) => new Float32Array(b));
+  fitBasis.catch(() => (fitBasis = null));
+  return fitBasis;
+}
+
 // Starts loading what a lookup needs while the popover is being injected.
 function warmUp() {
   loadTagger().catch(() => {});
   loadSpace().catch(() => {});
+  loadFitBasis().catch(() => {});
 }
 
 /** @param {string} [trigger] how it was opened, for the popover ("double-click") */
@@ -99,7 +108,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return false;
   }
   if (message?.type !== "better-words:lookup") return false;
-  lookup(message.text, { before: message.before, after: message.after }, { loadShard, loadTagger, loadSpace })
+  lookup(message.text, { before: message.before, after: message.after }, { loadShard, loadTagger, loadSpace, loadFitBasis })
     // The private usage log (off unless turned on in the popup).
     .then(async (result) => ({ ...result, logId: await logLookup({ ...message, source: "page" }, result) }))
     .then(sendResponse, (error) => sendResponse({ error: `Lookup failed: ${error.message}` }));

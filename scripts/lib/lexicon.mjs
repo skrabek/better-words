@@ -62,7 +62,7 @@ export function loadLexicon() {
   }
 
   const scales = []; // { pos, levels: string[][] }, softest level first
-  for (const line of readFileSync("scripts/data/intensity-scales.txt", "utf8").split("\n")) {
+  for (const line of readFileSync("scripts/data/intensity-scales.txt", "utf8").split(/\r?\n/)) {
     const m = line.match(/^\s*([nvar])\s*:\s*(.+)$/);
     if (m) scales.push({ pos: m[1], levels: m[2].split(",").map((l) => l.split("|").map((w) => w.trim()).filter(Boolean)).filter((l) => l.length) });
   }

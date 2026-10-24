@@ -6,7 +6,7 @@
 // scripts/lib/ranking.mjs (tuned with scripts/evaluate.mjs).
 //
 // Usage: npm run build-data   (downloads sources into data-src/ on first run)
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { ensureSources, loadLexicon, SOURCES, vectorVocabulary } from "./lib/lexicon.mjs";
 import { ensureVectors, loadVectorTable, VECTORS } from "./lib/vectors.mjs";
 import { buildSpace, senseData, semcorContexts, SPACE } from "./lib/senses.mjs";
@@ -14,9 +14,11 @@ import { ensureSemcor, readSemcor, SEMCOR } from "./lib/semcor.mjs";
 import { loadOverrides, applyOverride, staleOverrides } from "./lib/overrides.mjs";
 import { loadWordNet } from "./lib/wordnet.mjs";
 import { groupsFor } from "./lib/ranking.mjs";
+import { loadFitPrints, BASIS_FILE } from "./lib/fit-prints.mjs";
 import { shardOf, SHARD_COUNT } from "../src/shared.js";
 
-const OUT = "data";
+// BW_DATA builds somewhere else (to test without touching data/).
+const OUT = process.env.BW_DATA || "data";
 const MIN_HEADWORD_ZIPF = 2.0; // Zipf 2 ≈ once per 10M words: rarer words aren't worth indexing
 // Phrases ("give up", "high school", "of course") have no frequency data of
 // their own, so they're indexed when there's real evidence people use them:
@@ -35,6 +37,8 @@ const table = loadVectorTable();
 const space = buildSpace(table, SPACE);
 const learned = semcorContexts(space, readSemcor());
 const overrides = loadOverrides();
+const prints = loadFitPrints();
+if (!prints) console.warn("No fit fingerprints (run scripts/distill.mjs label-all first); suggestions won't be checked against the sentence.");
 const rawGroups = new Map(); // before hand fixes, to check them
 
 function phraseWorthIndexing(lemma, pos) {
@@ -69,7 +73,9 @@ for (const lemma of lemmas) {
     const tags = lex.wn.index.get(`${lemma}|${pos}`).reduce((sum, k) => sum + (lex.wn.tagCount.get(`${lemma}|${k}`) || 0), 0);
     // Meanings, so the extension can follow the sentence (src/senses.js).
     const meanings = senseData(lex, table, learned, lemma, pos, groups, fix?.add);
-    entry.push({ weight: tags + f.zipf, reading: { pos, zipf: Math.round(f.zipf * 10) / 10, ...groups, ...meanings } });
+    // Which suggestions fit the sentence, distilled from a sentence model (scripts/distill.mjs).
+    const fitPrints = prints?.forReading(`${lemma}|${pos}`, [...new Set(Object.values(groups).flat())]);
+    entry.push({ weight: tags + f.zipf, reading: { pos, zipf: Math.round(f.zipf * 10) / 10, ...groups, ...meanings, ...fitPrints } });
   }
   if (!entry.length) continue;
   shards[shardOf(lemma)][lemma] = entry.sort((a, b) => b.weight - a.weight).map((e) => e.reading);
@@ -88,11 +94,14 @@ shards.forEach((shard, i) => {
 });
 writeFileSync(`${OUT}/context-words.txt`, space.words.join("\n"));
 writeFileSync(`${OUT}/context-vectors.bin`, space.data);
+rmSync(`${OUT}/fit-basis.bin`, { force: true });
+if (prints) copyFileSync(BASIS_FILE, `${OUT}/fit-basis.bin`);
 writeFileSync(`${OUT}/meta.json`, `${JSON.stringify({
   built: new Date().toISOString().slice(0, 10),
   contextSpace: { words: space.words.length, dims: space.dims },
   headwords,
   readings,
+  fitPrints: prints ? { readings: prints.readings, suggestions: prints.prints } : null,
   sources: {
     "WordNet 3.1": "npm wordnet-db@3.1.14 — WordNet License (Princeton University)",
     ...Object.fromEntries(SOURCES.map((s) => [s.name, `${s.license} — sha256 ${hashes[s.file]}`])),
@@ -102,3 +111,4 @@ writeFileSync(`${OUT}/meta.json`, `${JSON.stringify({
 }, null, 2)}\n`);
 for (const warning of staleOverrides(overrides, (key) => rawGroups.get(key))) console.warn(`overrides.txt ${warning}`);
 console.log(`${headwords} headwords (${phrases} phrases), ${readings} readings, ${(bytes / 1e6).toFixed(1)} MB across ${SHARD_COUNT} shards`);
+if (prints) console.log(`Fit fingerprints: ${prints.prints} suggestions across ${prints.readings} readings`);

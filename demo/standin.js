@@ -7,11 +7,12 @@ import { makeSpace } from "../src/senses.js";
 const ROOT = new URL("../", import.meta.url);
 const get = (path) => fetch(new URL(path, ROOT));
 
-let tagger, space;
+let tagger, space, fitBasis;
 const loaders = {
   loadShard: (id) => get(`data/index/${id.toString(16).padStart(2, "0")}.json`).then((r) => r.json()),
   loadTagger: () => (tagger ??= get("data/tagger.json").then((r) => r.json())),
-  loadSpace: () => (space ??= Promise.all([get("data/context-words.txt").then((r) => r.text()), get("data/context-vectors.bin").then((r) => r.arrayBuffer())]).then(([w, v]) => makeSpace(w, v)))
+  loadSpace: () => (space ??= Promise.all([get("data/context-words.txt").then((r) => r.text()), get("data/context-vectors.bin").then((r) => r.arrayBuffer())]).then(([w, v]) => makeSpace(w, v))),
+  loadFitBasis: () => (fitBasis ??= get("data/fit-basis.bin").then((r) => (r.ok ? r.arrayBuffer() : null)).then((b) => b && new Float32Array(b)))
 };
 
 /** The latest lookup's promise, for pages that wait for the popover (window.betterWordsLookup). */

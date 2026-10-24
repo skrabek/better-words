@@ -18,15 +18,20 @@ they were made from (with SHA-256 hashes).
 | [OpenSubtitles 2018 frequency list](https://github.com/hermitdave/FrequencyWords) by Hermit Dave | Word frequency in speech (for simplicity and formality) | CC BY-SA 4.0 |
 | [English Wikipedia word frequency](https://github.com/IlyaSemenov/wikipedia-word-frequency) by Ilya Semenov (2023-04-13 dump) | Word frequency in writing (for simplicity and formality) | Derived from Wikipedia text, CC BY-SA |
 | [GloVe](https://nlp.stanford.edu/projects/glove/) 6B 300d vectors by Jeffrey Pennington, Richard Socher and Christopher D. Manning (Stanford) | How similarly two words are used, to filter and rank suggestions (build time), and vectors for the 40,000 most common words (`data/context-*`) and for word meanings (in the index), for reading the sentence around a selection | [ODC PDDL](https://opendatacommons.org/licenses/pddl/1-0/) (public domain) |
-| [SemCor 3.0](https://web.eecs.umich.edu/~mihalcea/downloads.html#semcor) (Princeton University; WordNet 3.0 mapping by Rada Mihalcea, University of North Texas), via the NLTK data repository | Build time: the average context each word meaning appears in, blended into the meaning vectors in the index (no SemCor text is included) | WordNet License (below) |
-| [Universal Dependencies English Web Treebank](https://github.com/UniversalDependencies/UD_English-EWT) 2.16, by Natalia Silveira, Timothy Dozat and the UD contributors, over the LDC English Web Treebank | Training data for the part-of-speech tagger (`data/tagger.json` holds learned weights, not sentences) | CC BY-SA 4.0 |
+| [SemCor 3.0](https://web.eecs.umich.edu/~mihalcea/downloads.html#semcor) (Princeton University; WordNet 3.0 mapping by Rada Mihalcea, University of North Texas), via the NLTK data repository | Build time: the average context each word meaning appears in, blended into the meaning vectors in the index; also example sentences for the fit fingerprints (below). No SemCor text is included | WordNet License (below) |
+| [Universal Dependencies English Web Treebank](https://github.com/UniversalDependencies/UD_English-EWT) 2.16, by Natalia Silveira, Timothy Dozat and the UD contributors, over the LDC English Web Treebank | Training data for the part-of-speech tagger (`data/tagger.json` holds learned weights, not sentences); also example sentences for the fit fingerprints | CC BY-SA 4.0 |
+| [Tatoeba](https://tatoeba.org/) English sentences, by the Tatoeba contributors | Build time: example sentences for the fit fingerprints in the index (which suggestions fit which kinds of sentence). No sentence text is included | [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/) |
+| [ALBERT](https://github.com/google-research/albert) large v2 by Google Research ([ONNX conversion](https://huggingface.co/Xenova/albert-large-v2) by Xenova) | Build time only, not shipped: judged which suggestions fit the example sentences; the fit fingerprints are distilled from those judgments | Apache 2.0 |
 | `scripts/data/intensity-scales.txt` (this project) | Hand-curated strength scales | MIT, with the code |
 
 Changes made: the sources are combined, filtered (offensive, archaic, rare
 and proper-noun entries removed), scored, and reduced to short ranked lists
 per word and intent. The tagger model is a set of feature weights learned
 from the treebank's tags, plus a list of common words that almost always
-take one tag. No source text is included verbatim beyond individual words.
+take one tag. The fit fingerprints (`fits` in the index, with the projection
+`data/fit-basis.bin`, made from the GloVe vectors) are averages of context
+vectors over the example sentences, compressed to 64 numbers per
+suggestion. No source text is included verbatim beyond individual words.
 
 ## WordNet License
 

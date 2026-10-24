@@ -13,7 +13,9 @@ const DTYPE = "fp32";
 const ROOT = new URL("../../", import.meta.url);
 const dtype = process.env.LM_DTYPE || DTYPE;
 const CACHE = fileURLToPath(new URL(`data-src/lm-cache-${dtype}.json`, ROOT));
-const cache = existsSync(CACHE) ? JSON.parse(readFileSync(CACHE, "utf8")) : {};
+// LM_NO_CACHE=1 for one-off runs too big to cache (full-vocabulary distillation).
+const useCache = !process.env.LM_NO_CACHE;
+const cache = useCache && existsSync(CACHE) ? JSON.parse(readFileSync(CACHE, "utf8")) : {};
 let lm = null, dirty = false;
 
 async function load() {
@@ -21,12 +23,19 @@ async function load() {
   const { AutoTokenizer, AutoModelForMaskedLM, env } = await import("@huggingface/transformers");
   env.allowRemoteModels = false;
   env.localModelPath = fileURLToPath(new URL("lm/", ROOT));
-  const [tokenizer, model] = await Promise.all([AutoTokenizer.from_pretrained(MODEL_ID), AutoModelForMaskedLM.from_pretrained(MODEL_ID, { dtype })]);
+  // LM_THREADS limits ONNX Runtime's threads, for running several at once.
+  const threads = Number(process.env.LM_THREADS) || undefined;
+  const session_options = threads ? { intraOpNumThreads: threads, interOpNumThreads: 1 } : undefined;
+  const [tokenizer, model] = await Promise.all([AutoTokenizer.from_pretrained(MODEL_ID), AutoModelForMaskedLM.from_pretrained(MODEL_ID, { dtype, session_options })]);
   return { tokenizer, model };
 }
 
 /** lookup()'s scoreFit loader. Candidates already scored for this sentence come from the cache. */
 export async function scoreFit(request) {
+  if (!useCache) {
+    lm ??= await load();
+    return fitScores(lm, request);
+  }
   const key = [request.before, request.word, request.after].join("\u0001");
   const known = (cache[key] ??= {});
   const missing = request.candidates.filter((c) => !(c in known));
