@@ -2,9 +2,7 @@
 // page and DATA-LICENSES.md can't drift apart.
 const FILES = [
   ["data-licenses", "../../DATA-LICENSES.md"],
-  ["code-license", "../../LICENSE"],
-  ["transformers-license", "../../lm/runtime/LICENSE-transformers.txt"],
-  ["onnxruntime-license", "../../lm/runtime/LICENSE-onnxruntime.txt"]
+  ["code-license", "../../LICENSE"]
 ];
 for (const [id, path] of FILES) {
   const target = document.getElementById(id);

@@ -22,20 +22,6 @@ they were made from (with SHA-256 hashes).
 | [Universal Dependencies English Web Treebank](https://github.com/UniversalDependencies/UD_English-EWT) 2.16, by Natalia Silveira, Timothy Dozat and the UD contributors, over the LDC English Web Treebank | Training data for the part-of-speech tagger (`data/tagger.json` holds learned weights, not sentences) | CC BY-SA 4.0 |
 | `scripts/data/intensity-scales.txt` (this project) | Hand-curated strength scales | MIT, with the code |
 
-### The sentence model (`lm/`)
-
-The optional sentence model, which checks which suggestions fit the
-sentence, is separate from `data/` and keeps its own licenses. It is
-fetched unchanged by `scripts/fetch-lm.mjs`.
-
-| Component | Used for | License |
-| --- | --- | --- |
-| [ALBERT](https://github.com/google-research/albert) large v2 by Zhenzhong Lan et al. (Google Research), in the [ONNX conversion](https://huggingface.co/Xenova/albert-large-v2) by Joshua Lochner (`lm/albert-large-v2/`) | Scoring how well each suggestion fills the selected word's place in the sentence | Apache 2.0 |
-| [Transformers.js](https://github.com/huggingface/transformers.js) 3.8.1 by Hugging Face (`lm/runtime/transformers.min.js`) | Running the model in the browser | Apache 2.0 (`lm/runtime/LICENSE-transformers.txt`) |
-| [ONNX Runtime Web](https://onnxruntime.ai/) by Microsoft (built into `transformers.min.js`, and `lm/runtime/ort-wasm-*`) | The WebAssembly engine underneath | MIT (`lm/runtime/LICENSE-onnxruntime.txt`) |
-
-The Apache 2.0 license text is in `lm/runtime/LICENSE-transformers.txt`.
-
 Changes made: the sources are combined, filtered (offensive, archaic, rare
 and proper-noun entries removed), scored, and reduced to short ranked lists
 per word and intent. The tagger model is a set of feature weights learned

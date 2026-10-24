@@ -8,7 +8,7 @@
 // the sense-tagged SemCor corpus. The words around the selection are
 // averaged and compared with each meaning, and the result is weighed
 // against how common each meaning is. When the sentence model is running
-// (src/lm/fit.js), how well each meaning's own suggestions fill the word's
+// (scripts/lib/fit.mjs, build-time scripts only), how well each meaning's own suggestions fill the word's
 // slot in the sentence counts too.
 // Shared by the extension and scripts/lib/senses.mjs (the build).
 

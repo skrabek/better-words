@@ -2,8 +2,7 @@
 // with a throwaway profile:
 //
 // 1. Loads it, checks the toolbar popup's defaults, and asks the service
-//    worker for a few lookups the way the popover does: whether the
-//    sentence model answered, and how long each lookup took.
+//    worker for a few lookups the way the popover does, timing each.
 // 2. The double-click trigger: loads a copy whose manifest grants access to
 //    all sites (headless Chrome can't click Allow on the permission prompt;
 //    everything else is the real code), double-clicks words on a web page
@@ -17,7 +16,7 @@
 //        --package tests the Web Store upload (dist/better-words-<version>.zip,
 //        from npm run package) instead of this folder
 import { spawn } from "node:child_process";
-import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { inflateRawSync } from "node:zlib";
@@ -70,16 +69,15 @@ async function lookups() {
     const { targetId } = await browser.send("Target.createTarget", { url: `chrome-extension://${id}/src/popup/popup.html` });
     const { sessionId } = await browser.send("Target.attachToTarget", { targetId, flatten: true });
     await wait(1000);
-    const settings = await browser.evaluate(sessionId, `({ doubleClick: document.getElementById("dblclick-on").checked, model: document.getElementById("lm-on").checked })`);
-    console.log(`Popup: double-click ${settings.doubleClick ? "on" : "off"} (off by default), sentence model ${settings.model ? "on" : "off"}`);
-    for (const [i, [before, text, after]] of CASES.entries()) {
-      if (i === 1) await wait(2500); // the first lookup starts loading the sentence model
+    const settings = await browser.evaluate(sessionId, `({ doubleClick: document.getElementById("dblclick-on").checked })`);
+    console.log(`Popup: double-click button ${settings.doubleClick ? "on" : "off"} (off by default)`);
+    for (const [before, text, after] of CASES) {
       const answer = await browser.evaluate(sessionId, `(async () => {
         const t = performance.now();
         const r = await chrome.runtime.sendMessage({ type: "better-words:lookup", text: ${JSON.stringify(text)}, before: ${JSON.stringify(before)}, after: ${JSON.stringify(after)} });
-        return { ms: Math.round(performance.now() - t), model: Boolean(r.sentenceModel), error: r.error, words: r.readings?.[0]?.groups.map((g) => g.label + ": " + g.words.join(", ")).join(" | ") };
+        return { ms: Math.round(performance.now() - t), error: r.error, words: r.readings?.[0]?.groups.map((g) => g.label + ": " + g.words.join(", ")).join(" | ") };
       })()`);
-      console.log(`${before}[${text}]${after}\n  ${answer.ms} ms, sentence model ${answer.model ? "used" : "not used"}${answer.error ? `, error: ${answer.error}` : ""}\n  ${answer.words}`);
+      console.log(`${before}[${text}]${after}\n  ${answer.ms} ms${answer.error ? `, error: ${answer.error}` : ""}\n  ${answer.words}`);
     }
   } finally {
     await browser.close();
@@ -93,20 +91,14 @@ async function doubleClick() {
   manifest.host_permissions = manifest.optional_host_permissions;
   writeFileSync(join(copy, "manifest.json"), JSON.stringify(manifest));
   // Real copies: Chrome won't load page scripts through a link that leads
-  // outside the extension's folder. The big model folder is linked; only
-  // the offscreen page reads it.
+  // outside the extension's folder.
   for (const dir of ["src", "data", "icons"]) cpSync(join(ROOT, dir), join(copy, dir), { recursive: true });
-  symlinkSync(join(ROOT, "lm"), join(copy, "lm"), "junction");
   for (const file of ["LICENSE", "DATA-LICENSES.md"]) copyFileSync(join(ROOT, file), join(copy, file));
   const server = spawn(process.execPath, ["scripts/demo-server.mjs"], { env: { ...process.env, PORT: String(PORT) }, stdio: "ignore" });
   const browser = await launchChrome({ chrome: CHROME, extensions: true });
   try {
     await browser.send("Extensions.loadUnpacked", { path: copy });
     await wait(1500); // the service worker registers the page script
-    // The private usage log records whether each lookup used the sentence model.
-    const worker = (await browser.send("Target.getTargets")).targetInfos.find((t) => t.type === "service_worker" && t.url.endsWith("/src/background.js"));
-    const { sessionId: workerSession } = await browser.send("Target.attachToTarget", { targetId: worker.targetId, flatten: true });
-    await browser.evaluate(workerSession, `chrome.storage.local.set({ "usageLog.enabled": true })`);
     const { targetId } = await browser.send("Target.createTarget", { url: `http://localhost:${PORT}/site/privacy.html` });
     const { sessionId } = await browser.send("Target.attachToTarget", { targetId, flatten: true });
     await wait(1500);
@@ -134,9 +126,7 @@ async function doubleClick() {
     // The "Better words" button a double-click shows; null when there isn't one.
     const chipAt = () => browser.evaluate(sessionId, `(() => { const c = document.querySelector("better-words-chip"); if (!c) return null; const r = c.getBoundingClientRect(); return r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; })()`);
 
-    // The first opens before the sentence model has loaded; the last, after.
-    for (const word of ["alternative", "computer", "entirely", "pause", "built"]) {
-      if (word === "pause") { await wait(2500); continue; }
+    for (const word of ["alternative", "computer", "entirely", "built"]) {
       await click(await at(word), 2);
       await wait(150);
       const chip = await chipAt();
@@ -154,10 +144,7 @@ async function doubleClick() {
         await wait(15);
       }
       const selected = await browser.evaluate(sessionId, "String(getSelection())");
-      await wait(100);
-      const entries = await browser.evaluate(workerSession, `chrome.storage.local.get("usageLog.entries").then((r) => r["usageLog.entries"] || [])`);
-      const model = entries.at(-1)?.text === selected.trim() ? (entries.at(-1).sentenceModel ? ", with the sentence model" : ", without the sentence model") : "";
-      console.log(`Double-click "${word}" shows the button; clicking it ${ms === null ? "did NOT open the panel" : `opened the panel on "${selected}" after ${ms} ms${model}`}`);
+      console.log(`Double-click "${word}" shows the button; clicking it ${ms === null ? "did NOT open the panel" : `opened the panel on "${selected}" after ${ms} ms`}`);
       await dismiss();
     }
 

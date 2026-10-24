@@ -1,4 +1,5 @@
-// Puts the sentence model and its runtime into the extension folder:
+// Puts the sentence model and its runtime into lm/, for build-time scripts
+// (evaluation and distillation); the extension doesn't ship them:
 //   lm/albert-large-v2/   the ALBERT model (~68 MB) and its tokenizer
 //   lm/runtime/           transformers.js and the ONNX Runtime WebAssembly build
 // Both are generated (and ignored by git), like data/. The model is copied
@@ -8,7 +9,7 @@
 // Usage: npm run fetch-lm
 import { copyFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { MODEL_ID } from "../src/lm/fit.js";
+import { MODEL_ID } from "./lib/fit.mjs";
 
 const REPO = `Xenova/${MODEL_ID}`;
 const MODEL_FILES = ["config.json", "tokenizer.json", "tokenizer_config.json", "onnx/model.onnx"];

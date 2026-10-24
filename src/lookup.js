@@ -4,7 +4,6 @@
 import { lemmaCandidates, inflect, matchCase } from "./morph.js";
 import { shardOf, GROUPS, POS_LABELS } from "./shared.js";
 import { posProbabilities, sentenceTokens } from "./tagger.js";
-import { UNFIT } from "./lm/fit.js";
 import { contextVector, senseProbabilities, senseFits, applySenses, SENSE_SETTINGS } from "./senses.js";
 
 // How strongly the tagger's reading of the sentence outweighs how common
@@ -14,6 +13,8 @@ export const TAGGER_WEIGHT = 6;
 // (per point of average log-probability of a reading's best few words), and
 // how many readings it judges. Tuned with scripts/evaluate-pos.mjs --lm.
 export const LM_READING_WEIGHT = 1;
+// The score for a suggestion the model couldn't judge (matches scripts/lib/fit.mjs).
+const UNFIT = -20;
 const LM_READINGS = 3;
 const READING_FIT_WORDS = 3;
 const MAX_PHRASE_WORDS = 3;
@@ -91,7 +92,8 @@ function contextBoost(pos, form, { before = "", after = "" } = {}) {
  *   loadTagger?: () => Promise<object>,   the part-of-speech model; without it, simple word rules decide
  *   loadSpace?: () => Promise<object>     the context vectors (src/senses.js); without them, no meaning is picked
  *   scoreFit?: (request: { before, word, after, candidates: string[] }) => Promise<Record<string, number> | null>
- *                                         the sentence model (src/lm/fit.js); optional, and may answer null
+ *                                         a sentence model's fill-in-the-blank scores (scripts/lib/fit.mjs);
+ *                                         only the build-time scripts pass one, the extension doesn't
  * }} loaders
  * @param {{ taggerWeight?: number, lmReadingWeight?: number, senses?: typeof SENSE_SETTINGS | false }} [options] for tuning
  * @returns {Promise<{ original: string, sentenceModel?: true, readings: Array<{ lemma: string, pos: string, posLabel: string, form: string,

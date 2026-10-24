@@ -117,7 +117,7 @@
           <div class="text">
             <p class="eyebrow">Reads your sentence</p>
             <h2>Suggestions that fit</h2>
-            <p>Better Words looks at the words around your selection. A small language model, bundled with the extension, checks each suggestion in your sentence and leaves out the ones that don't fit.</p>
+            <p>Better Words looks at the words around your selection to work out what you mean, and leaves out suggestions that only fit a different meaning.</p>
             <ul>
               <li>Picks the right part of speech: noun, verb, adjective or adverb.</li>
               <li>Follows the meaning you're using. A bright kitchen gets <em>radiant</em>; a bright student gets <em>smart</em>.</li>
@@ -180,7 +180,7 @@
         <div class="intro">
           <p class="eyebrow">Private by design</p>
           <h2 id="privacy-title">Nothing you select leaves your computer</h2>
-          <p>The word index and the language model ship inside the extension and run on your computer. There's nothing to send, so nothing is sent.</p>
+          <p>The word index ships inside the extension and runs on your computer. There's nothing to send, so nothing is sent.</p>
         </div>
         <ul class="promises">
           <li><svg class="lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></svg><strong>No network requests</strong><span>It works offline, and never contacts a server: ours or anyone else's.</span></li>
@@ -193,7 +193,6 @@
           <dl>
             <dt>Context menus</dt><dd>Adds “Find better words” to the right-click menu.</dd>
             <dt>Active tab, scripting</dt><dd>Opens the panel on the page you're on, only when you ask.</dd>
-            <dt>Offscreen</dt><dd>Runs the bundled language model in a hidden page. It closes after 10 minutes without a lookup.</dd>
             <dt>Storage</dt><dd>Keeps your settings, and the usage log if you turn it on.</dd>
             <dt>All sites (optional)</dt><dd>Only if you turn on the double-click button. It lets a small script listen for double-clicks and show the button. Turning the option off gives the access back.</dd>
           </dl>
@@ -234,11 +233,11 @@
           </details>
           <details>
             <summary>Why is the download so big?<svg class="lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-            <p>About 90 MB, because everything it needs comes with it: a word index of more than 23,000 words and phrases, and a small language model for checking suggestions in your sentence. That's what lets it work offline without sending your text anywhere.</p>
+            <p>About 20 MB, because everything it needs comes with it: a word index of more than 23,000 words and phrases, and word vectors for reading the sentence around your selection. That's what lets it work offline without sending your text anywhere.</p>
           </details>
           <details>
             <summary>Will it slow my computer down?<svg class="lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-            <p>Lookups take a fraction of a second. The language model uses about 300 MB of memory while you're looking words up, and frees it after 10 minutes without a lookup. You can turn the model off in the toolbar popup.</p>
+            <p>No. Lookups take a few milliseconds, and the extension does nothing in the background until you ask it for a word.</p>
           </details>
           <details>
             <summary>What languages does it support?<svg class="lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -285,7 +284,7 @@
           <a href="https://skrabek.com">Designed by Skrabek</a>
         </nav>
       </div>
-      <p>Word data from WordNet (Princeton University), Moby Thesaurus II, OpenSubtitles and English Wikipedia word frequencies, GloVe (Stanford NLP), SemCor and the Universal Dependencies English Web Treebank, shared under CC BY-SA 4.0. Sentence model: ALBERT (Google Research), run with Transformers.js (Hugging Face) and ONNX Runtime (Microsoft). Full credits and licenses are in the extension.</p>
+      <p>Word data from WordNet (Princeton University), Moby Thesaurus II, OpenSubtitles and English Wikipedia word frequencies, GloVe (Stanford NLP), SemCor and the Universal Dependencies English Web Treebank, shared under CC BY-SA 4.0. Full credits and licenses are in the extension.</p>
       <p>This site uses no cookies, analytics or third-party resources.</p>
       <p>© 2026 Better Words</p>
     </div>

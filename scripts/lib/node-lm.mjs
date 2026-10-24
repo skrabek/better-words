@@ -1,11 +1,14 @@
-// The sentence model for scripts: the same files the extension ships (lm/,
-// from npm run fetch-lm), run with transformers.js in Node. Scores are
+// The sentence model for build-time scripts (lm/, from npm run fetch-lm),
+// run with transformers.js in Node. The extension doesn't ship it. Scores are
 // cached in data-src/lm-cache-<dtype>.json, since tuning re-asks the same
 // questions. LM_DTYPE=fp32 (etc.) tries another build of the model.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { fitScores, MODEL_ID } from "../../src/lm/fit.js";
-import { DTYPE } from "../../src/lm/engine.js";
+import { fitScores, MODEL_ID } from "./fit.mjs";
+
+// Full precision: the 8-bit build is no faster here, and the smaller int8/q4
+// builds pick the wrong meaning noticeably more often.
+const DTYPE = "fp32";
 
 const ROOT = new URL("../../", import.meta.url);
 const dtype = process.env.LM_DTYPE || DTYPE;

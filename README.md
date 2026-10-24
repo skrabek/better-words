@@ -17,9 +17,7 @@ close match and simpler shows under Simpler).
 The panel reads the sentence around your selection: it picks noun, verb,
 adjective or adverb, and follows the meaning in use, so "a bright student"
 offers *smart* and *clever* while "a bright kitchen" offers *radiant* and
-*dazzling*. A small language model, bundled and run on your computer, then
-checks each suggestion in the sentence and leaves out the ones that don't
-fit. For function words ("can" in "I can go") it says there's nothing to
+*dazzling*. For function words ("can" in "I can go") it says there's nothing to
 suggest.
 
 You can select a single word or a short phrase of up to three words ("give
@@ -33,9 +31,8 @@ Undo.
 
 ## Privacy
 
-Everything runs locally from bundled files: about 28 MB of word data (the
-word index, a part-of-speech model and compact word vectors) and the
-sentence model (about 90 MB). There are no network requests, no analytics
+Everything runs locally from about 28 MB of bundled word data: the word
+index, a part-of-speech model and compact word vectors. There are no network requests, no analytics
 and no cloud or paid APIs. Nothing about the page or your selection leaves
 the browser. The extension asks for the fewest permissions it needs:
 
@@ -43,10 +40,6 @@ the browser. The extension asks for the fewest permissions it needs:
 - `activeTab` + `scripting` let the popover open on the page you clicked, and
   only when you ask. By default there are no host permissions and nothing
   runs on pages in the background.
-- `offscreen` runs the sentence model in a hidden extension page, because the
-  service worker can't run it. That page loads the model on your first
-  lookup and closes after 10 minutes without one. It uses about 300 MB of
-  memory while it's open. You can turn the model off in the toolbar popup.
 - `storage` keeps your settings, and the private usage log if you turn it on
   (off by default). The log stays in this browser unless you export it.
 - Access to all sites is optional, requested only if you turn on
@@ -59,10 +52,8 @@ the browser. The extension asks for the fewest permissions it needs:
 
 ## Install
 
-1. Download or clone this folder. The built index in `data/` is included.
-   The sentence model isn't, because of its size, so fetch it once (Node 20+):
-   `npm install`, then `npm run fetch-lm`. Without it, everything still
-   works except the sentence check.
+1. Download or clone this folder. The built index in `data/` is included, so
+   there's no build step.
 2. Open `chrome://extensions`, turn on **Developer mode**, click **Load
    unpacked**, and choose this folder.
 3. Select a word on any page, right-click, and choose **Find better words**.
@@ -86,8 +77,8 @@ its built-in PDF viewer.
 The toolbar button opens a search box for looking up any word. It also
 has the **Double-click button** (off by default: double-click a word on any
 page and a small "Better words" button appears by the cursor; click it to
-open the panel, or ignore it and it goes away), the sentence model switch,
-the private usage log, and the credits.
+open the panel, or ignore it and it goes away), the private usage log, and
+the credits.
 
 The popover follows your system's light or dark mode, respects reduced
 motion, and is a labelled dialog with a single tab stop for the word list.
@@ -99,8 +90,6 @@ data-src/ (raw downloads) ──scripts/build-data.mjs────▶ data/index
 treebank ─────────────────scripts/build-tagger.mjs──▶ data/tagger.json
                                                           │
 selection + sentence ─▶ src/lookup.js: tag, lemma + form ─▶ one shard ─▶ pick meaning, inflect, group ─▶ popover
-                                                                              ▲
-                     sentence model (offscreen page, src/lm/): fill-in-the-blank scores
 ```
 
 - **Build time** (`scripts/`): WordNet supplies the candidates (synonyms,
@@ -124,20 +113,14 @@ selection + sentence ─▶ src/lookup.js: tag, lemma + form ─▶ one shard �
   partly from the sense-tagged SemCor corpus) to drop suggestions that only
   fit other meanings, and re-inflects every suggestion to match. Lookups take
   a few milliseconds.
-- **Sentence model** (`src/lm/`): ALBERT (large v2), run with Transformers.js
-  and ONNX Runtime's WebAssembly build on 4 threads in an offscreen
-  document. It puts each suggestion, inflected,
-  into the sentence as a fill-in-the-blank ("a nice (or ___) distinction")
-  and scores how well it fits. It does this for the three likeliest
-  readings, and the scores count toward which one opens first. They also
-  help pick the meaning, and suggestions that score below a cutoff are
-  dropped (always keeping the best one, so a reading never empties).
-  The model loads in about a second on first use, running ONNX Runtime in
-  a worker so nothing waits on it; until then, and whenever it takes more
-  than 350 ms, a lookup goes ahead without it. Measured in Chrome from a
-  click to the panel showing: 30 to 100 ms without the model, about 150 to
-  400 ms with it. Turning the model off in the popup keeps every
-  lookup at the fast end.
+- **Sentence model, build time only** (`scripts/lib/fit.mjs`,
+  `scripts/lib/node-lm.mjs`): ALBERT (large v2) puts each suggestion into a
+  sentence as a fill-in-the-blank ("a nice (or ___) distinction") and scores
+  how well it fits. The extension doesn't ship it: version 1.0's first
+  review was rejected because the model's bundled runtime contained a CDN
+  address (Manifest V3 forbids remotely hosted code). It's used to measure
+  quality (`--lm` below) and to learn from many example sentences what the
+  extension can then ship as plain data.
 
 ```
 manifest.json
@@ -147,8 +130,6 @@ src/
   morph.js            lemmas and inflection (shared with the build)
   tagger.js           part-of-speech tagger (shared with its training script)
   senses.js           picks the meaning in use (shared with the build)
-  lm/                 sentence model: fit.js (scoring), engine.js (loading),
-                      offscreen.html/js (where it runs), settings.js
   usage-log.js        the opt-in private usage log
   shared.js           shard hashing, group names
   content/popover.js  in-page popover (shadow DOM), replace/copy
@@ -156,12 +137,12 @@ src/
   popup/              toolbar popup
   credits/            credits and licenses page
 data/                 built index, tagger and context vectors (generated; CC BY-SA 4.0)
-lm/                   the sentence model and its runtime (npm run fetch-lm; not in git)
+lm/                   the sentence model, for build-time scripts only (npm run fetch-lm; not in git or the package)
 scripts/              data build, evaluation, icons, demo server
 tests/                node:test suites
 site/                 the website: landing page, privacy policy (npm run build-site)
 store/                Web Store listing, images and launch checklist
-demo/                 test pages for the popover and the sentence model outside the extension
+demo/                 test page for the popover outside the extension
 ```
 
 ## Development
@@ -170,10 +151,6 @@ Requires Node 20+.
 
 ```bash
 npm install
-```
-
-```bash
-npm run fetch-lm
 ```
 
 ```bash
@@ -236,9 +213,9 @@ unjudged suggestions) and 194 more that only say which meaning is meant
 npm run evaluate-context
 ```
 
-Add `-- --lm` to include the sentence model. It runs the same files the
-extension ships, in Node, and caches its scores in `data-src/`. Its weight
-and cutoff (`lmWeight`, `lmDrop` in `src/senses.js`) were chosen this way.
+Add `-- --lm` to see how much better it would be with the sentence model
+(fetch it once with `npm run fetch-lm`). It runs in Node and caches its
+scores in `data-src/`.
 
 Check how often real words get any suggestions, over every noun, verb,
 adjective and adverb in the treebank's 16,000 sentences:
@@ -279,12 +256,9 @@ Try the popover without installing the extension. Open
 npm run demo
 ```
 
-<http://localhost:8792/demo/lm-bench.html> times the sentence model in the
-browser (`?device=webgpu`, `?threads=1` and `?dtype=q8` try other setups).
-
 Check the real extension end to end. This loads it into a headless Chrome
 with a throwaway profile, runs a few lookups through the service worker,
-and reports whether the sentence model answered and how fast. It then
+and times them. It then
 loads a copy with site access granted (headless Chrome can't click Allow),
 double-clicks words on a web page with the mouse, clicks the button that
 appears, and times how long the panel takes. It also checks that the panel
@@ -296,8 +270,9 @@ npm run smoke
 ```
 
 Build the Chrome Web Store upload (`dist/better-words-<version>.zip`, about
-88 MB). It checks that everything the manifest and the scripts refer to is
-included:
+20 MB). It checks that everything the manifest and the scripts refer to is
+included, and refuses to build if any shipped script contains a remote
+address (Manifest V3's rule against remotely hosted code):
 
 ```bash
 npm run package
@@ -342,16 +317,15 @@ Tuning tips: strength scales live in `scripts/data/intensity-scales.txt`
 
 - English only. You can look up phrases of up to three words, but only the
   ~2,700 common ones in the index ("give up", "point of view").
-- The part of speech is right about 94% of the time for ambiguous words
-  (94.2% with the sentence model, 94.0% without, on the treebank's held-out
-  sentences); the buttons at the top switch it when the guess is wrong. A
-  confident tagger still wins over the model: "we went to the fair last
-  weekend" opens on the adjective. The toolbar search has no sentence, so it
+- The part of speech is right about 94% of the time for ambiguous words, on
+  the treebank's held-out sentences; the buttons at the top switch it when
+  the guess is wrong ("we went to the fair last weekend" opens on the
+  adjective). The toolbar search has no sentence, so it
   opens on the most common reading.
-- The meaning in use is picked right about 79% of the time on 318 test
-  sentences with the sentence model (69% without it, and 49% if it always
-  took the most common meaning). With the model, 55% of shown suggestions
-  fit the sentence, against 41% without it and 29% with no meaning picked.
+- The meaning in use is picked right about 69% of the time on 318 test
+  sentences (49% if it always took the most common meaning), and 41% of
+  shown suggestions fit the sentence (29% with no meaning picked). A
+  sentence model reaches 79% and 55%, but isn't shipped (see How it works).
   The toolbar search has no sentence, so it shows every meaning.
 - Before hand fixes, about 92% of shown words are judged right on held-out
   words; hand fixes cover the ~2,000 most common words, so rarer ones can
@@ -363,6 +337,5 @@ Tuning tips: strength scales live in `scripts/data/intensity-scales.txt`
 Code: MIT ([LICENSE](LICENSE)). Data (index, tagger, context vectors): CC BY-SA 4.0,
 built from WordNet, Moby Thesaurus, OpenSubtitles and Wikipedia frequency
 lists, GloVe, SemCor and the Universal Dependencies English Web Treebank.
-Sentence model: ALBERT and Transformers.js (Apache 2.0), ONNX Runtime (MIT).
 See [DATA-LICENSES.md](DATA-LICENSES.md); the extension shows all of these on
 its credits page.

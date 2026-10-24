@@ -2,8 +2,9 @@
 // place in its sentence, judged by a small masked language model (ALBERT,
 // run locally). The selected word stays in the sentence as a hint, so the
 // model knows which meaning is meant: "a nice (or ___) distinction".
-// Shared by the extension (src/lm/offscreen.js) and the evaluation scripts
-// (scripts/lib/node-lm.mjs); both pass in a transformers.js tokenizer and model.
+// Used at build time only (scripts/lib/node-lm.mjs, for evaluation and for
+// distilling what the model knows into the index); the extension doesn't
+// ship a model. Takes a transformers.js tokenizer and model.
 
 export const MODEL_ID = "albert-large-v2";
 // Words split into more pieces than this aren't judged (they get UNFIT).

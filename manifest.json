@@ -1,15 +1,14 @@
 {
   "manifest_version": 3,
   "name": "Better Words",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Select a word, right-click, and get better words that fit your sentence: stronger, softer, simpler or more formal. Works offline.",
   "minimum_chrome_version": "116",
   "permissions": [
     "contextMenus",
     "activeTab",
     "scripting",
-    "storage",
-    "offscreen"
+    "storage"
   ],
   "optional_host_permissions": [
     "<all_urls>"
@@ -40,14 +39,5 @@
     "32": "icons/icon-32.png",
     "48": "icons/icon-48.png",
     "128": "icons/icon-128.png"
-  },
-  "cross_origin_embedder_policy": {
-    "value": "require-corp"
-  },
-  "cross_origin_opener_policy": {
-    "value": "same-origin"
-  },
-  "content_security_policy": {
-    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
   }
 }

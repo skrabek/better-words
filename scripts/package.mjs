@@ -10,8 +10,8 @@ import { dirname, join, posix } from "node:path";
 import { deflateRawSync } from "node:zlib";
 
 // What ships. Directories are included recursively.
-const INCLUDE = ["manifest.json", "LICENSE", "DATA-LICENSES.md", "icons", "src", "data", "lm"];
-for (const [path, how] of [["data", "npm run build-data"], ["lm", "npm run fetch-lm"]]) {
+const INCLUDE = ["manifest.json", "LICENSE", "DATA-LICENSES.md", "icons", "src", "data"];
+for (const [path, how] of [["data", "npm run build-data"]]) {
   if (!existsSync(path)) {
     console.error(`${path}/ is missing: run ${how} first`);
     process.exit(1);
@@ -54,9 +54,23 @@ for (const file of files.filter((f) => /\.(m?js|html)$/.test(f))) {
     const target = posix.normalize(posix.join(posix.dirname(file), ref));
     if (!shipped.has(target)) problems.push(`${file} refers to ${ref}, which isn't in the package`);
   }
-  // Pages opened by their path in the package ("src/lm/offscreen.html").
+  // Pages opened by their path in the package ("src/popup/popup.html").
   for (const [, path] of text.matchAll(/["'](src\/[^"'\s]+\.html)["']/g)) if (!shipped.has(path)) problems.push(`${file} opens ${path}, which isn't in the package`);
 }
+// Manifest V3 forbids remotely hosted code, and the Web Store's review flags
+// any remote script address in shipped code, even one that's never used.
+// Shipped scripts may contain no http(s) addresses at all (the SVG namespace
+// is a name, not a download); pages may only link out with <a href>.
+for (const file of files.filter((f) => /\.m?js$/.test(f))) {
+  for (const [url] of readFileSync(file, "utf8").matchAll(/https?:\/\/[^\s"'`)]+/g)) {
+    if (!url.startsWith("http://www.w3.org/")) problems.push(`${file} contains a remote address: ${url}`);
+  }
+}
+for (const file of files.filter((f) => f.endsWith(".html"))) {
+  const text = readFileSync(file, "utf8");
+  for (const [, ref] of text.matchAll(/<(?:script|link|img|iframe)[^>]+(?:src|href)="(https?:[^"]+)"/g)) problems.push(`${file} loads from another site: ${ref}`);
+}
+
 if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);

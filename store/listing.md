@@ -38,7 +38,7 @@ REPLACE IN ONE KEYSTROKE
 In a text box or editor, press Enter to swap in the word (Ctrl+Z undoes it). On ordinary page text, Enter copies the word. Arrow keys move through the list; Esc closes it.
 
 PRIVATE AND OFFLINE
-Everything runs on your computer: the word index and a small language model are bundled with the extension. Nothing you select, and nothing about the page, is ever sent anywhere. No account, no ads, no analytics, no network requests.
+Everything runs on your computer: the word index is bundled with the extension. Nothing you select, and nothing about the page, is ever sent anywhere. No account, no ads, no analytics, no network requests.
 
 ALSO
 • Look up words and short phrases ("give up", "point of view")
@@ -76,7 +76,7 @@ suggestion.
 
 **Single purpose:**
 
-> Better Words suggests alternative words for a word or short phrase the user selects on a web page, using a dictionary and a language model bundled with the extension.
+> Better Words suggests alternative words for a word or short phrase the user selects on a web page, using a word index bundled with the extension.
 
 **Permission justifications:**
 
@@ -89,13 +89,9 @@ suggestion.
 - **scripting:** Injects the suggestion panel into that tab (under
   activeTab) so it can read the selected word and the sentence around it,
   and replace the word in a text field when the user asks.
-- **storage:** Saves the user's settings (whether the sentence model is
-  on, whether the optional usage log is on) and, only if the user turns it
-  on, their private usage log. All of it stays in the browser.
-- **offscreen:** Runs the bundled language model in an offscreen document,
-  because the service worker can't. The model checks which suggestions
-  fit the user's sentence. The document closes after 10 minutes without a
-  lookup.
+- **storage:** Saves the user's settings (whether the optional usage log
+  is on) and, only if the user turns it on, their private usage log. All of
+  it stays in the browser.
 - **Host permission (optional, `<all_urls>`):** Requested only if the user
   turns on "Double-click button" in the toolbar popup, and given back when
   they turn it off; it isn't requested at install. It lets a small script
@@ -105,10 +101,12 @@ suggestion.
   reads nothing beyond the double-clicked word until the button is clicked,
   and sends nothing anywhere.
 
-**Remote code:** No, I am not using remote code. (All JavaScript and
-WebAssembly ship in the package. The extension's content security policy
-allows `wasm-unsafe-eval` so the bundled WebAssembly model runtime can
-run; nothing is fetched from the network.)
+**Remote code:** No, I am not using remote code. All of the extension's
+JavaScript ships in the package, unminified, and it fetches nothing from the
+network. (Version 1.0.0 was rejected once, "Blue Argon", because a bundled
+third-party model runtime contained a CDN address; that runtime is no longer
+in the package, and `npm run package` now refuses to build if any shipped
+script contains a remote address.)
 
 **Data usage:** check none of the data types. The extension reads the
 selected word and nearby text to compute suggestions on the device, and

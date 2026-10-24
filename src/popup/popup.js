@@ -2,7 +2,6 @@
 // worker round trip) and offers copy only — there's no selection to replace.
 import { lookup } from "../lookup.js";
 import { isLogging, setLogging, getEntries, clearEntries, logLookup, logOutcome } from "../usage-log.js";
-import { isSentenceModelOn, setSentenceModel } from "../lm/settings.js";
 import { isDoubleClickOn, setDoubleClick } from "../double-click.js";
 
 const style = document.createElement("style");
@@ -79,12 +78,6 @@ isDoubleClickOn().then((on) => (dblclickOn.checked = on));
 dblclickOn.addEventListener("change", () => {
   setDoubleClick(dblclickOn.checked).then((on) => (dblclickOn.checked = on), () => (dblclickOn.checked = !dblclickOn.checked));
 });
-
-// ---------- sentence model ----------
-
-const lmOn = document.getElementById("lm-on");
-isSentenceModelOn().then((on) => (lmOn.checked = on));
-lmOn.addEventListener("change", () => setSentenceModel(lmOn.checked));
 
 // ---------- private usage log ----------
 

@@ -1,21 +1,17 @@
 // Stand-in for the extension runtime on plain pages (the demo and the store
-// screenshot scenes): answers the popover's lookups from the real index,
-// and the sentence model (lm/, npm run fetch-lm) unless the URL has ?lm=0.
+// screenshot scenes): answers the popover's lookups from the real index.
 // Double-clicking a word opens it too, like the extension's opt-in trigger.
 import { lookup } from "../src/lookup.js";
 import { makeSpace } from "../src/senses.js";
-import { loadEngine } from "../src/lm/engine.js";
 
 const ROOT = new URL("../", import.meta.url);
 const get = (path) => fetch(new URL(path, ROOT));
 
-let engine, tagger, space;
-const scoreFit = new URLSearchParams(location.search).get("lm") === "0" ? undefined : (request) => (engine ??= loadEngine()).then((e) => e.fit(request));
+let tagger, space;
 const loaders = {
   loadShard: (id) => get(`data/index/${id.toString(16).padStart(2, "0")}.json`).then((r) => r.json()),
   loadTagger: () => (tagger ??= get("data/tagger.json").then((r) => r.json())),
-  loadSpace: () => (space ??= Promise.all([get("data/context-words.txt").then((r) => r.text()), get("data/context-vectors.bin").then((r) => r.arrayBuffer())]).then(([w, v]) => makeSpace(w, v))),
-  scoreFit
+  loadSpace: () => (space ??= Promise.all([get("data/context-words.txt").then((r) => r.text()), get("data/context-vectors.bin").then((r) => r.arrayBuffer())]).then(([w, v]) => makeSpace(w, v)))
 };
 
 /** The latest lookup's promise, for pages that wait for the popover (window.betterWordsLookup). */
