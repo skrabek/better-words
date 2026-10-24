@@ -58,11 +58,16 @@ Two rejections so far, both fixed:
 A data update: the index gains fit fingerprints, distilled at build time
 from the sentence model, so lookups leave out more suggestions that don't
 fit the sentence (48% of shown suggestions fit, up from 41%). No new
-permissions, no model or runtime in the package, and the listing text and
-images stay as they are.
+permissions, no model or runtime in the package, and the listing text
+stays as it is.
 
 1. Wait for 1.0.1 to be approved.
-2. Upload `dist/better-words-1.1.0.zip` to the same item and submit.
+2. Upload `dist/better-words-1.1.0.zip` to the same item.
+3. Replace `screenshot-3.png`, `screenshot-4.png` and the marquee tile with
+   the re-rendered ones in `store/` (they show 1.1's suggestions: "happy"
+   no longer offers "content", "big" drops "colossal"), and submit.
+4. Once 1.1 is live, publish the website again (step 3 above): its images
+   and copy describe 1.1 ("running for mayor gets campaign, not dash").
 
 ## Every update after launch
 
