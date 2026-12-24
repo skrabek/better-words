@@ -9,7 +9,8 @@
 // permission prompt closes the popup before it could finish.
 
 const SCRIPT_ID = "better-words-double-click";
-const SCRIPT_FILE = "src/content/double-click.js";
+// The page script uses the panel's selection helpers (src/ui/results.js).
+const SCRIPT_FILES = ["src/ui/results.js", "src/content/double-click.js"];
 const ALL_SITES = { origins: ["<all_urls>"] };
 
 export function isDoubleClickOn() {
@@ -34,14 +35,19 @@ export async function setDoubleClick(on) {
  */
 export async function syncDoubleClick({ addToOpenTabs = false } = {}) {
   const on = await isDoubleClickOn();
-  const registered = (await chrome.scripting.getRegisteredContentScripts({ ids: [SCRIPT_ID] })).length > 0;
+  const [registered] = await chrome.scripting.getRegisteredContentScripts({ ids: [SCRIPT_ID] });
+  /** @type {chrome.scripting.RegisteredContentScript} */
+  const script = { id: SCRIPT_ID, js: SCRIPT_FILES, matches: ["<all_urls>"], allFrames: true, runAt: "document_idle", persistAcrossSessions: true };
   if (on && !registered) {
-    await chrome.scripting.registerContentScripts([{ id: SCRIPT_ID, js: [SCRIPT_FILE], matches: ["<all_urls>"], allFrames: true, runAt: "document_idle", persistAcrossSessions: true }]);
+    await chrome.scripting.registerContentScripts([script]);
+  } else if (on && registered.js?.join() !== SCRIPT_FILES.join()) {
+    // Registered by an earlier version with other files.
+    await chrome.scripting.updateContentScripts([script]);
   } else if (!on && registered) {
     await chrome.scripting.unregisterContentScripts({ ids: [SCRIPT_ID] });
   }
   if (on && addToOpenTabs) {
     const tabs = await chrome.tabs.query({});
-    await Promise.all(tabs.map((tab) => chrome.scripting.executeScript({ target: { tabId: tab.id, allFrames: true }, files: [SCRIPT_FILE] }).catch(() => {})));
+    await Promise.all(tabs.map((tab) => chrome.scripting.executeScript({ target: { tabId: tab.id, allFrames: true }, files: SCRIPT_FILES }).catch(() => {})));
   }
 }

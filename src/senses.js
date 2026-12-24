@@ -7,9 +7,8 @@
 // and definition plus, where available, the contexts it appears in across
 // the sense-tagged SemCor corpus. The words around the selection are
 // averaged and compared with each meaning, and the result is weighed
-// against how common each meaning is. When the sentence model is running
-// (scripts/lib/fit.mjs, build-time scripts only), how well each meaning's own suggestions fill the word's
-// slot in the sentence counts too.
+// against how common each meaning is. Build-time scripts can add their own
+// score per meaning (the sentence model: scripts/lib/sentence-model.mjs).
 // Shared by the extension and scripts/lib/senses.mjs (the build).
 
 export const STOPWORDS = new Set(("a an the of to in on at for with by from and or but nor is am are was were be been being it its it's this that these those " +
@@ -23,10 +22,8 @@ export const SENSE_SETTINGS = {
   priorWeight: 1, // how much a meaning's commonness counts against the context
   window: 8, // words on each side that count as context
   drop: 0.1, // suggestions whose meanings have less probability than this are dropped
-  lmWeight: 1.5, // how much the sentence model's fill-in-the-blank scores count
-  lmDrop: -9, // suggestions the sentence model scores below this (log-probability per piece) are dropped
-  lmKeep: 1, // ... except the best-fitting one, so a reading is never emptied (keeping more costs precision)
-  fitDrop: 0 // suggestions whose fit fingerprint (below) scores under this are dropped (tuned by scripts/distill.mjs)
+  fitDrop: 0, // suggestions whose fit fingerprint (below) scores under this are dropped (tuned with scripts/evaluate-context.mjs --tune)
+  keepBest: 1 // ... except the best-fitting one, so a reading is never emptied (keeping more costs precision)
 };
 
 /**
@@ -56,13 +53,13 @@ export function fitScore(print, projected) {
 }
 
 export function decodeVector(base64) {
-  const bytes = typeof atob === "function" ? Uint8Array.from(atob(base64), (c) => c.charCodeAt(0)) : new Uint8Array(Buffer.from(base64, "base64"));
+  const bytes = typeof atob === "function" ? Uint8Array.from(atob(base64), (c) => c.charCodeAt(0)) : new Uint8Array(/** @type {any} */ (globalThis).Buffer.from(base64, "base64"));
   return new Int8Array(bytes.buffer, bytes.byteOffset, bytes.length);
 }
 
 export function encodeVector(int8) {
   const bytes = new Uint8Array(int8.buffer, int8.byteOffset, int8.length);
-  return typeof btoa === "function" ? btoa(String.fromCharCode(...bytes)) : Buffer.from(bytes).toString("base64");
+  return typeof btoa === "function" ? btoa(String.fromCharCode(...bytes)) : /** @type {any} */ (globalThis).Buffer.from(bytes).toString("base64");
 }
 
 /**
@@ -71,7 +68,7 @@ export function encodeVector(int8) {
  * @returns {{ dims: number, index: Map<string, number>, data: Int8Array }}
  */
 export function makeSpace(wordsText, buffer) {
-  const words = wordsText.split("\n");
+  const words = wordsText.split(/\r?\n/);
   return { dims: buffer.byteLength / words.length, index: new Map(words.map((w, i) => [w, i])), data: new Int8Array(buffer) };
 }
 
@@ -104,30 +101,13 @@ export function contextVector(space, left, right, target, baseForms = () => [], 
 }
 
 /**
- * How well each meaning fits the sentence by the sentence model: the best
- * fill-in-the-blank score among the suggestions tagged with that meaning.
- * Returns null when no tagged suggestion was scored.
- * @param {(word: string) => number | undefined} fitOf
- */
-export function senseFits(reading, fitOf) {
-  const best = reading.senses.map(() => -Infinity);
-  for (const [word, mask] of Object.entries(reading.tags || {})) {
-    const fit = fitOf(word);
-    if (fit === undefined) continue;
-    for (let k = 0; k < best.length; k++) if (mask & (1 << k) && fit > best[k]) best[k] = fit;
-  }
-  if (best.every((x) => x === -Infinity)) return null;
-  const worst = Math.min(...best.filter((x) => x > -Infinity));
-  return best.map((x) => (x === -Infinity ? worst : x));
-}
-
-/**
  * Probability of each of a reading's meanings given the context vector
- * and/or the sentence model's per-meaning fits (either may be null).
+ * and/or extra per-meaning scores (log scale; either may be null).
+ * @param {number[] | null} [extra]
  */
-export function senseProbabilities(senses, ctx, settings = SENSE_SETTINGS, fits = null) {
+export function senseProbabilities(senses, ctx, settings = SENSE_SETTINGS, extra = null) {
   const scores = senses.map((s, k) => {
-    let score = settings.priorWeight * Math.log(s.p || 1e-3) + (fits ? settings.lmWeight * fits[k] : 0);
+    let score = settings.priorWeight * Math.log(s.p || 1e-3) + (extra ? extra[k] : 0);
     if (ctx) {
       const v = decodeVector(s.v);
       let dot = 0, norm = 0;
@@ -158,6 +138,6 @@ export function applySenses(words, tags, probs, settings = SENSE_SETTINGS) {
   return words
     .map((w, i) => ({ w, i, p: fit(w) }))
     .filter((x) => x.p >= settings.drop)
-    .sort((a, b) => (b.p >= 0.5) - (a.p >= 0.5) || a.i - b.i)
+    .sort((a, b) => Number(b.p >= 0.5) - Number(a.p >= 0.5) || a.i - b.i)
     .map((x) => x.w);
 }

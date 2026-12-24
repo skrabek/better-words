@@ -97,21 +97,24 @@ export function sentenceTokens(before, word, after) {
 
 /**
  * How likely the selected word is each of our parts of speech, from the
- * sentence around it. Returns null when there's no usable context.
+ * sentence around it, and how likely it is to be a name (part of n: "Bill"
+ * in "I met Bill"). Returns null when there's no usable context.
  * @param {ReturnType<typeof sentenceTokens>} tokens
- * @returns {{ n: number, v: number, a: number, r: number } | null}
+ * @returns {{ n: number, v: number, a: number, r: number, name: number } | null}
  */
-export function posProbabilities(model, { left, target, right }) {
+export function posProbabilities(model, tokens) {
+  const { left, target, right } = tokens;
   if (!left.length && !right.length) return null;
   const scores = tagScores(model, [...left, ...target, ...right])[left.length];
   // Softmax over the tags that map to our parts of speech.
-  const probs = { n: 0, v: 0, a: 0, r: 0 };
+  const probs = { n: 0, v: 0, a: 0, r: 0, name: 0 };
   const max = Math.max(...Object.values(scores), 0);
   let total = 0;
   for (const tag of TAGS) {
     const p = Math.exp(((scores[tag] ?? 0) - max) / model.temperature);
     total += p;
     if (TAG_TO_POS[tag]) probs[TAG_TO_POS[tag]] += p;
+    if (tag === "PROPN") probs.name += p;
   }
   for (const k in probs) probs[k] /= total;
   return probs;

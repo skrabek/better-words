@@ -1,0 +1,18 @@
+{
+  // Type-checks the extension's own JavaScript from its JSDoc comments
+  // (npm run check); nothing is compiled.
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["chrome"],
+    "skipLibCheck": true,
+    // Plain JavaScript with JSDoc where it helps, not a strict TypeScript codebase.
+    "strict": false
+  },
+  "include": ["src/**/*.js", "src/**/*.d.ts"]
+}

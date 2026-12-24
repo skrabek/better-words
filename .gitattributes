@@ -1,4 +1,12 @@
-# Word vectors are raw bytes: never convert line endings.
+# Every text file is LF on every platform. The build and the extension read
+# data files line by line, and a Windows checkout with CRLF once switched off
+# meaning-picking (data/context-words.txt) without any test noticing.
+* text=auto eol=lf
+# Raw bytes: word vectors, images, fonts, archives.
 *.bin binary
-# Hand-edited data parsed line by line: keep LF so a fresh checkout matches.
-scripts/data/*.txt text eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary
+*.zip binary
+*.bz2 binary

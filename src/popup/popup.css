@@ -1,35 +1,106 @@
+/* The toolbar popup. Colours and fonts are the shared tokens (design/tokens.mjs);
+   they're here as well as in src/ui/results.js so the first paint is styled. */
+/* tokens:start (npm run tokens; source: design/tokens.mjs) */
+:root {
+  --bw-bg: #ffffff; /* paper */
+  --bw-surface: #ffffff; /* paper */
+  --bw-chip: #e9edf2; /* neutral/100 */
+  --bw-chip-hover: #d7dae0; /* neutral/200 */
+  --bw-fg: #1f2125; /* neutral/950 */
+  --bw-muted: #606368; /* neutral/600 */
+  --bw-border: #d7dae0; /* neutral/200 */
+  --bw-accent: #2b6ef2; /* blue/500 */
+  --bw-accent-hover: #1758e1; /* blue/600 */
+  --bw-accent-active: #1747b8; /* blue/700 */
+  --bw-accent-fg: #ffffff; /* paper */
+  --bw-link: #2b6ef2; /* blue/500 */
+  --bw-focus: #2b6ef2; /* blue/500 */
+  --bw-tint: #e7ecf7; /* blue/100 */
+  --bw-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bw-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bw-bg: #1f2125; /* neutral/950 */
+    --bw-surface: #2c2e33; /* neutral/900 */
+    --bw-chip: #3b3e42; /* neutral/800 */
+    --bw-chip-hover: #4e5155; /* neutral/700 */
+    --bw-fg: #f3f7fc; /* neutral/50 */
+    --bw-muted: #bcbec4; /* neutral/300 */
+    --bw-border: #3b3e42; /* neutral/800 */
+    --bw-accent: #2b6ef2; /* blue/500 */
+    --bw-accent-hover: #1758e1; /* blue/600 */
+    --bw-accent-active: #1747b8; /* blue/700 */
+    --bw-accent-fg: #ffffff; /* paper */
+    --bw-link: #6d9af3; /* blue/400 */
+    --bw-focus: #6d9af3; /* blue/400 */
+    --bw-tint: #14223b; /* blue/950 */
+  }
+}
+/* tokens:end */
 body {
   width: 340px;
   margin: 0;
   padding: 10px;
   background: var(--bw-bg);
   color: var(--bw-fg);
-  font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font: 13px/1.4 var(--bw-font);
 }
+kbd { font: 11px/1 var(--bw-mono); padding: 2px 4px; border: 1px solid var(--bw-border); border-radius: 4px; background: var(--bw-surface); color: var(--bw-fg); white-space: nowrap; }
+a { color: var(--bw-link); }
+a:focus-visible, summary:focus-visible, .switch:focus-visible { outline: 2px solid var(--bw-focus); outline-offset: 2px; border-radius: 4px; }
+
+/* The search box, with the clear button drawn in the same colours. */
 #word {
   box-sizing: border-box;
   width: 100%;
   padding: 8px 10px;
   border: 1px solid var(--bw-border);
   border-radius: 8px;
-  background: var(--bw-chip);
+  background: var(--bw-surface);
   color: var(--bw-fg);
   font: inherit;
   font-size: 14px;
 }
-#word:focus-visible { outline: 2px solid var(--bw-accent); outline-offset: 1px; }
+#word::placeholder { color: var(--bw-muted); }
+#word:focus-visible { outline: 2px solid var(--bw-focus); outline-offset: 1px; }
+#word::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  width: 14px; height: 14px; cursor: pointer;
+  background: var(--bw-muted);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
 #results:not(:empty) { margin-top: 10px; }
 /* In the popup the panel sits flat on the page rather than floating. */
 #results .bw { width: 100%; max-height: 380px; box-shadow: none; }
-.about { margin: 10px 2px 0; color: var(--bw-muted); font-size: 12px; }
-.about kbd { font: 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 2px 4px; border: 1px solid var(--bw-border); border-radius: 4px; color: var(--bw-fg); }
-.about a { color: var(--bw-accent); }
-.log { margin: 10px 2px 0; font-size: 12px; color: var(--bw-muted); }
-.log summary { cursor: pointer; color: var(--bw-fg); }
-.log summary:focus-visible, .log button:focus-visible, .log input:focus-visible { outline: 2px solid var(--bw-accent); outline-offset: 2px; }
-.log-toggle { display: flex; gap: 6px; align-items: center; margin-top: 8px; color: var(--bw-fg); }
-.log .hint { margin: 6px 0; }
-.log-actions { display: flex; gap: 6px; align-items: center; margin: 6px 0 0; }
-.log-actions span { flex: 1; }
-.log button { font: inherit; padding: 2px 10px; border-radius: 6px; border: 1px solid var(--bw-border); background: var(--bw-chip); color: var(--bw-fg); cursor: pointer; }
-.log button:disabled { opacity: 0.5; cursor: default; }
+/* Before a search, a line on how to use it on pages; after one, the results take its place. */
+.help { margin: 10px 2px 0; color: var(--bw-muted); font-size: 12px; }
+.help[hidden] { display: none; }
+
+.setting { margin: 12px 0 0; padding: 10px 0 0; border-top: 1px solid var(--bw-border); }
+.setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.setting-name { font-weight: 600; }
+.setting-hint { margin: 4px 0 0; color: var(--bw-muted); font-size: 12px; }
+.setting-more { margin-top: 4px; font-size: 12px; color: var(--bw-muted); }
+.setting-more summary { cursor: pointer; color: var(--bw-link); width: max-content; }
+.setting-more p { margin: 6px 0 0; }
+
+/* A switch, from a checkbox (role="switch"). */
+.switch {
+  -webkit-appearance: none; appearance: none; flex: none; position: relative; margin: 0;
+  width: 34px; height: 20px; border-radius: 999px; cursor: pointer;
+  background: var(--bw-chip-hover); border: 1px solid var(--bw-border);
+  transition: background 120ms;
+}
+.switch::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--bw-surface); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); transition: transform 120ms;
+}
+.switch:checked { background: var(--bw-accent); border-color: var(--bw-accent); }
+.switch:checked:hover { background: var(--bw-accent-hover); }
+.switch:checked::after { transform: translateX(14px); background: var(--bw-accent-fg); }
+@media (prefers-reduced-motion: reduce) { .switch, .switch::after { transition: none; } }
+
+.foot { margin: 12px 2px 0; font-size: 12px; }

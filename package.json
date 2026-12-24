@@ -13,15 +13,21 @@
     "icons": "node scripts/make-icons.mjs",
     "demo": "node scripts/demo-server.mjs",
     "package": "node scripts/package.mjs",
-    "test": "node --test \"tests/*.test.mjs\"",
+    "test": "node --test \"tests/*.test.mjs\" && npm run check && npm run lint",
     "fetch-lm": "node scripts/fetch-lm.mjs",
     "smoke": "node scripts/smoke-extension.mjs",
-    "build-site": "node scripts/build-site.mjs"
+    "build-site": "node scripts/build-site.mjs",
+    "tokens": "node scripts/build-tokens.mjs",
+    "check": "tsc -p tsconfig.json",
+    "lint": "eslint ."
   },
   "license": "MIT",
   "devDependencies": {
-    "@huggingface/transformers": "3.8.1",
-    "linkedom": "0.18.13",
+    "@eslint/js": "10.0.1",
+    "@types/chrome": "0.3.6",
+    "eslint": "10.13.0",
+    "globals": "17.13.0",
+    "typescript": "7.0.2",
     "wordnet-db": "3.1.14"
   }
 }

@@ -1,11 +1,11 @@
 {
-  "built": "2026-10-24",
+  "built": "2026-10-26",
   "contextSpace": {
     "words": 40000,
     "dims": 300
   },
-  "headwords": 23443,
-  "readings": 27039,
+  "headwords": 23444,
+  "readings": 27040,
   "fitPrints": {
     "readings": 13097,
     "suggestions": 26902

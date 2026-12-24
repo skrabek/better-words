@@ -46,7 +46,7 @@ function senseKeyIndex() {
   const require = createRequire(import.meta.url);
   const file = join(dirname(require.resolve("wordnet-db/package.json")), "dict", "index.sense");
   const index = new Map();
-  for (const line of readFileSync(file, "utf8").split("\n")) {
+  for (const line of readFileSync(file, "utf8").split(/\r?\n/)) {
     const [key, offset] = line.split(" ");
     if (key) index.set(key, `${{ 1: "n", 2: "v", 3: "a", 4: "r", 5: "a" }[key.split("%")[1][0]]}:${offset}`);
   }

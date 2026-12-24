@@ -7,6 +7,8 @@
 // ship a model. Takes a transformers.js tokenizer and model.
 
 export const MODEL_ID = "albert-large-v2";
+// The runtime that runs it, installed into lm/ by npm run fetch-lm.
+export const RUNTIME = "@huggingface/transformers@3.8.1";
 // Words split into more pieces than this aren't judged (they get UNFIT).
 const MAX_PIECES = 3;
 // Words of context kept on each side; the model reads up to 512 pieces.

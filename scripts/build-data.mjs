@@ -6,7 +6,7 @@
 // scripts/lib/ranking.mjs (tuned with scripts/evaluate.mjs).
 //
 // Usage: npm run build-data   (downloads sources into data-src/ on first run)
-import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { ensureSources, loadLexicon, SOURCES, vectorVocabulary } from "./lib/lexicon.mjs";
 import { ensureVectors, loadVectorTable, VECTORS } from "./lib/vectors.mjs";
 import { buildSpace, senseData, semcorContexts, SPACE } from "./lib/senses.mjs";
@@ -88,7 +88,9 @@ rmSync(`${OUT}/index`, { recursive: true, force: true });
 mkdirSync(`${OUT}/index`, { recursive: true });
 let bytes = 0;
 shards.forEach((shard, i) => {
-  const json = JSON.stringify(shard);
+  // One headword per line, sorted: a rebuild's diff shows which words
+  // changed, and git stores each new version as a small delta.
+  const json = `{\n${Object.keys(shard).sort().map((w) => `${JSON.stringify(w)}:${JSON.stringify(shard[w])}`).join(",\n")}\n}\n`;
   bytes += json.length;
   writeFileSync(`${OUT}/index/${i.toString(16).padStart(2, "0")}.json`, json);
 });

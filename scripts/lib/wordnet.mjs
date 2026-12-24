@@ -16,7 +16,7 @@ const FILES = { n: "noun", v: "verb", a: "adj", r: "adv" };
 export const posOf = (ssType) => (ssType === "s" ? "a" : ssType);
 
 function lines(file) {
-  return readFileSync(join(DICT, file), "utf8").split("\n").filter((l) => l && !l.startsWith("  "));
+  return readFileSync(join(DICT, file), "utf8").split(/\r?\n/).filter((l) => l && !l.startsWith("  "));
 }
 
 /**

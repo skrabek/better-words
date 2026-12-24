@@ -19,8 +19,10 @@ const cache = useCache && existsSync(CACHE) ? JSON.parse(readFileSync(CACHE, "ut
 let lm = null, dirty = false;
 
 async function load() {
-  if (!existsSync(fileURLToPath(new URL(`lm/${MODEL_ID}/config.json`, ROOT)))) throw new Error("The sentence model is missing: run npm run fetch-lm");
-  const { AutoTokenizer, AutoModelForMaskedLM, env } = await import("@huggingface/transformers");
+  // Both the model and its runtime live in lm/ (npm run fetch-lm), outside the project's own dependencies.
+  const runtime = new URL("lm/node_modules/@huggingface/transformers/dist/transformers.node.mjs", ROOT);
+  if (!existsSync(fileURLToPath(new URL(`lm/${MODEL_ID}/config.json`, ROOT))) || !existsSync(fileURLToPath(runtime))) throw new Error("The sentence model is missing: run npm run fetch-lm");
+  const { AutoTokenizer, AutoModelForMaskedLM, env } = await import(runtime.href);
   env.allowRemoteModels = false;
   env.localModelPath = fileURLToPath(new URL("lm/", ROOT));
   // LM_THREADS limits ONNX Runtime's threads, for running several at once.

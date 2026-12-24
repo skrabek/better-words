@@ -5,8 +5,7 @@ images in this folder are rendered by `node scripts/store-assets.mjs`.
 
 ## Package
 
-Upload `dist/better-words-<version>.zip` from `npm run package` (run
-`npm run fetch-lm` first; the script refuses to build without the model).
+Upload `dist/better-words-<version>.zip` from `npm run package`.
 
 ## Store listing tab
 
@@ -45,7 +44,6 @@ ALSO
 • A search box in the toolbar button for any word
 • Optional: a one-click button whenever you double-click a word
 • Light and dark mode, full keyboard support
-• An optional private usage log you can export to see how it does on your own writing (off by default; it never leaves your browser)
 
 Built from open language data. Full credits and licenses are in the extension.
 
@@ -89,9 +87,6 @@ suggestion.
 - **scripting:** Injects the suggestion panel into that tab (under
   activeTab) so it can read the selected word and the sentence around it,
   and replace the word in a text field when the user asks.
-- **storage:** Saves the user's settings (whether the optional usage log
-  is on) and, only if the user turns it on, their private usage log. All of
-  it stays in the browser.
 - **Host permission (optional, `<all_urls>`):** Requested only if the user
   turns on "Double-click button" in the toolbar popup, and given back when
   they turn it off; it isn't requested at install. It lets a small script
@@ -110,9 +105,7 @@ script contains a remote address.)
 
 **Data usage:** check none of the data types. The extension reads the
 selected word and nearby text to compute suggestions on the device, and
-never transmits it, so nothing is collected in the Web Store's sense.
-The optional usage log is stored only in the user's browser and is only
-exported when the user clicks Export.
+never transmits it or stores it, so nothing is collected in the Web Store's sense.
 
 Then tick all three certifications (not sold to third parties, not used
 for unrelated purposes, not used for creditworthiness or lending).

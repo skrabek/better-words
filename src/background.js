@@ -4,14 +4,18 @@
 // nothing about the page or selection leaves the browser.
 import { lookup } from "./lookup.js";
 import { makeSpace } from "./senses.js";
-import { logLookup, logOutcome } from "./usage-log.js";
 import { isDoubleClickOn, syncDoubleClick } from "./double-click.js";
+import { focusedFrame } from "./frames.js";
 
 const MENU_ID = "better-words";
 const CONTENT_FILES = ["src/ui/results.js", "src/content/popover.js"];
 
 chrome.runtime.onInstalled.addListener(() => {
-  chrome.contextMenus.create({ id: MENU_ID, title: "Find better words", contexts: ["selection", "editable"] });
+  // Menus outlive the service worker, and a Chrome update fires this too:
+  // start from none, so the item is never created twice.
+  chrome.contextMenus.removeAll(() => {
+    chrome.contextMenus.create({ id: MENU_ID, title: "Find better words", contexts: ["selection", "editable"] });
+  });
 });
 
 // Shards are small (≤ ~31 KB); keep the ones we've read while the worker lives.
@@ -86,9 +90,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
 chrome.commands.onCommand.addListener(async (command, tab) => {
   if (command !== "find-better-words") return;
   tab ??= (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
-  // The shortcut doesn't say which frame has focus; the top frame covers
-  // almost every case (the context menu handles frames precisely).
-  if (tab?.id !== undefined) openPopover(tab.id, [0]);
+  if (tab?.id !== undefined) openPopover(tab.id, [await focusedFrame(tab.id)]);
 });
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -103,14 +105,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (sender.tab?.id !== undefined) isDoubleClickOn().then((on) => on && openPopover(sender.tab.id, [sender.frameId ?? 0], "double-click"));
     return false;
   }
-  if (message?.type === "better-words:outcome") {
-    logOutcome(message.id, message.outcome);
-    return false;
-  }
   if (message?.type !== "better-words:lookup") return false;
   lookup(message.text, { before: message.before, after: message.after }, { loadShard, loadTagger, loadSpace, loadFitBasis })
-    // The private usage log (off unless turned on in the popup).
-    .then(async (result) => ({ ...result, logId: await logLookup({ ...message, source: "page" }, result) }))
     .then(sendResponse, (error) => sendResponse({ error: `Lookup failed: ${error.message}` }));
   return true; // respond asynchronously
 });

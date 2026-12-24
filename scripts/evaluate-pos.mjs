@@ -9,9 +9,10 @@
 //        reading weight), and --split dev to use the dev sentences (for
 //        tuning) instead of the test sentences
 import { TREEBANK, readTreebank } from "./lib/treebank.mjs";
-import { lookup, TAGGER_WEIGHT, LM_READING_WEIGHT } from "../src/lookup.js";
+import { lookup, TAGGER_WEIGHT } from "../src/lookup.js";
 import { TAG_TO_POS, CONTEXT_CHARS } from "../src/tagger.js";
 import { loaders } from "./lib/node-loaders.mjs";
+import { LM_SETTINGS, modelJudge } from "./lib/sentence-model.mjs";
 
 const { loadShard, loadTagger } = loaders;
 const lm = process.argv.includes("--lm") ? await import("./lib/node-lm.mjs") : null;
@@ -35,7 +36,7 @@ async function run(label, options) {
   for (const c of cases) {
     const context = options.context ? { before: c.before, after: c.after } : {};
     const result = options.lmWeight !== undefined
-      ? await lookup(c.word, context, { ...loaders, scoreFit: lm.scoreFit }, { taggerWeight: options.weight, lmReadingWeight: options.lmWeight })
+      ? await lookup(c.word, context, { ...loaders, judge: modelJudge(lm.scoreFit, { ...LM_SETTINGS, readingWeight: options.lmWeight }) }, { taggerWeight: options.weight })
       : await lookup(c.word, context, { loadShard, loadTagger: options.tagger ? loadTagger : undefined }, { taggerWeight: options.weight, senses: false });
     const got = result.readings?.[0].pos ?? "none"; // "none": taken for a function word
     if (got === c.want) right++;
@@ -50,7 +51,7 @@ console.log(`${cases.length} ambiguous words in the treebank's ${split} sentence
 await run("No context (most common)", {});
 await run("Neighbouring-word rules", { context: true });
 await run(`Tagger (weight ${TAGGER_WEIGHT})`, { context: true, tagger: true, weight: TAGGER_WEIGHT });
-if (lm) await run(`+ sentence model (${LM_READING_WEIGHT})`, { context: true, tagger: true, weight: TAGGER_WEIGHT, lmWeight: LM_READING_WEIGHT });
+if (lm) await run(`+ sentence model (${LM_SETTINGS.readingWeight})`, { context: true, tagger: true, weight: TAGGER_WEIGHT, lmWeight: LM_SETTINGS.readingWeight });
 if (process.argv.includes("--search")) {
   if (lm) for (const lmWeight of [0, 0.25, 0.5, 1, 1.5, 2, 3]) await run(`  model weight ${lmWeight}`, { context: true, tagger: true, weight: TAGGER_WEIGHT, lmWeight });
   else for (const weight of [2, 4, 6, 8, 12, 20]) await run(`  weight ${weight}`, { context: true, tagger: true, weight });

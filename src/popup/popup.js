@@ -1,15 +1,15 @@
 // Toolbar popup: look up a typed word. Reads the index directly (no service
 // worker round trip) and offers copy only — there's no selection to replace.
 import { lookup } from "../lookup.js";
-import { isLogging, setLogging, getEntries, clearEntries, logLookup, logOutcome } from "../usage-log.js";
 import { isDoubleClickOn, setDoubleClick } from "../double-click.js";
 
 const style = document.createElement("style");
 style.textContent = BetterWordsUI.STYLES;
 document.head.append(style);
 
-const input = document.getElementById("word");
+const input = /** @type {HTMLInputElement} */ (document.getElementById("word"));
 const results = document.getElementById("results");
+const help = document.getElementById("help");
 const loadShard = (id) => fetch(`../../data/index/${id.toString(16).padStart(2, "0")}.json`).then((r) => r.json());
 
 globalThis.chrome?.commands?.getAll().then((commands) => {
@@ -17,23 +17,67 @@ globalThis.chrome?.commands?.getAll().then((commands) => {
   if (shortcut) document.getElementById("shortcut").textContent = shortcut;
 });
 
+// ---------- "Did you mean …?" ----------
+
+// The 40,000 most common words (most common first), loaded on the first
+// search that finds nothing.
+let common = null;
+const commonWords = () => (common ??= fetch("../../data/context-words.txt").then((r) => r.text()).then((t) => new Map(t.split(/\r?\n/).map((w, i) => [w, i]))));
+
+/** Every word one edit away (a letter deleted, swapped, changed or added). */
+function edits(word) {
+  const out = new Set();
+  const letters = "abcdefghijklmnopqrstuvwxyz";
+  for (let i = 0; i <= word.length; i++) {
+    const [a, b] = [word.slice(0, i), word.slice(i)];
+    if (b) out.add(a + b.slice(1));
+    if (b.length > 1) out.add(a + b[1] + b[0] + b.slice(2));
+    for (const c of letters) {
+      if (b) out.add(a + c + b.slice(1));
+      out.add(a + c + b);
+    }
+  }
+  out.delete(word);
+  return out;
+}
+
+/** Common words spelled almost like `text` that have suggestions, most common first. */
+async function spellings(text) {
+  const word = text.trim().toLowerCase();
+  if (!/^[a-z]{3,}$/.test(word)) return [];
+  const rank = await commonWords();
+  const known = (set) => [...set].filter((w) => rank.has(w)).sort((a, b) => rank.get(a) - rank.get(b));
+  let found = known(edits(word));
+  if (!found.length && word.length >= 5) found = known(new Set([...edits(word)].flatMap((w) => [...edits(w)])));
+  const out = [];
+  for (const w of found.slice(0, 12)) {
+    if (!(await lookup(w, {}, { loadShard })).error) out.push(w);
+    if (out.length === 4) break;
+  }
+  return out;
+}
+
+// ---------- results ----------
+
 let state = null;
 let request = 0;
 
 function draw(focus = false) {
+  help.hidden = Boolean(state);
   if (!state) return results.replaceChildren();
   const view = BetterWordsUI.render(results, state, {
     onReading(i) { state.readingIndex = i; state.status = null; draw(true); },
     onClose() {},
+    onSearch(word) { input.value = word; search(word, true); },
     async onPick(word) {
-      await navigator.clipboard.writeText(word);
-      const reading = state.result.readings?.[state.readingIndex];
-      state.logId ??= await logLookup({ text: input.value, source: "popup" }, state.result);
-      await logOutcome(state.logId, { action: "copy", word, group: reading?.groups.find((g) => g.words.includes(word))?.keys.join("+"), reading: reading && `${reading.lemma}|${reading.pos}` });
-      refreshLog();
-      state.status = { text: `Copied “${word}”` };
+      try {
+        await navigator.clipboard.writeText(word);
+        state.status = { text: `Copied “${word}”` };
+      } catch {
+        state.status = { text: `Couldn't copy “${word}”` };
+      }
       draw();
-      results.querySelector(".bw-chip")?.focus();
+      /** @type {HTMLElement | null} */ (results.querySelector(".bw-chip"))?.focus();
     }
   });
   // The popup isn't a dialog; the panel is just a results region here.
@@ -46,9 +90,15 @@ function draw(focus = false) {
 async function search(text, focusResults) {
   const id = ++request;
   if (!text.trim()) { state = null; return draw(); }
-  const result = await lookup(text, {}, { loadShard });
+  let result;
+  try {
+    result = await lookup(text, {}, { loadShard });
+    if (result.error && /^No suggestions/.test(result.error)) result.alternatives = await spellings(text);
+  } catch {
+    result = { error: "Couldn't load suggestions. Close this and try again.", original: text.trim() };
+  }
   if (id !== request) return; // a newer search finished first
-  state = { result, readingIndex: 0, canReplace: false, pageText: false, showClose: false, status: null };
+  state = { result, readingIndex: 0, canReplace: false, pageText: false, showClose: false, showTitle: false, status: null };
   draw(focusResults);
 }
 
@@ -57,58 +107,22 @@ input.addEventListener("input", () => {
   clearTimeout(timer);
   timer = setTimeout(() => search(input.value, false), 120);
 });
-document.getElementById("search").addEventListener("submit", async (event) => {
+document.getElementById("search").addEventListener("submit", (event) => {
   event.preventDefault();
   clearTimeout(timer);
-  await search(input.value, true);
-  // Only deliberate searches are logged, not every keystroke.
-  if (state) { state.logId = await logLookup({ text: input.value, source: "popup" }, state.result); refreshLog(); }
+  search(input.value, true);
 });
 // Down arrow from the box jumps into the results.
 input.addEventListener("keydown", (event) => {
-  if (event.key === "ArrowDown") { event.preventDefault(); results.querySelector(".bw-chip[tabindex='0']")?.focus(); }
+  if (event.key === "ArrowDown") { event.preventDefault(); /** @type {HTMLElement | null} */ (results.querySelector(".bw-chip[tabindex='0'], .bw-chip"))?.focus(); }
 });
 
 // ---------- double-click to open ----------
 
-const dblclickOn = document.getElementById("dblclick-on");
+const dblclickOn = /** @type {HTMLInputElement} */ (document.getElementById("dblclick-on"));
 isDoubleClickOn().then((on) => (dblclickOn.checked = on));
 // Asking for site access must happen straight from the click. Chrome's
 // prompt may close this popup; the service worker finishes the setup.
 dblclickOn.addEventListener("change", () => {
   setDoubleClick(dblclickOn.checked).then((on) => (dblclickOn.checked = on), () => (dblclickOn.checked = !dblclickOn.checked));
 });
-
-// ---------- private usage log ----------
-
-const logOn = document.getElementById("log-on");
-const logCount = document.getElementById("log-count");
-const exportButton = document.getElementById("log-export");
-const clearButton = document.getElementById("log-clear");
-
-async function refreshLog() {
-  const [on, entries] = await Promise.all([isLogging(), getEntries()]);
-  logOn.checked = on;
-  logCount.textContent = `${entries.length} ${entries.length === 1 ? "lookup" : "lookups"} logged`;
-  exportButton.disabled = clearButton.disabled = entries.length === 0;
-}
-
-logOn.addEventListener("change", async () => { await setLogging(logOn.checked); refreshLog(); });
-
-exportButton.addEventListener("click", async () => {
-  const entries = await getEntries();
-  const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), version: chrome.runtime.getManifest().version, entries }, null, 2)], { type: "application/json" });
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = `better-words-log-${new Date().toISOString().slice(0, 10)}.json`;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
-});
-
-clearButton.addEventListener("click", async () => {
-  if (!confirm("Delete every logged lookup? This can't be undone.")) return;
-  await clearEntries();
-  refreshLog();
-});
-
-refreshLog();

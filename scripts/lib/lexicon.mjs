@@ -30,7 +30,7 @@ export async function ensureSources(sources = SOURCES) {
 function loadCounts(file) {
   const counts = new Map();
   let total = 0;
-  for (const line of readFileSync(`${SRC}/${file}`, "utf8").split("\n")) {
+  for (const line of readFileSync(`${SRC}/${file}`, "utf8").split(/\r?\n/)) {
     const [word, count] = line.trim().split(" ");
     if (!word || !count) continue;
     const key = word.toLowerCase();

@@ -3,28 +3,30 @@
 <head>
   <meta charset="utf-8">
   <title>Better Words</title>
-  <link rel="stylesheet" href="popup.css">
   <script src="../ui/results.js"></script>
+  <link rel="stylesheet" href="popup.css">
   <script type="module" src="popup.js"></script>
 </head>
 <body class="bw-root">
   <form id="search" role="search">
     <label for="word" class="bw-sr">Word to look up</label>
-    <input id="word" type="search" placeholder="Type a word…" autocomplete="off" spellcheck="false" autofocus>
+    <input id="word" type="search" placeholder="Look up a word…" autocomplete="off" spellcheck="false" autofocus>
   </form>
   <div id="results"></div>
-  <p class="about">Works offline. Select a word on any page and right-click → <strong>Find better words</strong>, or press <kbd id="shortcut">Alt+Shift+W</kbd>.</p>
-  <details class="log">
-    <summary>Double-click button</summary>
-    <label class="log-toggle"><input type="checkbox" id="dblclick-on"> Show a “Better words” button when I double-click a word</label>
-    <p class="hint">This needs a small script on every site, so Chrome will ask you to allow “Read and change all your data on all websites”. The script only listens for double-clicks. It checks the word you double-clicked against Better Words' own index, on this computer, and shows the button only if there are suggestions. Nothing else is read until you click the button, and if you ignore it, it goes away. Turning this off removes the access.</p>
-  </details>
-  <details class="log">
-    <summary>Private usage log</summary>
-    <label class="log-toggle"><input type="checkbox" id="log-on"> Keep a log of my lookups on this computer</label>
-    <p class="hint">Saves each word you look up, its sentence, and what you chose — so you can see how Better Words does on your own writing. It never leaves this browser unless you export it. Leave it off if you work with private text.</p>
-    <p class="log-actions"><span id="log-count" role="status"></span> <button type="button" id="log-export">Export</button> <button type="button" id="log-clear">Clear</button></p>
-  </details>
-  <p class="about"><a href="../credits/credits.html" target="_blank" rel="noopener">Credits and licenses</a></p>
+  <p class="help" id="help">On any page, select a word and press <kbd id="shortcut">Alt+Shift+W</kbd>, or right-click it and choose <strong>Find better words</strong>.</p>
+
+  <section class="setting" aria-labelledby="dblclick-label">
+    <div class="setting-row">
+      <span id="dblclick-label" class="setting-name">Button on double-click</span>
+      <input type="checkbox" role="switch" id="dblclick-on" class="switch" aria-labelledby="dblclick-label" aria-describedby="dblclick-hint">
+    </div>
+    <p id="dblclick-hint" class="setting-hint">Double-click a word and a small “Better words” button appears beside it.</p>
+    <details class="setting-more">
+      <summary>What this allows</summary>
+      <p>Chrome will ask to let Better Words “read and change all your data on all websites”, because the button needs a small script on every page. That script only listens for double-clicks and checks the word against Better Words’ own index, on this computer. Nothing else is read unless you click the button. Turning this off removes the access.</p>
+    </details>
+  </section>
+
+  <footer class="foot"><a href="../credits/credits.html" target="_blank" rel="noopener">Credits and licenses</a></footer>
 </body>
 </html>

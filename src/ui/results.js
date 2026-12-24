@@ -1,29 +1,72 @@
 // The results panel, shared by the in-page popover (inside a closed shadow
 // root) and the toolbar popup. A classic script, not a module, because
 // content scripts injected with chrome.scripting can't be modules. Exposes
-// globalThis.BetterWordsUI = { STYLES, render }.
+// globalThis.BetterWordsUI = { STYLES, render, ...selection helpers }.
 (() => {
   if (globalThis.BetterWordsUI) return;
 
   const STYLES = `
+/* tokens:start (npm run tokens; source: design/tokens.mjs) */
 :host, body.bw-root {
-  --bw-bg: #ffffff; --bw-fg: #1f2328; --bw-muted: #59636e; --bw-border: #d1d9e0;
-  --bw-chip: #f6f8fa; --bw-chip-hover: #eaeef2; --bw-accent: #0969da; --bw-accent-fg: #ffffff;
-  --bw-shadow: 0 8px 28px rgba(31, 35, 40, 0.18), 0 1px 3px rgba(31, 35, 40, 0.12);
+  --bw-bg: #ffffff; /* paper */
+  --bw-surface: #ffffff; /* paper */
+  --bw-chip: #e9edf2; /* neutral/100 */
+  --bw-chip-hover: #d7dae0; /* neutral/200 */
+  --bw-fg: #1f2125; /* neutral/950 */
+  --bw-muted: #606368; /* neutral/600 */
+  --bw-border: #d7dae0; /* neutral/200 */
+  --bw-accent: #2b6ef2; /* blue/500 */
+  --bw-accent-hover: #1758e1; /* blue/600 */
+  --bw-accent-active: #1747b8; /* blue/700 */
+  --bw-accent-fg: #ffffff; /* paper */
+  --bw-link: #2b6ef2; /* blue/500 */
+  --bw-focus: #2b6ef2; /* blue/500 */
+  --bw-tint: #e7ecf7; /* blue/100 */
+  --bw-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bw-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
-  :host, body.bw-root {
-    --bw-bg: #1c2128; --bw-fg: #e6edf3; --bw-muted: #9198a1; --bw-border: #3d444d;
-    --bw-chip: #262c36; --bw-chip-hover: #2f3742; --bw-accent: #4493f8; --bw-accent-fg: #0d1117;
-    --bw-shadow: 0 8px 28px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.4);
+  :host(:not([data-theme="light"])), body.bw-root {
+    --bw-bg: #1f2125; /* neutral/950 */
+    --bw-surface: #2c2e33; /* neutral/900 */
+    --bw-chip: #3b3e42; /* neutral/800 */
+    --bw-chip-hover: #4e5155; /* neutral/700 */
+    --bw-fg: #f3f7fc; /* neutral/50 */
+    --bw-muted: #bcbec4; /* neutral/300 */
+    --bw-border: #3b3e42; /* neutral/800 */
+    --bw-accent: #2b6ef2; /* blue/500 */
+    --bw-accent-hover: #1758e1; /* blue/600 */
+    --bw-accent-active: #1747b8; /* blue/700 */
+    --bw-accent-fg: #ffffff; /* paper */
+    --bw-link: #6d9af3; /* blue/400 */
+    --bw-focus: #6d9af3; /* blue/400 */
+    --bw-tint: #14223b; /* blue/950 */
   }
 }
+:host([data-theme="dark"]) {
+  --bw-bg: #1f2125; /* neutral/950 */
+  --bw-surface: #2c2e33; /* neutral/900 */
+  --bw-chip: #3b3e42; /* neutral/800 */
+  --bw-chip-hover: #4e5155; /* neutral/700 */
+  --bw-fg: #f3f7fc; /* neutral/50 */
+  --bw-muted: #bcbec4; /* neutral/300 */
+  --bw-border: #3b3e42; /* neutral/800 */
+  --bw-accent: #2b6ef2; /* blue/500 */
+  --bw-accent-hover: #1758e1; /* blue/600 */
+  --bw-accent-active: #1747b8; /* blue/700 */
+  --bw-accent-fg: #ffffff; /* paper */
+  --bw-link: #6d9af3; /* blue/400 */
+  --bw-focus: #6d9af3; /* blue/400 */
+  --bw-tint: #14223b; /* blue/950 */
+}
+/* tokens:end */
+:host, body.bw-root { --bw-shadow: 0 8px 28px rgba(0, 0, 0, 0.2), 0 1px 3px rgba(0, 0, 0, 0.14); }
 .bw {
   all: initial; box-sizing: border-box; display: flex; flex-direction: column;
   width: 320px; max-width: calc(100vw - 16px); max-height: min(400px, calc(100vh - 16px));
-  background: var(--bw-bg); color: var(--bw-fg); border: 1px solid var(--bw-border); border-radius: 10px;
-  box-shadow: var(--bw-shadow); font: 13px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bw-surface); color: var(--bw-fg); border: 1px solid var(--bw-border); border-radius: 10px;
+  box-shadow: var(--bw-shadow); font: 13px/1.35 var(--bw-font);
 }
 .bw *, .bw *::before, .bw *::after { box-sizing: border-box; }
 .bw-head { display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 12px; border-bottom: 1px solid var(--bw-border); }
@@ -32,7 +75,8 @@
 .bw-close:hover { background: var(--bw-chip-hover); color: var(--bw-fg); }
 .bw-readings { display: flex; gap: 2px; flex-shrink: 0; }
 .bw-reading { all: unset; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--bw-border); color: var(--bw-muted); font-size: 11px; line-height: 16px; cursor: pointer; }
-.bw-reading[aria-pressed="true"] { background: var(--bw-fg); border-color: var(--bw-fg); color: var(--bw-bg); }
+.bw-reading:hover { background: var(--bw-chip); color: var(--bw-fg); }
+.bw-reading[aria-pressed="true"] { background: var(--bw-fg); border-color: var(--bw-fg); color: var(--bw-surface); }
 .bw-body { overflow-y: auto; padding: 4px 12px 6px; }
 .bw-group { display: grid; grid-template-columns: 72px 1fr; gap: 8px; align-items: start; padding: 4px 0; }
 .bw-group + .bw-group { border-top: 1px solid var(--bw-chip); }
@@ -41,14 +85,17 @@
 .bw-chip { all: unset; padding: 1px 7px; border-radius: 5px; background: var(--bw-chip); color: var(--bw-fg); font-size: 13px; line-height: 20px; cursor: pointer; }
 .bw-chip:hover { background: var(--bw-chip-hover); }
 .bw-close:focus-visible, .bw-reading:focus-visible, .bw-chip:focus-visible, .bw-action:focus-visible {
-  outline: 2px solid var(--bw-accent); outline-offset: 2px;
+  outline: 2px solid var(--bw-focus); outline-offset: 2px;
 }
 .bw-chip:focus-visible { background: var(--bw-accent); color: var(--bw-accent-fg); outline-offset: 1px; }
+.bw-chip:focus-visible:hover { background: var(--bw-accent-hover); }
+.bw-chip:active, .bw-chip:focus-visible:active { background: var(--bw-accent-active); color: var(--bw-accent-fg); }
 .bw-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 12px; border-top: 1px solid var(--bw-border); color: var(--bw-muted); font-size: 11px; }
-.bw-foot kbd { font: 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 1px 3px; border: 1px solid var(--bw-border); border-radius: 4px; color: var(--bw-fg); }
+.bw-foot kbd { font: 10px/1 var(--bw-mono); padding: 1px 3px; border: 1px solid var(--bw-border); border-radius: 4px; color: var(--bw-fg); }
 .bw-status { color: var(--bw-fg); font-weight: 600; }
-.bw-action { all: unset; color: var(--bw-accent); cursor: pointer; font-weight: 600; }
+.bw-action { all: unset; color: var(--bw-link); cursor: pointer; font-weight: 600; }
 .bw-message { margin: 0; padding: 10px 12px; color: var(--bw-muted); }
+.bw-message + .bw-group { padding: 0 12px 10px; border: 0; }
 .bw-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (prefers-reduced-motion: no-preference) { .bw { animation: bw-in 90ms ease-out; } }
 @keyframes bw-in { from { opacity: 0; transform: translateY(-4px); } }
@@ -66,50 +113,75 @@
     return node;
   };
 
+  // One live region per container, kept across renders: a region that's
+  // replaced along with its text isn't reliably announced.
+  const liveRegions = new WeakMap();
+  function announce(container, text) {
+    let live = liveRegions.get(container);
+    if (!live) liveRegions.set(container, (live = el("div", { class: "bw-sr", "aria-live": "polite", role: "status" })));
+    live.textContent = "";
+    if (text) setTimeout(() => { live.textContent = text; }, 50);
+    return live;
+  }
+
   /**
    * Renders the panel into `container` (replacing its contents).
    * @param {Element} container
-   * @param {{ result: object, readingIndex: number, canReplace: boolean, pageText: boolean, showClose: boolean, status?: object }} state
-   * @param {{ onPick(word: string, action: "primary"|"copy"|"replace"): void, onReading(i: number): void, onClose(): void, onUndo?(): void }} handlers
+   * @param {{ result: import("../lookup.js").LookupResult & { alternatives?: string[] }, readingIndex: number, canReplace: boolean,
+   *   pageText: boolean, showClose: boolean, showTitle?: boolean, status?: { text: string, undo?: boolean } | null }} state
+   *   showTitle: false in the popup, where the search box says it; alternatives: "Did you mean" words
+   * @param {{ onPick(word: string, action: "primary"|"copy"|"replace"): void, onReading(i: number): void, onClose(): void,
+   *   onUndo?(): void, onSearch?(word: string): void }} handlers  onSearch: a "Did you mean" word was chosen
    * @returns {{ focusFirst(): void }}
    */
   function render(container, state, handlers) {
-    const { result, readingIndex, canReplace, pageText, showClose, status } = state;
+    const { result, readingIndex, canReplace, pageText, showClose, showTitle = true, status } = state;
     const titleId = "bw-title";
-    const live = el("div", { class: "bw-sr", "aria-live": "polite", role: "status" });
-    if (status) live.textContent = status.text;
+    const live = announce(container, status?.text);
+    const current = result.readings?.[readingIndex];
 
     // Part-of-speech switcher sits in the header to save a row.
     const readings = !result.error && result.readings.length > 1
       ? el("div", { class: "bw-readings", role: "group", "aria-label": "Part of speech" }, result.readings.map((r, i) => {
-        const name = result.readings.filter((o) => o.posLabel === r.posLabel).length > 1 ? `${r.lemma} (${r.posLabel})` : r.posLabel;
+        const name = result.readings.filter((o) => o.posLabel === r.posLabel).length > 1 ? `${r.phrase || r.lemma} (${r.posLabel})` : r.posLabel;
         return el("button", {
           class: "bw-reading", type: "button", "aria-pressed": String(i === readingIndex), "aria-label": name,
           onclick: () => handlers.onReading(i), text: name.replace("adjective", "adj").replace("adverb", "adv")
         });
       }))
       : null;
-    const head = el("div", { class: "bw-head" }, [
-      el("h2", { class: "bw-title", id: titleId }, result.original
-        ? [el("span", { class: "bw-sr", text: "Better words for " }), `“${result.original}”`]
-        : ["Better words"]),
-      readings,
-      showClose ? el("button", { class: "bw-close", type: "button", "aria-label": "Close", title: "Close (Esc)", onclick: handlers.onClose, text: "×" }) : null
-    ]);
+    // A phrasal verb's reading covers the particle too: "give up".
+    const shownAs = current?.phrase || result.original;
+    const title = el("h2", { class: showTitle ? "bw-title" : "bw-title bw-sr", id: titleId }, shownAs
+      ? [el("span", { class: "bw-sr", text: "Better words for " }), `“${shownAs}”`]
+      : ["Better words"]);
+    const head = showTitle || readings || showClose
+      ? el("div", { class: "bw-head" }, [showTitle ? title : el("span", { style: "flex: 1" }), readings, showClose
+        ? el("button", { class: "bw-close", type: "button", "aria-label": "Close", title: "Close (Esc)", onclick: handlers.onClose, text: "×" })
+        : null])
+      : null;
 
     const panel = el("div", { class: "bw", role: "dialog", "aria-modal": "true", "aria-labelledby": titleId });
-    panel.append(head);
+    if (head) panel.append(head);
+    if (!showTitle) panel.append(title);
 
     if (result.error) {
-      panel.append(el("p", { class: "bw-message", text: result.error }), live);
-      container.replaceChildren(panel);
-      return { focusFirst: () => (panel.querySelector(".bw-close") || panel).focus() };
+      panel.append(el("p", { class: "bw-message", text: result.error }));
+      // A next step, when there is one: "Did you mean …?"
+      if (result.alternatives?.length && handlers.onSearch) {
+        panel.append(el("section", { class: "bw-group" }, [
+          el("h3", { id: "bw-g-alt", text: "Did you mean" }),
+          el("div", { class: "bw-chips", role: "group", "aria-labelledby": "bw-g-alt" },
+            result.alternatives.map((word) => el("button", { class: "bw-chip", type: "button", onclick: () => handlers.onSearch(word), text: word })))
+        ]));
+      }
+      container.replaceChildren(panel, live);
+      return { focusFirst: () => (panel.querySelector(".bw-chip, .bw-close") || panel).focus() };
     }
 
-    const reading = result.readings[readingIndex];
     const chips = [];
     const body = el("div", { class: "bw-body" });
-    reading.groups.forEach((group, gi) => {
+    current.groups.forEach((group, gi) => {
       const headingId = `bw-g-${group.key}`;
       const row = el("div", { class: "bw-chips", role: "group", "aria-labelledby": headingId });
       group.words.forEach((word, wi) => {
@@ -128,7 +200,7 @@
       const at = chips.indexOf(current);
       const g = Number(current.dataset.group), i = Number(current.dataset.index);
       const inGroup = (gg) => chips.filter((c) => Number(c.dataset.group) === gg);
-      let next = null;
+      let next;
       switch (event.key) {
         case "ArrowRight": next = chips[at + 1]; break;
         case "ArrowLeft": next = chips[at - 1]; break;
@@ -162,15 +234,30 @@
     const foot = el("div", { class: "bw-foot" }, status
       ? [el("span", { class: "bw-status", text: status.text }), status.undo ? el("button", { class: "bw-action", type: "button", onclick: handlers.onUndo, text: "Undo" }) : null]
       : [el("span", {}, hint), showClose ? el("span", {}, [el("kbd", { text: "Esc" }), " close"]) : null]);
-    panel.append(foot, live);
+    panel.append(foot);
 
-    container.replaceChildren(panel);
+    container.replaceChildren(panel, live);
     return { focusFirst: () => (chips[0] || panel.querySelector("button"))?.focus() };
   }
 
   // ---------- selection helpers (shared by the popover and other hosts) ----------
 
   const WORD_CHAR = /[\p{L}\p{N}'’-]/u;
+
+  /** The focused element, inside open shadow roots too (web components' own text boxes). */
+  function deepActiveElement() {
+    let active = document.activeElement;
+    while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+    return active;
+  }
+
+  /** The selection where the focus is: a shadow root's own, when it has one (Chrome). */
+  function deepSelection() {
+    const root = deepActiveElement()?.getRootNode?.();
+    // (ShadowRoot.getSelection is Chrome's own, not yet in the standard.)
+    const own = root instanceof ShadowRoot ? /** @type {any} */ (root).getSelection : null;
+    return (typeof own === "function" ? own.call(root) : null) || window.getSelection();
+  }
 
   /**
    * The word around a collapsed range (a caret), found by scanning the text
@@ -222,5 +309,47 @@
     return { start, end };
   }
 
-  globalThis.BetterWordsUI = { STYLES, render, wordRangeAt, trimRange, trimOffsets };
+  /** A copy of `range` that also covers the next `chars` characters of text (a phrasal verb's " up"). */
+  function extendRange(range, chars) {
+    const out = range.cloneRange();
+    let node = out.endContainer, offset = out.endOffset;
+    const root = node.getRootNode();
+    const walker = document.createTreeWalker(root instanceof Document ? root.body || root : root, NodeFilter.SHOW_TEXT);
+    if (node.nodeType !== Node.TEXT_NODE) {
+      walker.currentNode = node.childNodes[offset] || node;
+      node = walker.currentNode.nodeType === Node.TEXT_NODE ? walker.currentNode : walker.nextNode();
+      offset = 0;
+    } else {
+      walker.currentNode = node;
+    }
+    let left = chars;
+    while (node) {
+      if (node.length - offset >= left) { out.setEnd(node, offset + left); return out; }
+      left -= node.length - offset;
+      node = walker.nextNode();
+      offset = 0;
+    }
+    return out;
+  }
+
+  /**
+   * Whether the page behind `node` is light or dark, from the first opaque
+   * background around it (or the page's own color-scheme), so the panel
+   * matches the page rather than the computer's setting.
+   * @returns {"light" | "dark"}
+   */
+  function pageTheme(node) {
+    for (let at = node?.nodeType === Node.ELEMENT_NODE ? node : node?.parentElement; at; at = at.parentElement || at.getRootNode().host) {
+      const rgba = getComputedStyle(at).backgroundColor.match(/^rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)$/);
+      if (!rgba || Number(rgba[4] ?? 1) < 0.5) continue;
+      const [r, g, b] = rgba.slice(1, 4).map((c) => Number(c) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.18 ? "dark" : "light";
+    }
+    // No background anywhere: the canvas, which is dark only if the page asks for it.
+    const scheme = getComputedStyle(document.documentElement).colorScheme || "";
+    const dark = scheme.includes("dark") && (!scheme.includes("light") || matchMedia("(prefers-color-scheme: dark)").matches);
+    return dark ? "dark" : "light";
+  }
+
+  globalThis.BetterWordsUI = { STYLES, render, wordRangeAt, trimRange, trimOffsets, extendRange, deepActiveElement, deepSelection, pageTheme };
 })();

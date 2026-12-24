@@ -10,9 +10,11 @@ const lookup = (text, context) => lookupWith(text, context, { loadShard: loaders
 const group = (result, key, reading = 0) => result.readings[reading].groups.find((g) => g.keys.includes(key))?.words || [];
 
 test("selections are cleaned to a word or short phrase", () => {
-  assert.deepEqual(normalizeSelection("  “Huge,”  "), { word: "huge", original: "Huge" });
-  assert.deepEqual(normalizeSelection("company's"), { word: "company", original: "company" });
-  assert.deepEqual(normalizeSelection(" Gave up, "), { word: "gave up", original: "Gave up" });
+  assert.deepEqual(normalizeSelection("  “Huge,”  "), { word: "huge", original: "Huge", core: "Huge", suffix: "" });
+  assert.deepEqual(normalizeSelection("company's"), { word: "company", original: "company's", core: "company", suffix: "'s" });
+  assert.deepEqual(normalizeSelection("dogs’"), { word: "dogs", original: "dogs’", core: "dogs", suffix: "’" });
+  assert.deepEqual(normalizeSelection(" Gave up, "), { word: "gave up", original: "Gave up", core: "Gave up", suffix: "" });
+  assert.match(normalizeSelection("Let's").error, /No alternatives for “Let's”/);
   assert.ok(normalizeSelection("far too many words here").error);
   assert.ok(normalizeSelection("  123 ").error);
   assert.ok(normalizeSelection("").error);

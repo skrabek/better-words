@@ -54,15 +54,17 @@ const VERB_BY_BASE = new Map(IRREGULAR_VERBS.map(([b, p, pp]) => [b, { past: p, 
 const VERB_BY_FORM = new Map();
 for (const [base, past, pp] of IRREGULAR_VERBS) {
   if (!VERB_BY_FORM.has(past)) VERB_BY_FORM.set(past, []);
-  VERB_BY_FORM.get(past).push({ lemma: base, form: past === pp ? "past" : "past" });
+  // When the past and the participle are the same word ("made", "said"),
+  // lookup() decides from the sentence which one it is (participleContext).
+  VERB_BY_FORM.get(past).push({ lemma: base, form: "past" });
   if (pp !== past) {
     if (!VERB_BY_FORM.has(pp)) VERB_BY_FORM.set(pp, []);
     VERB_BY_FORM.get(pp).push({ lemma: base, form: "pp" });
   }
 }
-const PLURAL_BY_SINGULAR = new Map(IRREGULAR_PLURALS);
+const PLURAL_BY_SINGULAR = new Map(IRREGULAR_PLURALS.map(([s, p]) => [s, p]));
 const SINGULAR_BY_PLURAL = new Map(IRREGULAR_PLURALS.map(([s, p]) => [p, s]));
-const ADJ_BY_BASE = new Map(IRREGULAR_ADJECTIVES.map(([b, c, s]) => [b, { cmp: c, sup: s }]));
+const ADJ_BY_BASE = new Map(IRREGULAR_ADJECTIVES.map(([b, c, s]) => /** @type {[string, { cmp: string, sup: string }]} */ ([b, { cmp: c, sup: s }])));
 const ADJ_BY_FORM = new Map(); // "better" -> good and well
 for (const [base, cmp, sup] of IRREGULAR_ADJECTIVES) {
   for (const [word, form] of [[cmp, "cmp"], [sup, "sup"]]) {
@@ -81,7 +83,8 @@ export function countSyllables(word) {
     if (!w) continue;
     if (w.length <= 3) { total += 1; continue; }
     const groups = w.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, "").replace(/^y/, "").match(/[aeiouy]{1,2}/g);
-    total += Math.max(1, groups ? groups.length : 1);
+    // "yi" is two syllables after a consonant ("try-ing", "fly-ing").
+    total += Math.max(1, (groups ? groups.length : 1) + (w.match(/[^aeiou]yi/g) || []).length);
   }
   return Math.max(1, total);
 }
@@ -104,10 +107,11 @@ function doublesFinal(word) {
 export function lemmaCandidates(word) {
   if (word.includes(" ")) return phraseCandidates(word);
   const out = [];
+  /** @param {string} lemma @param {"n"|"v"|"a"|"r"} pos @param {string} form */
   const add = (lemma, pos, form) => {
     if (lemma && lemma.length > 1 && !out.some((c) => c.lemma === lemma && c.pos === pos && c.form === form)) out.push({ lemma, pos, form });
   };
-  for (const pos of ["n", "v", "a", "r"]) add(word, pos, "base");
+  for (const pos of /** @type {const} */ (["n", "v", "a", "r"])) add(word, pos, "base");
 
   for (const c of VERB_BY_FORM.get(word) || []) add(c.lemma, "v", c.form);
   if (SINGULAR_BY_PLURAL.has(word)) add(SINGULAR_BY_PLURAL.get(word), "n", "pl");
@@ -186,13 +190,33 @@ function inflectAdjective(adj, form) {
   const irregular = ADJ_BY_BASE.get(adj);
   if (irregular) return irregular[form];
   const syllables = countSyllables(adj);
-  const short = syllables === 1 || (syllables === 2 && adj.endsWith("y"));
+  // One syllable, or two ending in a consonant and "y", "-le" or "-ow"
+  // ("happy", "simple", "narrow", not "okay"); participles always take
+  // "more" ("more tiring", "more bored").
+  const participle = (adj.endsWith("ing") && adj.length > 5) || (adj.endsWith("ed") && adj.length > 4);
+  const short = !participle && (syllables === 1 || (syllables === 2 && /(?:[^aeiou]y|[^aeiou]le|ow)$/.test(adj)));
   if (!short) return `${form === "cmp" ? "more" : "most"} ${adj}`;
   const suffix = form === "cmp" ? "er" : "est";
   if (adj.endsWith("e")) return adj + suffix.slice(1);
   if (/[^aeiou]y$/.test(adj)) return adj.slice(0, -1) + "i" + suffix;
   if (doublesFinal(adj)) return adj + adj.at(-1) + suffix;
   return adj + suffix;
+}
+
+// Adjectives that already mean the most and don't compare naturally
+// ("most superb", "more perfect").
+const ABSOLUTE = new Set(("absolute complete dead entire excellent exceptional fantastic flawless ideal impeccable " +
+  "incomparable infinite matchless okay ok outstanding peerless perfect phenomenal prime superb supreme terrific " +
+  "total ultimate unbeatable unique unparalleled unrivaled unsurpassed").split(" "));
+
+/** Whether an adjective has a natural comparative and superlative (one word, not "superb"). */
+export function isGradable(adj) {
+  return !adj.includes(" ") && !ABSOLUTE.has(adj);
+}
+
+/** Whether a verb's past tense and past participle are the same word ("smashed", "said", not "took"). */
+export function pastIsParticiple(verb) {
+  return inflectVerb(verb, "past") === inflectVerb(verb, "pp");
 }
 
 /**
@@ -217,7 +241,8 @@ export function inflect(lemma, pos, form) {
  */
 function phraseCandidates(phrase) {
   const words = phrase.split(" ");
-  const out = ["n", "v", "a", "r"].map((pos) => ({ lemma: phrase, pos, form: "base" }));
+  /** @type {ReturnType<typeof lemmaCandidates>} */
+  const out = /** @type {const} */ (["n", "v", "a", "r"]).map((pos) => ({ lemma: phrase, pos, form: "base" }));
   for (const c of lemmaCandidates(words[0])) {
     if (c.pos === "v" && c.form !== "base") out.push({ lemma: [c.lemma, ...words.slice(1)].join(" "), pos: "v", form: c.form });
   }

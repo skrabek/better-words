@@ -7,26 +7,80 @@
 // double-clicks (to select or copy a word) aren't interrupted. Only the
 // double-clicked word is checked (against the bundled index, on this
 // computer); the sentence is read only when the button is clicked.
+// Registered together with src/ui/results.js, whose selection helpers it uses.
 (() => {
   if (window.__betterWordsDoubleClick) return;
   window.__betterWordsDoubleClick = true;
 
   const WORD = /^\p{L}[\p{L}'’-]{0,39}$/u;
   const SHOW_MS = 3000; // how long the button waits to be used (paused while hovered)
+  const UI = globalThis.BetterWordsUI;
   const STYLES = `
+/* tokens:start (npm run tokens; source: design/tokens.mjs) */
+:host {
+  --bw-bg: #ffffff; /* paper */
+  --bw-surface: #ffffff; /* paper */
+  --bw-chip: #e9edf2; /* neutral/100 */
+  --bw-chip-hover: #d7dae0; /* neutral/200 */
+  --bw-fg: #1f2125; /* neutral/950 */
+  --bw-muted: #606368; /* neutral/600 */
+  --bw-border: #d7dae0; /* neutral/200 */
+  --bw-accent: #2b6ef2; /* blue/500 */
+  --bw-accent-hover: #1758e1; /* blue/600 */
+  --bw-accent-active: #1747b8; /* blue/700 */
+  --bw-accent-fg: #ffffff; /* paper */
+  --bw-link: #2b6ef2; /* blue/500 */
+  --bw-focus: #2b6ef2; /* blue/500 */
+  --bw-tint: #e7ecf7; /* blue/100 */
+  --bw-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bw-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :host(:not([data-theme="light"])) {
+    --bw-bg: #1f2125; /* neutral/950 */
+    --bw-surface: #2c2e33; /* neutral/900 */
+    --bw-chip: #3b3e42; /* neutral/800 */
+    --bw-chip-hover: #4e5155; /* neutral/700 */
+    --bw-fg: #f3f7fc; /* neutral/50 */
+    --bw-muted: #bcbec4; /* neutral/300 */
+    --bw-border: #3b3e42; /* neutral/800 */
+    --bw-accent: #2b6ef2; /* blue/500 */
+    --bw-accent-hover: #1758e1; /* blue/600 */
+    --bw-accent-active: #1747b8; /* blue/700 */
+    --bw-accent-fg: #ffffff; /* paper */
+    --bw-link: #6d9af3; /* blue/400 */
+    --bw-focus: #6d9af3; /* blue/400 */
+    --bw-tint: #14223b; /* blue/950 */
+  }
+}
+:host([data-theme="dark"]) {
+  --bw-bg: #1f2125; /* neutral/950 */
+  --bw-surface: #2c2e33; /* neutral/900 */
+  --bw-chip: #3b3e42; /* neutral/800 */
+  --bw-chip-hover: #4e5155; /* neutral/700 */
+  --bw-fg: #f3f7fc; /* neutral/50 */
+  --bw-muted: #bcbec4; /* neutral/300 */
+  --bw-border: #3b3e42; /* neutral/800 */
+  --bw-accent: #2b6ef2; /* blue/500 */
+  --bw-accent-hover: #1758e1; /* blue/600 */
+  --bw-accent-active: #1747b8; /* blue/700 */
+  --bw-accent-fg: #ffffff; /* paper */
+  --bw-link: #6d9af3; /* blue/400 */
+  --bw-focus: #6d9af3; /* blue/400 */
+  --bw-tint: #14223b; /* blue/950 */
+}
+/* tokens:end */
 :host { all: initial; position: fixed; z-index: 2147483647; }
 button {
   all: unset; display: flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px; border-radius: 999px; cursor: pointer;
-  background: #ffffff; color: #1f2328; border: 1px solid #d1d9e0; box-shadow: 0 4px 14px rgba(31, 35, 40, 0.18);
-  font: 600 12px/18px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; white-space: nowrap;
+  background: var(--bw-surface); color: var(--bw-fg); border: 1px solid var(--bw-border); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+  font: 600 12px/18px var(--bw-font); white-space: nowrap;
 }
-button:hover { background: #f3f6fb; }
-button:focus-visible { outline: 2px solid #0969da; outline-offset: 2px; }
+button:hover { background: var(--bw-chip); }
+button:active { background: var(--bw-chip-hover); }
+button:focus-visible { outline: 2px solid var(--bw-focus); outline-offset: 2px; }
 svg { width: 18px; height: 18px; flex: none; }
-@media (prefers-color-scheme: dark) {
-  button { background: #1c2128; color: #e6edf3; border-color: #3d444d; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); }
-  button:hover { background: #262c36; }
-}
 @media (prefers-reduced-motion: no-preference) { button { animation: in 120ms ease-out; } }
 @keyframes in { from { opacity: 0; transform: translateY(-3px); } }
 `;
@@ -38,11 +92,12 @@ svg { width: 18px; height: 18px; flex: none; }
   let timer = null;
 
   function selectedText() {
-    const active = document.activeElement;
+    // The focus may be inside a web component's shadow root.
+    const active = UI.deepActiveElement();
     if (active && (active.tagName === "TEXTAREA" || active.tagName === "INPUT") && typeof active.selectionStart === "number") {
       return active.value.slice(active.selectionStart, active.selectionEnd);
     }
-    return String(window.getSelection() || "");
+    return String(UI.deepSelection() || "");
   }
 
   function hide() {
@@ -54,6 +109,7 @@ svg { width: 18px; height: 18px; flex: none; }
   function show(x, y) {
     hide();
     chip = document.createElement("better-words-chip");
+    chip.dataset.theme = UI.pageTheme(UI.deepSelection()?.anchorNode || UI.deepActiveElement());
     const shadow = chip.attachShadow({ mode: "closed" });
     const style = document.createElement("style");
     style.textContent = STYLES;
@@ -88,7 +144,7 @@ svg { width: 18px; height: 18px; flex: none; }
   let moves = 0;
 
   document.addEventListener("dblclick", async (event) => {
-    if (!event.isTrusted || event.button !== 0 || fromChip(event) || event.composedPath().some((node) => node.localName === "better-words-popover")) return;
+    if (!event.isTrusted || event.button !== 0 || fromChip(event) || event.composedPath().some((node) => node instanceof Element && node.localName === "better-words-popover")) return;
     hide();
     const word = selectedText().trim();
     if (!WORD.test(word)) return;

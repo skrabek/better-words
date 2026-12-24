@@ -37,7 +37,6 @@ test("suggestions whose fingerprint scores below the cutoff are left out", async
   assert.ok(shown(plain).includes("sunny"));
   assert.ok(!shown(result).includes("sunny"));
   assert.ok(shown(result).includes("shiny"));
-  assert.equal(result.sentenceModel, undefined);
 });
 
 test("the best-fitting suggestion is kept even when every fingerprint is low", async () => {

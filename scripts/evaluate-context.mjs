@@ -11,15 +11,18 @@
 //   add --lm to any of these to include the sentence model (npm run fetch-lm first)
 import { readFileSync } from "node:fs";
 import { lookup } from "../src/lookup.js";
-import { SENSE_SETTINGS, contextVector, senseProbabilities, senseFits } from "../src/senses.js";
+import { SENSE_SETTINGS, contextVector, senseProbabilities } from "../src/senses.js";
 import { sentenceTokens } from "../src/tagger.js";
 import { lemmaCandidates, inflect } from "../src/morph.js";
 import { shardOf } from "../src/shared.js";
 import { loaders as baseLoaders } from "./lib/node-loaders.mjs";
+import { LM_SETTINGS, modelJudge, senseFits } from "./lib/sentence-model.mjs";
 
 const useLm = process.argv.includes("--lm");
 const lm = useLm ? await import("./lib/node-lm.mjs") : null;
-const loaders = { ...baseLoaders, ...(lm && { scoreFit: lm.scoreFit }) };
+// With --lm, the sentence model judges the suggestions (scripts/lib/sentence-model.mjs).
+const judgeWith = (settings = LM_SETTINGS) => ({ ...baseLoaders, ...(lm && { judge: modelJudge(lm.scoreFit, settings) }) });
+const loaders = judgeWith();
 
 const WRONG_COST = 2;
 const TOP = 5;
@@ -83,7 +86,8 @@ async function senseAccuracy(settings, subset = () => true) {
       const scores = await lm.scoreFit({ before: c.before, word: c.word, after: c.after, candidates: Object.keys(reading.tags).map(shown) });
       fits = senseFits(reading, (w) => scores[shown(w)]);
     }
-    const probs = ctx || fits ? senseProbabilities(reading.senses, ctx, settings, fits) : reading.senses.map((s) => s.p);
+    const extra = fits?.map((x) => (settings.lmWeight ?? LM_SETTINGS.weight) * x) ?? null;
+    const probs = ctx || extra ? senseProbabilities(reading.senses, ctx, settings, extra) : reading.senses.map((s) => s.p);
     const pick = probs.indexOf(Math.max(...probs));
     const common = reading.senses.map((s) => s.p).indexOf(Math.max(...reading.senses.map((s) => s.p)));
     n++;
@@ -93,18 +97,18 @@ async function senseAccuracy(settings, subset = () => true) {
   return { accuracy: hits / n, prior: prior / n, n };
 }
 
-async function shown(c, senses) {
-  const result = await lookup(c.word, { before: c.before, after: c.after }, loaders, { senses });
+async function shown(c, senses, from = loaders) {
+  const result = await lookup(c.word, { before: c.before, after: c.after }, from, { senses });
   const reading = result.readings?.find((r) => r.lemma === c.lemma && r.pos === c.pos);
   return reading ? reading.groups.flatMap((g) => g.words.map((w) => w.toLowerCase())) : [];
 }
 
-async function score(senses, verbose = false, subset = () => true) {
+async function score(senses, verbose = false, subset = () => true, from = loaders) {
   let right = 0, wrong = 0, unjudged = 0, topRight = 0, topJudged = 0, n = 0;
   for (const c of judged) {
     if (!subset(c)) continue;
     n++;
-    const words = await shown(c, senses);
+    const words = await shown(c, senses, from);
     const r = words.filter((w) => c.right.has(w)).length, x = words.filter((w) => c.wrong.has(w)).length;
     right += r;
     wrong += x;
@@ -135,7 +139,7 @@ if (process.argv.includes("--pool")) {
 } else if (process.argv.includes("--tune")) {
   // Meaning choice is tuned on even sentences and checked on odd ones.
   const tuneSet = (c) => !heldOut(c);
-  let best = { ...SENSE_SETTINGS }, bestAcc = (await senseAccuracy(best, tuneSet)).accuracy;
+  let best = { ...SENSE_SETTINGS, ...(lm && { lmWeight: LM_SETTINGS.weight }) }, bestAcc = (await senseAccuracy(best, tuneSet)).accuracy;
   const SEARCH = { temperature: [0.02, 0.03, 0.05, 0.08, 0.12, 0.2], priorWeight: [0, 0.25, 0.5, 1, 1.5, 2], window: [3, 4, 6, 8, 12, 20], ...(lm && { lmWeight: [0.25, 0.5, 1, 1.5, 2, 3, 5] }) };
   for (let round = 0; round < 3; round++) {
     let improved = false;
@@ -154,7 +158,7 @@ if (process.argv.includes("--pool")) {
   line("Off", await score(false));
   for (const drop of [0.05, 0.1, 0.15, 0.2, 0.3]) line(`  current, drop < ${drop}`, await score({ ...SENSE_SETTINGS, drop }));
   if (lm) {
-    for (const lmDrop of [-Infinity, -12, -10, -9, -8, -7]) line(`  current, fit < ${lmDrop}`, await score({ ...SENSE_SETTINGS, lmDrop }));
+    for (const drop of [-Infinity, -12, -10, -9, -8, -7]) line(`  current, fit < ${drop}`, await score(SENSE_SETTINGS, false, () => true, judgeWith({ ...LM_SETTINGS, drop })));
   } else if (await loaders.loadFitBasis()) {
     // The fit fingerprints' cutoff: tuned on even sentences, checked on odd ones.
     const tuneSet = (c) => judged.indexOf(c) % 2 === 0, held = (c) => judged.indexOf(c) % 2 === 1;

@@ -16,7 +16,7 @@ export const TREEBANK = ["train", "dev", "test"].map((split) => ({
 export function readTreebank(file) {
   const sentences = [];
   let words = [], tags = [];
-  for (const line of readFileSync(`${SRC}/${file}`, "utf8").split("\n")) {
+  for (const line of readFileSync(`${SRC}/${file}`, "utf8").split(/\r?\n/)) {
     if (!line.trim()) {
       if (words.length) sentences.push({ words, tags });
       words = [];

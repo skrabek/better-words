@@ -9,9 +9,9 @@
     // Sentence context sent with a lookup (matches CONTEXT_CHARS in src/tagger.js).
     const BEFORE_CHARS = 100, AFTER_CHARS = 60;
     const BLOCK = "p, li, td, th, dd, dt, h1, h2, h3, h4, h5, h6, blockquote, figcaption, pre, div, section, article, body";
+    const UI = BetterWordsUI;
     let host = null;
     let cleanup = null;
-    let onClosed = null; // reports "closed without choosing" to the usage log
 
     // ---------- reading the selection ----------
 
@@ -22,35 +22,38 @@
       return { start, end };
     }
 
+    const isField = (el) => el && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && TEXT_INPUT.test(el.type || ""))) && typeof el.selectionStart === "number";
+
     // A single word selected in a text field (the page selection doesn't see those).
     function isFieldWord() {
-      const el = document.activeElement;
-      if (!el || typeof el.selectionStart !== "number" || !(el.tagName === "TEXTAREA" || el.tagName === "INPUT")) return false;
-      return /^\p{L}[\p{L}'’-]*$/u.test(el.value.slice(el.selectionStart, el.selectionEnd).trim());
+      const el = UI.deepActiveElement();
+      return isField(el) && /^\p{L}[\p{L}'’-]*$/u.test(el.value.slice(el.selectionStart, el.selectionEnd).trim());
     }
 
     function captureTarget() {
-      const active = document.activeElement;
-      const isField = active && (active.tagName === "TEXTAREA" || (active.tagName === "INPUT" && TEXT_INPUT.test(active.type || "")));
-      if (isField && typeof active.selectionStart === "number") {
+      // The focus may be inside a web component's shadow root.
+      const active = UI.deepActiveElement();
+      if (isField(active)) {
         let { selectionStart: start, selectionEnd: end, value } = active;
-        ({ start, end } = start === end ? wordAroundCaret(value, start) : BetterWordsUI.trimOffsets(value, start, end));
+        ({ start, end } = start === end ? wordAroundCaret(value, start) : UI.trimOffsets(value, start, end));
         if (start === end) return null;
         return { kind: "field", el: active, start, end, text: value.slice(start, end), before: value.slice(Math.max(0, start - BEFORE_CHARS), start), after: value.slice(end, end + AFTER_CHARS) };
       }
 
-      const sel = window.getSelection();
+      const sel = UI.deepSelection();
       if (!sel || !sel.rangeCount) return null;
       // A caret (keyboard shortcut) means the word under it; a selection is
       // trimmed of surrounding spaces and punctuation so replacing keeps them.
-      const range = sel.isCollapsed ? BetterWordsUI.wordRangeAt(sel.getRangeAt(0)) : BetterWordsUI.trimRange(sel.getRangeAt(0));
+      const range = sel.isCollapsed ? UI.wordRangeAt(sel.getRangeAt(0)) : UI.trimRange(sel.getRangeAt(0));
       if (!range || range.collapsed) return null;
       sel.removeAllRanges();
       sel.addRange(range);
       const text = range.toString();
-      const editable = (range.commonAncestorContainer.nodeType === 1 ? range.commonAncestorContainer : range.commonAncestorContainer.parentElement)?.closest("[contenteditable]:not([contenteditable='false'])");
+      const elementOf = (node) => (node.nodeType === 1 ? node : node.parentElement);
+      const editable = elementOf(range.commonAncestorContainer)?.closest("[contenteditable]:not([contenteditable='false'])");
       // Context comes from the whole paragraph, across inline markup.
-      const block = (range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement)?.closest(BLOCK) || document.body;
+      const root = range.startContainer.getRootNode();
+      const block = elementOf(range.startContainer)?.closest(BLOCK) || (root instanceof ShadowRoot ? root : document.body);
       const around = document.createRange();
       around.selectNodeContents(block);
       around.setEnd(range.startContainer, range.startOffset);
@@ -98,6 +101,17 @@
       return rects[0] || target.range.getBoundingClientRect();
     }
 
+    // With nothing to look up, the message still opens where the person is
+    // working: by the focused text box or editor, else mid-screen.
+    function fallbackRect() {
+      const active = UI.deepActiveElement();
+      if (active && active !== document.body && active !== document.documentElement) {
+        const box = active.getBoundingClientRect();
+        if (box.width && box.bottom > 0 && box.top < innerHeight) return { top: box.top, bottom: Math.min(box.bottom, box.top + 40), left: box.left };
+      }
+      return { top: innerHeight / 3, bottom: innerHeight / 3, left: innerWidth / 2 - 160 };
+    }
+
     // ---------- acting on a choice ----------
 
     async function copy(text, root) {
@@ -119,48 +133,50 @@
       }
     }
 
-    function replaceInField(target, text) {
+    // `extend`: characters after the selection the choice also replaces (a
+    // phrasal verb's particle: "give up" → "quit").
+    function replaceInField(target, text, extend = 0) {
       const field = target.el;
       field.focus();
-      field.setSelectionRange(target.start, target.end);
+      field.setSelectionRange(target.start, target.end + extend);
       // execCommand keeps the browser's own undo (Ctrl+Z) working.
       if (!document.execCommand("insertText", false, text)) {
-        field.setRangeText(text, target.start, target.end, "end");
+        field.setRangeText(text, target.start, target.end + extend, "end");
         field.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: text }));
       }
     }
 
-    function replaceInEditable(target, text) {
+    function replaceInEditable(target, text, extend = 0) {
+      const range = extend ? UI.extendRange(target.range, extend) : target.range;
       target.el.focus();
-      const sel = window.getSelection();
+      const sel = UI.deepSelection();
       sel.removeAllRanges();
-      sel.addRange(target.range);
+      sel.addRange(range);
       if (!document.execCommand("insertText", false, text)) {
-        target.range.deleteContents();
-        target.range.insertNode(document.createTextNode(text));
+        range.deleteContents();
+        range.insertNode(document.createTextNode(text));
       }
     }
 
     // Static page text: a visual preview only (reverts on reload), with Undo.
-    function replaceOnPage(target, text) {
-      const original = target.range.cloneContents();
+    function replaceOnPage(target, text, extend = 0) {
+      const range = extend ? UI.extendRange(target.range, extend) : target.range;
+      const original = range.cloneContents();
       const node = document.createTextNode(text);
-      target.range.deleteContents();
-      target.range.insertNode(node);
-      target.range.selectNode(node);
+      range.deleteContents();
+      range.insertNode(node);
+      range.selectNode(node);
       return () => {
-        const range = document.createRange();
-        range.selectNode(node);
-        range.deleteContents();
-        range.insertNode(original);
+        const at = document.createRange();
+        at.selectNode(node);
+        at.deleteContents();
+        at.insertNode(original);
       };
     }
 
     // ---------- the popover ----------
 
     function close({ restoreFocus = true } = {}) {
-      onClosed?.();
-      onClosed = null;
       cleanup?.();
       cleanup = null;
       host?.remove();
@@ -188,46 +204,40 @@
       close({ restoreFocus: false });
       // A double-click that became a triple-click (a whole paragraph) before
       // we got here isn't a request for alternatives.
-      if (trigger === "double-click" && !/^\p{L}[\p{L}'’-]*$/u.test(String(window.getSelection() || "").trim()) && !isFieldWord()) return;
+      if (trigger === "double-click" && !/^\p{L}[\p{L}'’-]*$/u.test(String(UI.deepSelection() || "").trim()) && !isFieldWord()) return;
       const target = captureTarget();
       window.__betterWords.lastTarget = target;
-      const rect = target ? anchorRect(target) : { top: 40, bottom: 40, left: innerWidth / 2 - 170 };
+      const rect = target ? anchorRect(target) : fallbackRect();
 
       host = document.createElement("better-words-popover");
       host.style.cssText = "position:absolute;z-index:2147483647;top:0;left:0;";
+      // Match the page under the selection, not just the computer's setting.
+      host.dataset.theme = UI.pageTheme(target?.el || target?.range?.startContainer || UI.deepActiveElement());
       const shadow = host.attachShadow({ mode: "closed" });
       const style = document.createElement("style");
-      style.textContent = BetterWordsUI.STYLES;
+      style.textContent = UI.STYLES;
       const mount = document.createElement("div");
       mount.className = "bw-root";
       shadow.append(style, mount);
       document.documentElement.append(host);
 
-      const result = target
-        ? await chrome.runtime.sendMessage({ type: "better-words:lookup", text: target.text, before: target.before, after: target.after })
-        : { error: "Select a word first, then choose “Find better words”." };
+      let result;
+      try {
+        result = target
+          ? await chrome.runtime.sendMessage({ type: "better-words:lookup", text: target.text, before: target.before, after: target.after })
+          : { error: "Select a word first, then choose “Find better words”." };
+      } catch {
+        result = null;
+      }
+      result ??= { error: "Better Words couldn't look that up. Reload the page and try again." };
       if (!host) return; // closed while waiting
 
       const canReplace = target && (target.kind === "field" || target.kind === "editable");
-
-      // What happened next, for the private usage log (only sent when the
-      // lookup was logged, i.e. logging is turned on).
-      let reported = false;
-      const report = (outcome) => {
-        if (!result.logId || reported) return;
-        reported = true;
-        chrome.runtime.sendMessage({ type: "better-words:outcome", id: result.logId, outcome });
-      };
-      const describe = (word) => {
-        const reading = result.readings?.[state.readingIndex];
-        return { word, group: reading?.groups.find((g) => g.words.includes(word))?.keys.join("+"), reading: reading && `${reading.lemma}|${reading.pos}` };
-      };
-      onClosed = () => report({ action: "closed" });
       const state = { result, readingIndex: 0, canReplace, pageText: target?.kind === "page", showClose: true, status: null };
       let undo = null;
 
       const draw = (focus = true) => {
-        const view = BetterWordsUI.render(mount, state, handlers);
+        const view = UI.render(mount, state, handlers);
         position(host, mount.firstElementChild, rect);
         if (focus) view.focusFirst();
       };
@@ -236,8 +246,8 @@
         onClose: () => close(),
         onUndo() { undo?.(); undo = null; close({ restoreFocus: false }); },
         async onPick(word, action) {
+          const extend = result.readings?.[state.readingIndex]?.extend || 0;
           if (action === "copy" || (action === "primary" && !canReplace)) {
-            report({ action: "copy", ...describe(word) });
             const ok = await copy(word, shadow);
             state.status = { text: ok ? `Copied “${word}”` : "Couldn't copy on this page" };
             draw(false);
@@ -246,17 +256,15 @@
             return;
           }
           if (canReplace) {
-            report({ action: "replace", ...describe(word) });
             close({ restoreFocus: false });
-            if (target.kind === "field") replaceInField(target, word);
-            else replaceInEditable(target, word);
+            if (target.kind === "field") replaceInField(target, word, extend);
+            else replaceInEditable(target, word, extend);
             return;
           }
-          report({ action: "preview", ...describe(word) });
-          undo = replaceOnPage(target, word);
+          undo = replaceOnPage(target, word, extend);
           state.status = { text: `Replaced with “${word}” (preview only)`, undo: true };
           draw(false);
-          mount.querySelector(".bw-action")?.focus();
+          /** @type {HTMLElement | null} */ (mount.querySelector(".bw-action"))?.focus();
         }
       };
       draw();
@@ -269,7 +277,7 @@
           if (!focusables.length) return;
           const i = focusables.indexOf(shadow.activeElement);
           event.preventDefault();
-          focusables[(i + (event.shiftKey ? -1 : 1) + focusables.length) % focusables.length].focus();
+          /** @type {HTMLElement} */ (focusables[(i + (event.shiftKey ? -1 : 1) + focusables.length) % focusables.length]).focus();
         }
       };
       const onPointer = (event) => { if (!event.composedPath().includes(host)) close({ restoreFocus: false }); };

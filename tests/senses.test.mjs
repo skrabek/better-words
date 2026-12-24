@@ -2,8 +2,9 @@
 // quality is measured by scripts/evaluate-context.mjs.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { lookup } from "../src/lookup.js";
-import { applySenses } from "../src/senses.js";
+import { applySenses, contextVector, makeSpace } from "../src/senses.js";
 import { loaders } from "../scripts/lib/node-loaders.mjs";
 
 const words = async (before, word, after, options) => (await lookup(word, { before, after }, loaders, options)).readings[0].groups.flatMap((g) => g.words);
@@ -31,6 +32,17 @@ test("without a sentence, or with meanings off, nothing is dropped", async () =>
   assert.ok(all.includes("fertile") && all.includes("wealthy"));
   const off = await words("The soil is", "rich", " and good for farming.", { senses: false });
   assert.ok(off.includes("wealthy"));
+});
+
+test("the context vocabulary loads the same with Windows line endings", async () => {
+  // A CRLF checkout of data/context-words.txt once switched meaning-picking off.
+  const text = readFileSync(new URL("../data/context-words.txt", import.meta.url), "utf8");
+  const vectors = readFileSync(new URL("../data/context-vectors.bin", import.meta.url));
+  const crlf = makeSpace(text.replace(/\n/g, "\r\n"), vectors.buffer.slice(vectors.byteOffset, vectors.byteOffset + vectors.byteLength));
+  const space = await loaders.loadSpace();
+  assert.equal(crlf.dims, space.dims);
+  assert.equal(crlf.index.get("kitchen"), space.index.get("kitchen"));
+  assert.ok(contextVector(crlf, ["The", "kitchen", "was"], ["with", "morning", "sunlight"], "bright"));
 });
 
 test("unlikely meanings are dropped and the likely one comes first", () => {

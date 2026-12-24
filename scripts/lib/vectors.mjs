@@ -91,7 +91,7 @@ async function download(url, vocabulary) {
     if (received - reported > 40e6) { reported = received; console.log(`  ${Math.round((100 * received) / member.size)}%`); }
   }).pipe(createInflateRaw());
   for await (const chunk of inflate) {
-    const lines = (rest + chunk.toString("utf8")).split("\n");
+    const lines = (rest + chunk.toString("utf8")).split(/\r?\n/);
     rest = lines.pop();
     lines.forEach(keep);
   }
@@ -106,7 +106,7 @@ async function download(url, vocabulary) {
 
 /** @returns {(a: string, b: string) => number | null} cosine similarity, or null if either word has no vector */
 export function loadVectors() {
-  const words = readFileSync(WORDS_FILE, "utf8").split("\n");
+  const words = readFileSync(WORDS_FILE, "utf8").split(/\r?\n/);
   const data = new Int8Array(readFileSync(DATA_FILE).buffer.slice(0));
   const index = new Map(words.map((w, i) => [w, i]));
   const { dims } = VECTORS;
@@ -137,7 +137,7 @@ export function loadVectors() {
  * @returns {{ words: string[], index: Map<string, number>, dims: number, get(word: string): Float32Array | null }}
  */
 export function loadVectorTable() {
-  const words = readFileSync(WORDS_FILE, "utf8").split("\n");
+  const words = readFileSync(WORDS_FILE, "utf8").split(/\r?\n/);
   const data = new Int8Array(readFileSync(DATA_FILE).buffer.slice(0));
   const index = new Map(words.map((w, i) => [w, i]));
   const { dims } = VECTORS;

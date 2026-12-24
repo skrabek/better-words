@@ -1,15 +1,17 @@
 // Puts the sentence model and its runtime into lm/, for build-time scripts
-// (evaluation and distillation); the extension doesn't ship them:
+// (evaluation and distillation); the extension doesn't ship either:
 //   lm/albert-large-v2/   the ALBERT model (~68 MB) and its tokenizer
-//   lm/runtime/           transformers.js and the ONNX Runtime WebAssembly build
-// Both are generated (and ignored by git), like data/. The model is copied
-// from data-src/models if an earlier run downloaded it, otherwise fetched
-// from Hugging Face once. The runtime comes from node_modules (npm install).
+//   lm/node_modules/      transformers.js and ONNX Runtime for Node (~350 MB)
+// Both are generated (and ignored by git), like data/, and kept out of the
+// project's own npm install, which stays small. The model is copied from
+// data-src/models if an earlier run downloaded it, otherwise fetched from
+// Hugging Face once.
 //
 // Usage: npm run fetch-lm
+import { execSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { MODEL_ID } from "./lib/fit.mjs";
+import { MODEL_ID, RUNTIME } from "./lib/fit.mjs";
 
 const REPO = `Xenova/${MODEL_ID}`;
 const MODEL_FILES = ["config.json", "tokenizer.json", "tokenizer_config.json", "onnx/model.onnx"];
@@ -30,41 +32,10 @@ for (const file of MODEL_FILES) {
   copyFileSync(cached, join(OUT, file));
 }
 
-// transformers.min.js has ONNX Runtime's JavaScript built in and loads the
-// WebAssembly half (with its small .mjs loader) from the folder we point it at.
-const DIST = join("node_modules", "@huggingface", "transformers", "dist");
-const RUNTIME = [
-  [join(DIST, "transformers.min.js"), "transformers.min.js"],
-  [join(DIST, "ort-wasm-simd-threaded.jsep.mjs"), "ort-wasm-simd-threaded.jsep.mjs"],
-  [join(DIST, "ort-wasm-simd-threaded.jsep.wasm"), "ort-wasm-simd-threaded.jsep.wasm"],
-  [join("node_modules", "@huggingface", "transformers", "LICENSE"), "LICENSE-transformers.txt"]
-];
-mkdirSync(join("lm", "runtime"), { recursive: true });
-for (const [from, to] of RUNTIME) {
-  if (!existsSync(from)) throw new Error(`${from} is missing; run npm install first`);
-  copyFileSync(from, join("lm", "runtime", to));
+// The runtime, pinned, in its own little package under lm/.
+if (!existsSync(join("lm", "node_modules", "@huggingface", "transformers", "package.json"))) {
+  writeFileSync(join("lm", "package.json"), `${JSON.stringify({ private: true, description: "Better Words' build-time sentence model runtime (npm run fetch-lm)" }, null, 2)}\n`);
+  console.log(`Installing ${RUNTIME} into lm/`);
+  execSync(`npm install --prefix lm --no-audit --no-fund --save-exact ${RUNTIME}`, { stdio: "inherit" });
 }
-// The onnxruntime-web package doesn't include its license file; it's MIT.
-writeFileSync(join("lm", "runtime", "LICENSE-onnxruntime.txt"), `MIT License
-
-Copyright (c) Microsoft Corporation
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-`);
 console.log(`Sentence model ready in lm/ (${MODEL_ID}).`);

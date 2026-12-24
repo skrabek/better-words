@@ -6,7 +6,7 @@
 //
 // Usage: npm run package
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
-import { dirname, join, posix } from "node:path";
+import { dirname, posix } from "node:path";
 import { deflateRawSync } from "node:zlib";
 
 // What ships. Directories are included recursively.
@@ -21,7 +21,7 @@ for (const [path, how] of [["data", "npm run build-data"]]) {
 const files = [];
 const walk = (path) => {
   if (statSync(path).isDirectory()) for (const name of readdirSync(path).sort()) walk(posix.join(path, name));
-  else files.push(path);
+  else if (!path.endsWith(".d.ts")) files.push(path); // types for the type check only
 };
 INCLUDE.forEach(walk);
 const shipped = new Set(files);
