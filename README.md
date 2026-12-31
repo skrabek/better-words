@@ -1,7 +1,20 @@
 # Better Words
 
-A fast, offline thesaurus for Chrome. Select a word on any page, right-click,
-and choose **Find better words**. You get a short list of useful alternatives,
+A fast, offline thesaurus for Chrome. Select a word on any page, right-click, and choose **Find better words**.
+
+**[See the website](https://projects.skrabek.com/better-words/)** · [More projects](https://projects.skrabek.com/) · Made by [Skrabek](https://skrabek.com/)
+
+[![The word bright gets smart when it describes a student, and shiny, radiant and dazzling when it describes a kitchen](.github/readme/words-meaning.gif)](https://projects.skrabek.com/better-words/)
+
+<details>
+<summary><b>Swap words as you write</b></summary>
+<br>
+
+<img src=".github/readme/words-replace.gif" alt="In a text box, utilize becomes use, important becomes significant and purchase becomes get, each with one press of Enter">
+
+</details>
+
+You get a short list of useful alternatives,
 not a synonym dump, grouped by what you're trying to do:
 
 - **Closest**: same meaning, best matches first
