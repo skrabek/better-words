@@ -46,6 +46,7 @@
   --brand-active: var(--bw-accent-active);
   --brand-ink: var(--bw-accent-fg);
   --link: var(--bw-link); /* brand-coloured text and icons */
+  --link-on-tint: var(--bw-accent-hover); /* text links on --tint need the darker step */
   --ink: var(--bw-fg);
   --muted: var(--bw-muted);
   --bg: var(--bw-bg);
@@ -63,6 +64,7 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
+    --link-on-tint: var(--bw-link);
     --green: #81c995;
     --shadow: 0 18px 50px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.35);
   }
@@ -170,6 +172,7 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* Privacy band */
 .privacy { background: var(--tint); }
+.privacy .eyebrow, .privacy p > a { color: var(--link-on-tint); }
 .promises { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px 40px; margin: 0; padding: 0; list-style: none; }
 @media (max-width: 760px) { .promises { grid-template-columns: 1fr; } }
 .promises li { padding-left: 34px; position: relative; }
@@ -246,7 +249,7 @@ section.closing { border-top: 0; }
 .contact-card > div { flex: 1 1 320px; }
 .contact-card h2 { font-size: 20px; }
 .contact-card p { margin: 4px 0 0; color: var(--muted); font-size: 16px; }
-.contact-card p a { font-weight: 600; }
+.contact-card p a { font-weight: 600; color: var(--link-on-tint); }
 .support section { padding: 72px 0; }
 .support > section:first-of-type { margin-top: 72px; border-top: 1px solid var(--line); }
 .help-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
