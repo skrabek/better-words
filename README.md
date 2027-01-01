@@ -1,13 +1,21 @@
+<div align="center">
+
+<img src="icons/icon.svg" width="88" height="88" alt="">
+
 # Better Words
 
-A fast, offline thesaurus for Chrome. Select a word on any page, right-click, and choose **Find better words**.
+A fast, offline thesaurus for Chrome that reads the sentence, not just the word.
 
 **[See the website](https://projects.skrabek.com/better-words/)** · [More projects](https://projects.skrabek.com/) · Made by [Skrabek](https://skrabek.com/)
 
-[![The word bright gets smart when it describes a student, and shiny, radiant and dazzling when it describes a kitchen](.github/readme/words-meaning.gif)](https://projects.skrabek.com/better-words/)
+<a href="https://projects.skrabek.com/better-words/"><img src=".github/readme/words-fit.gif" alt="A bright student becomes a smart student, a bright kitchen becomes radiant, a hot curry becomes spicy, and utilize becomes use"></a>
+
+</div>
+
+Select a word on any page, right-click, and choose **Find better words**.
 
 <details>
-<summary><b>Swap words as you write</b></summary>
+<summary><b>See the panel at work</b></summary>
 <br>
 
 <img src=".github/readme/words-replace.gif" alt="In a text box, utilize becomes use, important becomes significant and purchase becomes get, each with one press of Enter">
