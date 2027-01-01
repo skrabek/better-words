@@ -176,9 +176,8 @@ design/               colour ramps and design tokens (npm run tokens)
 lm/                   the sentence model and its runtime, for build-time scripts only (npm run fetch-lm; not in git or the package)
 scripts/              data build, evaluation, packaging, store images
 tests/                node:test suites
-site/                 the website: landing page, privacy policy, support
 store/                Web Store listing, images and launch checklist
-demo/                 test page for the popover outside the extension
+demo/                 test pages for the popover and the double-click button
 docs/DEVELOPMENT.md   building, testing, measuring quality, releasing
 ```
 

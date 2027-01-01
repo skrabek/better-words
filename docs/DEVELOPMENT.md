@@ -168,8 +168,9 @@ npm run tokens
 ```
 
 writes the values into the panel and popup (`src/ui/results.js`,
-`src/popup/popup.css`), the double-click button, the credits page and the
-website. `tests/tokens.test.mjs` fails if any of them is out of date, or if a
+`src/popup/popup.css`), the double-click button and the credits page. Add
+`-- --also <file.css>` to update the website's stylesheet too.
+`tests/tokens.test.mjs` fails if any of them is out of date, or if a
 text pairing drops below its contrast minimum. Two choices the brand rules
 couldn't follow are noted in `design/README.md`.
 
@@ -188,6 +189,8 @@ the data:
 node scripts/store-assets.mjs
 ```
 
+The website's images go to `dist/website/`, to be copied from there.
+
 ## Releasing
 
 Raise `version` in `manifest.json` (and `package.json`), then build the
@@ -203,13 +206,6 @@ npm run package
 Then `npm run smoke -- --package`, and follow `store/LAUNCH.md`. The store
 listing text and dashboard answers are in `store/listing.md`.
 
-The website (landing page, privacy policy, support) is in `site/`. Set its
-address, the store listing's address, the Stripe tip link and the contact
-email in `site/site.json`, then build it into `dist/site/` for any static host.
-Without `--release` it builds a preview with stand-ins for missing values;
-with it, it refuses until they're set. Either way it checks every link and
-image, and that nothing loads from another site:
-
-```bash
-npm run build-site -- --release
-```
+The [website](https://projects.skrabek.com/better-words/) (landing page,
+privacy policy, support) is kept and published separately. It shares this
+project's icons and design tokens.

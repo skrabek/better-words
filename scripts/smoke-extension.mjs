@@ -99,7 +99,7 @@ async function doubleClick() {
   try {
     await browser.send("Extensions.loadUnpacked", { path: copy });
     await wait(1500); // the service worker registers the page script
-    const { targetId } = await browser.send("Target.createTarget", { url: `http://localhost:${PORT}/site/privacy.html` });
+    const { targetId } = await browser.send("Target.createTarget", { url: `http://localhost:${PORT}/demo/article.html` });
     const { sessionId } = await browser.send("Target.attachToTarget", { targetId, flatten: true });
     await wait(1500);
     const at = (word) => browser.evaluate(sessionId, `(() => {

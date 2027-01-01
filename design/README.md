@@ -2,7 +2,7 @@
 
 One set of colours and fonts for everything Better Words draws: the panel,
 the toolbar popup, the double-click button, the credits page and the
-website. `tokens.mjs` is the source; `npm run tokens` writes it into each of
+website, which is kept in its own project. `tokens.mjs` is the source; `npm run tokens` writes it into each of
 them, and `tests/tokens.test.mjs` checks they're current and that every text
 pairing passes.
 
@@ -53,7 +53,7 @@ pressed step darker, to the icon's deep blue.
 
 No status colours (red, green, gold): Better Words has no errors or
 successes to colour. The website's own green tick marks and tip heart are
-decoration and stay in `site/style.css`.
+decoration and stay in the website's own stylesheet.
 
 ## Type
 

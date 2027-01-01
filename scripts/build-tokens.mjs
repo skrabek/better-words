@@ -1,10 +1,11 @@
 // Writes the design tokens (design/tokens.mjs) into every place that styles
 // Better Words, between "tokens:start" and "tokens:end" comments, so the
-// panel, the popup, the double-click button, the credits page and the
-// website share one set of colours.
+// panel, the popup, the double-click button and the credits page share one
+// set of colours.
 //
 // Usage: npm run tokens            update the files
 //        node scripts/build-tokens.mjs --check   exit 1 if any is out of date (tests run this)
+//        --also <file.css>       include a stylesheet kept somewhere else, such as the website's
 import { readFileSync, writeFileSync } from "node:fs";
 import { TOKENS, FONTS, resolve } from "../design/tokens.mjs";
 
@@ -15,9 +16,10 @@ const TARGETS = [
   { file: "src/ui/results.js", light: ":host, body.bw-root", dark: `:host(:not([data-theme="light"])), body.bw-root`, forced: `:host([data-theme="dark"])` },
   { file: "src/content/double-click.js", light: ":host", dark: `:host(:not([data-theme="light"]))`, forced: `:host([data-theme="dark"])` },
   { file: "src/popup/popup.css", light: ":root", dark: ":root" },
-  { file: "src/credits/credits.css", light: ":root", dark: ":root" },
-  { file: "site/style.css", light: ":root", dark: ":root" }
+  { file: "src/credits/credits.css", light: ":root", dark: ":root" }
 ];
+const also = process.argv.indexOf("--also");
+if (also > 0) TARGETS.push({ file: process.argv[also + 1], light: ":root", dark: ":root" });
 const START = "/* tokens:start (npm run tokens; source: design/tokens.mjs) */";
 const END = "/* tokens:end */";
 

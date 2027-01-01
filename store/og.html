@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>Better Words social image</title>
-  <!-- The 1200×630 image shown when the website is shared (site/img/og.png,
+  <!-- The 1200×630 image shown when the website is shared (dist/website/og.png,
        by scripts/store-assets.mjs). Uses the product shot rendered just before it. -->
   <style>
     * { box-sizing: border-box; }
@@ -27,7 +27,7 @@
     <h1>Find a better word, right where you write.</h1>
     <p>Free for Chrome. Private and offline.</p>
   </div>
-  <div class="shot"><div class="frame"><img src="../site/img/shot-email.png" alt=""></div></div>
+  <div class="shot"><div class="frame"><img src="../dist/website/shot-email.png" alt=""></div></div>
   <script>
     const img = document.querySelector(".frame img");
     (img.complete ? Promise.resolve() : new Promise((r) => (img.onload = img.onerror = r))).then(() => (document.body.dataset.ready = "1"));

@@ -59,5 +59,6 @@ Raise `version` in `manifest.json` and `package.json`, then `npm test`,
 `npm run package` and `npm run smoke -- --package`, and upload the new zip.
 If the panel or the data changed, re-render the images with
 `node scripts/store-assets.mjs`. If the permissions or what's stored
-changed, update `store/listing.md`, the privacy policy (`site/privacy.html`)
-and the website's permissions list (`site/index.html`).
+changed, update `store/listing.md`, and on the website the privacy policy
+(`privacy.html`) and the permissions list (`index.html`). The website is in the
+`projects-site` project, in `sites/better-words/`.

@@ -63,8 +63,8 @@ English only. Works in Chrome 116 and later.
 | Small promo tile (440×280) | `store/promo-small.png` |
 | Marquee promo tile (1400×560) | `store/promo-marquee.png` |
 
-**Official URL / homepage:** the website's address (`siteUrl` in
-`site/site.json`). The site is in `site/`; see store/LAUNCH.md.
+**Official URL / homepage:** the website's address,
+https://projects.skrabek.com/better-words; see store/LAUNCH.md.
 
 **Support URL:** the website's support page, `<siteUrl>/support.html`, which
 has the contact email (hello@skrabek.com), quick fixes and how to report a bad

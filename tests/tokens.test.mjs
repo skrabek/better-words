@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { TOKENS, PAIRS, contrast, resolve } from "../design/tokens.mjs";
 
-test("the panel, popup, button, credits page and website have the current tokens", () => {
+test("the panel, popup, button and credits page have the current tokens", () => {
   // Exits non-zero (and throws here) when any file is out of date: run npm run tokens.
   execFileSync(process.execPath, ["scripts/build-tokens.mjs", "--check"], { stdio: "pipe" });
 });

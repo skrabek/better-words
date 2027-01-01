@@ -3,10 +3,11 @@
 // demo server:
 //   store/screenshot-1…4.png   Chrome Web Store screenshots, 1280×800 (store/scene.html)
 //   store/promo-small.png      Web Store small promo tile, 440×280 (store/promo.html)
-//   site/img/shot-email.png    the first scene without its caption (the website's hero)
-//   site/img/zoom-*.png        close-ups in a narrow window, at 2× (feature rows, and the hero on phones)
-//   site/img/og.png            the website's link-preview image, 1200×630 (store/og.html)
+//   dist/website/shot-email.png  the first scene without its caption (the website's hero)
+//   dist/website/zoom-*.png    close-ups in a narrow window, at 2× (feature rows, and the hero on phones)
+//   dist/website/og.png        the website's link-preview image, 1200×630 (store/og.html)
 //   store/promo-marquee.png    Web Store marquee promo tile, 1400×560 (store/marquee.html)
+// The website is kept elsewhere, so its images only go to dist/website/, to be copied from there.
 //
 // Usage: node scripts/store-assets.mjs [path to chrome.exe]
 import { spawn } from "node:child_process";
@@ -20,14 +21,14 @@ const SHOTS = [
   ...SCENES.map((_, i) => ({ file: `store/screenshot-${i + 1}.png`, path: `store/scene.html?s=${i + 1}`, width: 1280, height: 800, scheme: i === 3 ? "dark" : "light" })),
   { file: "store/promo-small.png", path: "store/promo.html", width: 440, height: 280, scheme: "light" },
   // The window starts near the top without a caption; 640 px tall keeps the popover.
-  { file: "site/img/shot-email.png", path: "store/scene.html?s=1&bare=1", width: 1280, height: 640, scheme: "light" },
-  ...SCENES.map((name, i) => ({ file: `site/img/zoom-${name}.png`, path: `store/scene.html?s=${i + 1}&bare=1&narrow=1`, width: 1280, height: 800, scheme: i === 3 ? "dark" : "light", zoom: true })),
-  { file: "site/img/og.png", path: "store/og.html", width: 1200, height: 630, scheme: "light" },
+  { file: "dist/website/shot-email.png", path: "store/scene.html?s=1&bare=1", width: 1280, height: 640, scheme: "light" },
+  ...SCENES.map((name, i) => ({ file: `dist/website/zoom-${name}.png`, path: `store/scene.html?s=${i + 1}&bare=1&narrow=1`, width: 1280, height: 800, scheme: i === 3 ? "dark" : "light", zoom: true })),
+  { file: "dist/website/og.png", path: "store/og.html", width: 1200, height: 630, scheme: "light" },
   { file: "store/promo-marquee.png", path: "store/marquee.html", width: 1400, height: 560, scheme: "light" }
 ];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-mkdirSync("site/img", { recursive: true });
+mkdirSync("dist/website", { recursive: true });
 const server = spawn(process.execPath, ["scripts/demo-server.mjs"], { env: { ...process.env, PORT: String(PORT) }, stdio: "ignore" });
 const browser = await launchChrome({ chrome: CHROME });
 try {
